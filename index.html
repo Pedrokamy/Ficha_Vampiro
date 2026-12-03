@@ -169,6 +169,16 @@ footer.site p{margin:0 0 6px}
 .acard button{margin-top:auto;min-height:44px}
 body.modal-open{overflow:hidden}
 @media(max-width:600px){.modal{padding:0}.mbox{border-radius:0;max-height:none;height:100%;border:0}.alist{grid-template-columns:minmax(0,1fr);padding:10px 12px 24px}.pick{flex-direction:column}}
+.g3>*,.g2>*{min-width:0}
+.bh{margin:12px 0 2px;font-size:14px;color:var(--rose);text-transform:uppercase;letter-spacing:.06em}
+@media(min-width:1100px){
+ main{max-width:1320px}
+ .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;align-items:start}
+ .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;align-items:start}
+ .g3 .grp,.g2 .grp{min-height:84px;align-content:flex-start}
+ .g3 .grp h3{flex:1 1 100%}
+ .stage>p,.stage>.tip{max-width:80ch}
+}
 .m-only,.mbar{display:none}
 @media(max-width:900px){
  .d-only{display:none}.m-only{display:revert}
@@ -375,8 +385,8 @@ function rec(){const t={};Object.entries(S.qz||{}).forEach(([q,o])=>{const op=QZ
  return{n:Object.keys(S.qz||{}).length,pa:ord(['soc','men','fis']),ph:ord(['tal','per','con']),cl,hb}}
 const COMUM=['Como você se parece? Uma coisa que todo mundo nota em você.','Quem é o mortal que você mais ama, e o que ele sabe sobre você?','Do que você mais sente falta da vida?','Do que você tem medo?'];
 const GEN={13:[10,1],12:[11,1],11:[12,1],10:[13,1],9:[14,2],8:[15,3]};
-const STEPS=[['ini','Início'],['qz','Questionário'],['per','Conceito'],['cla','Clã'],['atr','Atributos'],['hab','Habilidades'],['dis','Disciplinas'],['ant','Antecedentes'],['vir','Virtudes'],['bon','Pontos de bônus'],['toq','Toques finais'],['fic','Ficha pronta']];
-const blank=()=>({v2:1,id:'p'+Date.now().toString(36),step:0,hook:'',nome:'',jogador:'',conceito:'',nat:'',com:'',cla:'',presa:'',pa:['soc','men','fis'],ph:['tal','per','con'],attr:{},hab:{},disc:{},antec:{},virt:{},b:{attr:{},hab:{},disc:{},antec:{},virt:{},hum:0,fdv:0},sangue:0,esp:{},q:{}});
+const STEPS=[['ini','Início'],['qz','Questionário'],['his','História'],['per','Conceito'],['cla','Clã'],['atr','Atributos'],['hab','Habilidades'],['dis','Disciplinas'],['ant','Antecedentes'],['vir','Virtudes'],['bon','Pontos de bônus'],['toq','Toques finais'],['fic','Ficha pronta']];
+const blank=()=>({v2:1,v3:1,id:'p'+Date.now().toString(36),step:0,hook:'',nome:'',jogador:'',conceito:'',nat:'',com:'',cla:'',presa:'',pa:['soc','men','fis'],ph:['tal','per','con'],attr:{},hab:{},disc:{},antec:{},virt:{},b:{attr:{},hab:{},disc:{},antec:{},virt:{},hum:0,fdv:0},sangue:0,esp:{},q:{}});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db={cur:'',list:{}};
 try{db=JSON.parse(localStorage.getItem('jejum-fichas-v1'))||db}catch(e){}
@@ -412,7 +422,8 @@ function stepState(id){
  if(id==='hab'){const ov=Object.keys(HAB).some(g=>usedH(g)>allocH(g));return ov?'bad':left.hab()===0?'ok':''}
  if(left[id]){const l=left[id]();return l<0?'bad':l===0?'ok':''}
  if(id==='per')return S.conceito&&S.nat&&S.com?'ok':'';
- if(id==='toq')return S.sangue&&S.nome?'ok':'';
+ if(id==='his')return S.nome&&Object.values(S.q).filter(x=>x).length>=3?'ok':'';
+ if(id==='toq')return S.sangue?'ok':'';
  return '';}
 function dots(n,base,max=5,zero){let h='';for(let i=1;i<=max;i++)h+=`<i class="${i<=base?'f':i<=n?'b':''}${zero&&!n?' z':''}"></i>`;return `<span class="dots" aria-label="${n} de ${max}">${h}</span>`}
 function ctl(cat,k,mode,canDec,canInc,label){return `<div class="ctl"><button data-a="dec" data-c="${cat}" data-k="${k}" data-m="${mode}" ${canDec?'':'disabled'} aria-label="Tirar ponto">−</button>${label}<button data-a="inc" data-c="${cat}" data-k="${k}" data-m="${mode}" ${canInc?'':'disabled'} aria-label="Pôr ponto">+</button></div>`}
@@ -440,7 +451,7 @@ R.ini=()=>`${head('Antes de começar')}
 <p>Tudo na ficha é medido em bolinhas, de 0 a 5. ${dots(1,1)} fraco, ${dots(2,2)} na média, ${dots(3,3)} bom, ${dots(4,4)} excelente, ${dots(5,5)} extraordinário.</p>
 <p>Para fazer algo difícil, você junta duas características (por exemplo, Destreza + Furtividade) e rola esse número de dados de 10 lados. Cada dado que tirar 6 ou mais é um sucesso. Cada 1 cancela um sucesso. Quanto mais bolinhas, mais dados.</p>
 <h3>Como funciona aqui</h3>
-<p>São 11 passos curtos. O primeiro é um questionário rápido que sugere por onde começar. Em cada um a ferramenta explica a escolha e conta os pontos para você; o contador no topo fica verde quando está tudo certo. Pode voltar e mudar quando quiser. Tudo fica salvo neste navegador, neste aparelho.</p>
+<p>São ${STEPS.length-1} passos curtos. Primeiro, um questionário rápido e algumas perguntas para você imaginar o personagem; só depois vêm os números. Em cada um a ferramenta explica a escolha e conta os pontos para você; o contador no topo fica verde quando está tudo certo. Pode voltar e mudar quando quiser. Tudo fica salvo neste navegador, neste aparelho.</p>
 <p class="mut">Esta é uma ferramenta de fã, gratuita. Ela resume as regras com palavras próprias; para jogar, use o livro básico de Vampiro: A Máscara.</p>
 <p class="mut">Na ficha, bolinhas pretas vêm dos pontos normais e as vermelhas, dos pontos de bônus (${P('bon')}).</p>${navBtns()}`;
 R.qz=()=>{const r=rec();const q=S.qz||{};const nm={fis:'Físicos',soc:'Sociais',men:'Mentais',tal:'Talentos',per:'Perícias',con:'Conhecimentos'};const hn=k=>Object.values(HAB).flatMap(g=>g.t).find(t=>t[0]===k)[1];
@@ -455,18 +466,18 @@ ${r.cl.length?`<p><b>Clã:</b> ${r.cl.slice(0,2).map(([id])=>{const c=CLAS.find(
 R.per=()=>{const N=arq(S.nat),C=arq(S.com);const opts=v=>`<option value="">Escolha…</option>`+ARQ.map(a=>`<option ${v===a[0]?'selected':''}>${a[0]}</option>`).join('');
 return `${head('Conceito e personalidade',S.conceito&&S.nat&&S.com?pill('Pronto',0):'')}
 <p>Antes dos números, decida <b>quem</b> é o seu personagem. São três coisas curtas, e você pode mudar depois.</p>
-<h3>1. Conceito</h3>
+<div class="g3"><div><h3>1. Conceito</h3>
 <p>Uma frase que resume quem ele era em vida: profissão, papel ou jeito de viver. Serve de bússola para os próximos passos: um motoboy faz sentido com Condução e Manha; uma pesquisadora, com Ciência e Investigação.</p>
 <label class="f" for="f-conceito">Conceito do personagem</label><input type="text" id="f-conceito" data-f="conceito" value="${esc(S.conceito)}" placeholder="Ex.: enfermeira de plantão que odeia hospital">
 <details><summary>Ideias de conceito (toque para usar)</summary>${CONC.map(g=>`<p style="margin:8px 0 4px"><b>${g[0]}</b></p><div class="chips">${g.slice(1).map(x=>`<button class="chip ${S.conceito===x?'on':''}" data-conc="${esc(x)}">${x}</button>`).join('')}</div>`).join('')}<p class="mut" style="margin-top:8px">Dica: junte uma profissão com um detalhe que a deixa única ("mecânico que coleciona discos").</p></details>
-<h3>2. Natureza</h3>
+</div><div><h3>2. Natureza</h3>
 <p>Quem ele <b>é por dentro</b>, o que realmente o move. Na mesa, é a regra mais importante dos três: <b>quando o personagem age de acordo com a Natureza de um jeito marcante, o Narrador pode devolver 1 ponto de Força de Vontade</b>. Escolha algo que você tenha vontade de interpretar com frequência.</p>
 <label class="f" for="s-nat">Natureza</label><div class="pick"><select class="in" id="s-nat" data-s="nat">${opts(S.nat)}</select><button class="btn" data-arq="nat">Consultar os 30</button></div>
 ${N?`<div class="tip"><b>${N[0]}:</b> ${N[1]}<br><b>Recupera Força de Vontade:</b> ${N[2]}</div>`:''}
-<h3>3. Comportamento</h3>
+</div><div><h3>3. Comportamento</h3>
 <p>A <b>máscara</b>: como ele age na frente dos outros, o que as pessoas acham que ele é. Não muda nenhum número; serve para você interpretar. Pode ser igual à Natureza, mas fica mais interessante quando é diferente: um Manipulador que se mostra como Protetor, um Penitente que finge ser Bon Vivant.</p>
 <label class="f" for="s-com">Comportamento</label><div class="pick"><select class="in" id="s-com" data-s="com">${opts(S.com)}</select><button class="btn" data-arq="com">Consultar os 30</button></div>
-${C?`<div class="tip"><b>${C[0]}:</b> ${C[1]}${S.com===S.nat?'<br>É igual à Natureza: ele é exatamente o que parece. Simples de jogar.':N?`<br>Por fora ${C[0]}, por dentro ${N[0]}. Pense em quando a máscara pode cair.`:''}</div>`:''}
+${C?`<div class="tip"><b>${C[0]}:</b> ${C[1]}${S.com===S.nat?'<br>É igual à Natureza: ele é exatamente o que parece. Simples de jogar.':N?`<br>Por fora ${C[0]}, por dentro ${N[0]}. Pense em quando a máscara pode cair.`:''}</div>`:''}</div></div>
 <div class="tip"><b>O que isso muda no jogo.</b> O Conceito orienta suas escolhas e ajuda o Narrador a criar cenas para você. A Natureza é o jeito de recuperar Força de Vontade, então ela recompensa você por interpretar. O Comportamento é o que os outros personagens veem; com Empatia ou poderes como Auspícios, alguém pode perceber que a máscara não combina com o que está por baixo.</div>
 ${navBtns()}`};
 R.cla=()=>{const c=clan();
@@ -478,52 +489,57 @@ ${S.cla==='ven'?`<label class="f" for="f-presa">De que tipo de mortal você cons
 R.atr=()=>{const g3=Object.keys(ATTR);
 return `${head('Atributos',pill(falta(left.atr()),left.atr()))}
 <p>Atributos são o que você tem de nascença: corpo, jeito com as pessoas e cabeça. Todos começam com 1 bolinha. Escolha qual grupo é o seu forte (7 pontos), o médio (5) e o fraco (3).</p>
-${g3.map(g=>{const a=allocA(g),u=usedA(g);return `<div class="grp"><h3>${ATTR[g].n}</h3><div class="seg" role="group" aria-label="Prioridade ${ATTR[g].n}">${PA.map(p=>`<button data-pa="${g}" data-v="${p}" class="${a===p?'on':''}">${p}</button>`).join('')}</div>${pill(falta(a-u),a-u)}</div>
-${ATTR[g].t.map(t=>trait('attr',t[0],t[1],t[2]+(t[0]==='apa'&&nos()?' <b>Nosferatu: fica em 0.</b>':''),'f',attrVal(t[0]),attrVal(t[0])-v(S.b.attr,t[0]))).join('')}`}).join('')}
+<div class="g3">${g3.map(g=>{const a=allocA(g),u=usedA(g);return `<div><div class="grp"><h3>${ATTR[g].n}</h3><div class="seg" role="group" aria-label="Prioridade ${ATTR[g].n}">${PA.map(p=>`<button data-pa="${g}" data-v="${p}" class="${a===p?'on':''}">${p}</button>`).join('')}</div>${pill(falta(a-u),a-u)}</div>
+${ATTR[g].t.map(t=>trait('attr',t[0],t[1],t[2]+(t[0]==='apa'&&nos()?' <b>Nosferatu: fica em 0.</b>':''),'f',attrVal(t[0]),attrVal(t[0])-v(S.b.attr,t[0]))).join('')}</div>`}).join('')}</div>
 <div class="tip">Dica: pense em quem seu personagem era em vida. Um motoboy provavelmente é forte em Físicos; uma estudante de enfermagem, em Mentais. O máximo agora é 5.</div>${navBtns()}`};
 R.hab=()=>`${head('Habilidades',pill(falta(left.hab()),left.hab()))}
 <p>Habilidades são o que você aprendeu na vida. Começam em 0. Escolha o grupo principal (13 pontos), o secundário (9) e o terciário (5). Nesta etapa, no máximo 3 bolinhas em cada uma.</p>
-${Object.keys(HAB).map(g=>{const a=allocH(g),u=usedH(g);return `<div class="grp"><h3>${HAB[g].n} <small class="mut" style="font:15px 'Source Sans 3',sans-serif">${HAB[g].d}</small></h3><div class="seg" role="group" aria-label="Prioridade ${HAB[g].n}">${PH.map(p=>`<button data-ph="${g}" data-v="${p}" class="${a===p?'on':''}">${p}</button>`).join('')}</div>${pill(falta(a-u),a-u)}</div>
-${HAB[g].t.map(t=>trait('hab',t[0],t[1],t[2],'f',habVal(t[0]),v(S.hab,t[0]))).join('')}`}).join('')}
+<div class="g3">${Object.keys(HAB).map(g=>{const a=allocH(g),u=usedH(g);return `<div><div class="grp"><h3>${HAB[g].n} <small class="mut" style="font:15px 'Source Sans 3',sans-serif">${HAB[g].d}</small></h3><div class="seg" role="group" aria-label="Prioridade ${HAB[g].n}">${PH.map(p=>`<button data-ph="${g}" data-v="${p}" class="${a===p?'on':''}">${p}</button>`).join('')}</div>${pill(falta(a-u),a-u)}</div>
+${HAB[g].t.map(t=>trait('hab',t[0],t[1],t[2],'f',habVal(t[0]),v(S.hab,t[0]))).join('')}</div>`}).join('')}</div>
 <div class="tip">Sem a Habilidade você ainda pode tentar: rola só o Atributo. Prontidão, Esquiva e Briga ajudam qualquer um a sobreviver.</div>${navBtns()}`;
 R.dis=()=>{const ds=discs();
 return `${head('Disciplinas',pill(falta(left.dis()),left.dis()))}
 <p>Disciplinas são os poderes do sangue. Você tem <b>3 pontos</b> para distribuir entre as Disciplinas do seu clã. Pode pôr os 3 numa só (fica muito bom nela) ou espalhar.</p>
-${!S.cla?`<div class="tip">Escolha um clã primeiro (${P('cla')}).</div>`:ds.map(d=>{const x=DISC[d];const n=discVal(d);return `${trait('disc',d,x[0],x[1],'f',n,v(S.disc,d))}<ul class="lv">${x[2].map((l,i)=>`<li style="${i<n?'color:var(--ink)':''}">Nível ${i+1}. ${l}</li>`).join('')}</ul>`}).join('')}
+${!S.cla?`<div class="tip">Escolha um clã primeiro (${P('cla')}).</div>`:`<div class="g3">${ds.map(d=>{const x=DISC[d];const n=discVal(d);return `<div>${trait('disc',d,x[0],x[1],'f',n,v(S.disc,d))}<ul class="lv">${x[2].map((l,i)=>`<li style="${i<n?'color:var(--ink)':''}">Nível ${i+1}. ${l}</li>`).join('')}</ul></div>`}).join('')}</div>`}
 <div class="tip">Aqui vai só um resumo de cada poder. As regras completas de cada nível estão no livro básico, cap. 4; os nomes podem variar um pouco entre edições. Usar Disciplina na frente de mortais ameaça a Máscara.</div>${navBtns()}`};
 R.ant=()=>{
 return `${head('Antecedentes',pill(falta(left.ant()),left.ant()))}
 <p>Antecedentes são o que você tem no mundo: pessoas, dinheiro, sangue fácil. Você tem <b>5 pontos</b>. Cada ponto que você põe aqui é alguém ou algo de verdade na história, e o Narrador vai usar isso.</p>
-${ANT.map(a=>trait('antec',a[0],a[1],a[2],'f',antVal(a[0]),v(S.antec,a[0]))).join('')}
+<div class="g2">${[ANT.slice(0,5),ANT.slice(5)].map(c=>`<div>${c.map(a=>trait('antec',a[0],a[1],a[2],'f',antVal(a[0]),v(S.antec,a[0]))).join('')}</div>`).join('')}</div>
 <p class="mut">Geração atual: ${geracao()}ª, reserva máxima de ${GEN[geracao()][0]} pontos de sangue, gasta até ${GEN[geracao()][1]} por turno.</p>${navBtns()}`};
 R.vir=()=>`${head('Virtudes',pill(falta(left.vir()),left.vir()))}
 <p>As Virtudes são a sua moral e o que te segura contra a Besta. Todas começam com 1 e você tem <b>7 pontos</b> para distribuir.</p>
-${VIR.map(x=>trait('virt',x[0],x[1],x[2],'f',virVal(x[0]),virVal(x[0])-v(S.b.virt,x[0]))).join('')}
+<div class="g3">${VIR.map(x=>`<div>${trait('virt',x[0],x[1],x[2],'f',virVal(x[0]),virVal(x[0])-v(S.b.virt,x[0]))}</div>`).join('')}</div>
 <div class="tip"><b>Humanidade</b> = Consciência + Autocontrole: agora <b>${hum()}</b>. <b>Força de Vontade</b> = Coragem: agora <b>${fdv()}</b>.<br>No Jejum, sugerimos Humanidade 7 ou mais, para que cada pecado pese. Sem Humanidade, a Besta toma conta.</div>${navBtns()}`;
 R.bon=()=>{const L=15-bonusUsed();const ds=discs();const sec=(t,html)=>`<h3>${t}</h3>${html}`;
 return `${head('Pontos de bônus',pill(falta(L),L))}
 <p>Agora você tem <b>15 pontos de bônus</b> para gastar onde quiser. Cada coisa tem um preço diferente. As bolinhas compradas aqui aparecem em vermelho. Nesta etapa, as Habilidades podem chegar a 5.</p>
 <table class="cost"><tbody>${[['Atributo','5'],['Habilidade','2'],['Disciplina do clã','7'],['Antecedente','1'],['Virtude','2'],['Humanidade','1'],['Força de Vontade','1']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]} por bolinha</td></tr>`).join('')}</tbody></table>
 <div class="tip">Para iniciantes: Força de Vontade e Humanidade são baratas e salvam vidas. Uma bolinha a mais no Atributo principal também vale a pena.</div>
-${sec('Força de Vontade e Humanidade',trait('fdv','fdv','Força de Vontade','Gaste para garantir 1 sucesso ou resistir a um impulso.','b',fdv(),virVal('cor'))+trait('hum','hum','Humanidade','O quanto você ainda é humano.','b',hum(),virVal('cons')+virVal('auto')))}
-${sec('Atributos',Object.values(ATTR).flatMap(g=>g.t).map(t=>trait('attr',t[0],t[1],'','b',attrVal(t[0]),attrVal(t[0])-v(S.b.attr,t[0]))).join(''))}
-${sec('Habilidades',Object.values(HAB).flatMap(g=>g.t).map(t=>trait('hab',t[0],t[1],'','b',habVal(t[0]),v(S.hab,t[0]))).join(''))}
-${sec('Disciplinas',ds.length?ds.map(d=>trait('disc',d,DISC[d][0],'','b',discVal(d),v(S.disc,d))).join(''):'<p class="mut">Escolha um clã primeiro.</p>')}
-${sec('Antecedentes',ANT.map(a=>trait('antec',a[0],a[1],'','b',antVal(a[0]),v(S.antec,a[0]))).join(''))}
-${sec('Virtudes',VIR.map(x=>trait('virt',x[0],x[1],'','b',virVal(x[0]),virVal(x[0])-v(S.b.virt,x[0]))).join(''))}
+${sec('Força de Vontade e Humanidade','<div class="g2"><div>'+trait('fdv','fdv','Força de Vontade','Gaste para garantir 1 sucesso ou resistir a um impulso.','b',fdv(),virVal('cor'))+'</div><div>'+trait('hum','hum','Humanidade','O quanto você ainda é humano.','b',hum(),virVal('cons')+virVal('auto'))+'</div></div>')}
+${sec('Atributos','<div class="g3">'+Object.values(ATTR).map(g=>`<div><h5 class="bh">${g.n}</h5>${g.t.map(t=>trait('attr',t[0],t[1],'','b',attrVal(t[0]),attrVal(t[0])-v(S.b.attr,t[0]))).join('')}</div>`).join('')+'</div>')}
+${sec('Habilidades','<div class="g3">'+Object.values(HAB).map(g=>`<div><h5 class="bh">${g.n}</h5>${g.t.map(t=>trait('hab',t[0],t[1],'','b',habVal(t[0]),v(S.hab,t[0]))).join('')}</div>`).join('')+'</div>')}
+${sec('Disciplinas',ds.length?'<div class="g3">'+ds.map(d=>`<div>${trait('disc',d,DISC[d][0],'','b',discVal(d),v(S.disc,d))}</div>`).join('')+'</div>':'<p class="mut">Escolha um clã primeiro.</p>')}
+${sec('Antecedentes','<div class="g2">'+[ANT.slice(0,5),ANT.slice(5)].map(c=>`<div>${c.map(a=>trait('antec',a[0],a[1],'','b',antVal(a[0]),v(S.antec,a[0]))).join('')}</div>`).join('')+'</div>')}
+${sec('Virtudes','<div class="g3">'+VIR.map(x=>`<div>${trait('virt',x[0],x[1],'','b',virVal(x[0]),virVal(x[0])-v(S.b.virt,x[0]))}</div>`).join('')+'</div>')}
 <p class="mut">Qualidades e Defeitos (regra opcional do livro) ficam a critério do Narrador.</p>${navBtns()}`};
 function specs(){const o=[];Object.values(ATTR).flatMap(g=>g.t).forEach(t=>attrVal(t[0])>=4&&o.push(['a'+t[0],t[1]]));Object.values(HAB).flatMap(g=>g.t).forEach(t=>habVal(t[0])>=4&&o.push(['h'+t[0],t[1]]));return o}
-R.toq=()=>{const qs=[...PREL,...COMUM];const sp=specs();
+R.his=()=>{const qs=[...PREL,...COMUM];const n=qs.filter(q=>S.q[q]).length;
+return `${head('Quem é o seu personagem?',pill(n+' de '+qs.length+' respondidas',n>=3?0:1))}
+<p class="lead">Antes de pensar em números, imagine a pessoa. Quem ela era, do que gosta, do que tem medo. Os pontos dos próximos passos vão ficar muito mais fáceis de escolher.</p>
+<div class="g2"><div><label class="f" for="f-nome">Nome do personagem</label><input type="text" id="f-nome" data-f="nome" value="${esc(S.nome)}" placeholder="Ex.: Bruno Teixeira"></div>
+<div><label class="f" for="f-jogador">Seu nome (jogador)</label><input type="text" id="f-jogador" data-f="jogador" value="${esc(S.jogador)}"></div></div>
+<h3>Dê vida ao personagem</h3><p>Responda com uma ou duas frases, do jeito que vier. Não precisa responder tudo agora: dá para voltar aqui quando quiser. O Narrador vai usar isso no prelúdio, a cena curta que mostra sua vida e o seu Abraço.</p>
+<div class="g2">${qs.map((q,i)=>`<div><label class="f" for="q-${i}">${esc(q)}</label><textarea id="q-${i}" data-q="${esc(q)}">${esc(S.q[q])}</textarea></div>`).join('')}</div>
+<div class="tip">Dica: pense numa cena da vida dele antes de morrer, como uma sexta à noite, um dia de trabalho, um almoço de domingo. Quem estava lá? O que ele estava fazendo?</div>${navBtns()}`};
+R.toq=()=>{const sp=specs();
 return `${head('Toques finais',S.sangue?pill('Sangue: '+S.sangue,0):'')}
-<label class="f" for="f-nome">Nome do personagem</label><input type="text" id="f-nome" data-f="nome" value="${esc(S.nome)}" placeholder="Ex.: Bruno Teixeira">
-<label class="f" for="f-jogador">Seu nome (jogador)</label><input type="text" id="f-jogador" data-f="jogador" value="${esc(S.jogador)}">
-<h3>Sangue inicial</h3><p>Você começa a crônica com um pouco de sangue no corpo. Role um dado de 10 lados (ou use o botão).</p>
-<div class="d10"><b>${S.sangue||'–'}</b><button class="btn pri" id="rolar">Rolar 1d10</button><span class="mut">de no máximo ${GEN[geracao()][0]}</span></div>
-${sp.length?`<h3>Especializações</h3><p>Com 4 ou mais bolinhas, você escolhe uma especialização. Quando rolar nela, cada 10 conta e você rola de novo.</p>${sp.map(s=>`<label class="f" for="e-${s[0]}">${s[1]}</label><input type="text" id="e-${s[0]}" data-e="${s[0]}" value="${esc(S.esp[s[0]])}" placeholder="Ex.: ${s[0][0]==='a'?'reflexos rápidos':'motos'}">`).join('')}`:''}
-<h3>Dê vida aos números</h3><p>Responda com uma ou duas frases. O Narrador vai usar isso no prelúdio, a cena curta que mostra sua vida e o seu Abraço.</p>
-${qs.map((q,i)=>`<label class="f" for="q-${i}">${esc(q)}</label><textarea id="q-${i}" data-q="${esc(q)}">${esc(S.q[q])}</textarea>`).join('')}${navBtns()}`};
+<div class="g2"><div><h3>Sangue inicial</h3><p>Você começa a crônica com um pouco de sangue no corpo. Role um dado de 10 lados (ou use o botão).</p>
+<div class="d10"><b>${S.sangue||'–'}</b><button class="btn pri" id="rolar">Rolar 1d10</button><span class="mut">de no máximo ${GEN[geracao()][0]}</span></div></div>
+<div>${sp.length?`<h3>Especializações</h3><p>Com 4 ou mais bolinhas, você escolhe uma especialização. Quando rolar nela, cada 10 conta e você rola de novo.</p>${sp.map(s=>`<label class="f" for="e-${s[0]}">${s[1]}</label><input type="text" id="e-${s[0]}" data-e="${s[0]}" value="${esc(S.esp[s[0]])}" placeholder="Ex.: ${s[0][0]==='a'?'reflexos rápidos':'motos'}">`).join('')}`:`<h3>Especializações</h3><p class="mut">Nenhuma ainda. Quando alguma característica chegar a 4 bolinhas, você escolhe uma especialização aqui.</p>`}</div></div>
+<p class="mut">Quer revisar nome ou história? Volte ao ${P('his')}.</p>${navBtns()}`};
 function issues(){const o=[];
- if(!S.nome)o.push(`Falta o nome do personagem (${P('toq')}).`);
+ if(!S.nome)o.push(`Falta o nome do personagem (${P('his')}).`);
  if(!S.conceito||!S.nat||!S.com)o.push(`Falta escolher Conceito, Natureza ou Comportamento (${P('per')}).`);
  if(!S.cla)o.push(`Falta escolher o clã (${P('cla')}).`);
  if(S.cla==='ven'&&!S.presa)o.push(`Ventrue: falta dizer de que mortal você bebe (${P('cla')}).`);
@@ -750,7 +766,7 @@ document.addEventListener('click',e=>{if(document.body.classList.contains('sheet
 const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',e=>{if(!e.matches)document.body.classList.remove('sheet-open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();document.body.classList.remove('sheet-open')}});
 document.documentElement.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);
-Object.values(db.list).forEach(x=>{if(!x.v2){if(x.step>=2)x.step++;x.v2=1}});
+Object.values(db.list).forEach(x=>{if(!x.v2){if(x.step>=2)x.step++;x.v2=1}if(!x.v3){if(x.step>=2)x.step++;x.v3=1}});
 S=db.list[db.cur]||blank();if(S.step>=STEPS.length)S.step=STEPS.length-1;save();render();
 }
 </script>
