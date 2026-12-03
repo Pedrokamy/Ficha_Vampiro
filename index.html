@@ -22,14 +22,28 @@ small,.mut{color:var(--mut)}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--rose);outline-offset:2px}
-header{padding:20px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;background:linear-gradient(#2a0e14,var(--bg))}
-header p{margin:6px 0 0;color:var(--mut);max-width:60ch}
-.roster{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.roster select{min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px;max-width:220px}
-.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel2)}
-@media(hover:hover){.btn:hover{border-color:var(--rose)}.card:hover{border-color:var(--rose)}}
+header.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,4vw,44px) max(4vw,16px) clamp(18px,3vw,30px);display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;
+ background:radial-gradient(90% 160% at 0% 0%,rgba(143,29,44,.55),transparent 60%),radial-gradient(60% 120% at 100% 10%,rgba(80,16,30,.45),transparent 65%),linear-gradient(#1a0b0f,var(--bg))}
+header.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hl{min-width:0;flex:1 1 420px}
+.eyebrow{display:flex;align-items:center;gap:8px;font:600 12px/1 "Source Sans 3",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);margin-bottom:10px}
+.eyebrow svg{width:10px;height:14px;fill:var(--red);filter:drop-shadow(0 0 6px rgba(212,42,64,.6))}
+header.hero h1{font-size:clamp(34px,5.4vw,64px);line-height:1;letter-spacing:-.02em;overflow-wrap:anywhere}
+header.hero h1 .k{display:block;font:600 clamp(13px,1.3vw,15px)/1.2 "Source Sans 3",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+header.hero h1 em{font-style:italic;color:#f4c9ce;background:linear-gradient(180deg,#ffe3e6 0%,#e9a6ae 55%,#d42a40 140%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.08em}
+@media(prefers-reduced-motion:no-preference){header.hero h1 em{animation:rise .6s cubic-bezier(.2,.7,.2,1)}@keyframes rise{from{opacity:0;transform:translateY(6px);filter:blur(3px)}}}
+header.hero .sub{margin:10px 0 0;color:var(--mut);max-width:56ch;font-size:16px}
+.roster .rl{width:100%;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.roster{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(30,17,20,.6);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.roster select{min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;max-width:220px;flex:1 1 140px}
+.btn{position:relative;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #5a2f37;background:linear-gradient(180deg,#2e181d,#22121a);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 0 rgba(0,0,0,.4);transition:box-shadow .2s,border-color .2s,transform .08s}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;border-color:#6b3a43}
+.btn.pri{background:linear-gradient(180deg,#e2384f 0%,#b81d35 55%,#8c1327 100%);border-color:#5e0b19;color:#fff;font-weight:700;letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 20px -10px rgba(212,42,64,.8)}
+@media(hover:hover){.btn:hover{border-color:var(--rose)}.card:hover{border-color:var(--rose)}.ctl button:not(:disabled):hover{border-color:var(--red);box-shadow:0 0 0 3px rgba(212,42,64,.18)}}
 .btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
-@media(hover:hover){.btn.pri:hover{background:#e63a50}}
+@media(hover:hover){.btn.pri:hover{border-color:#5e0b19;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.18),0 10px 26px -8px rgba(212,42,64,.95)}}
 .topbar{position:sticky;top:0;z-index:40;background:rgba(20,10,12,.97);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 max(4vw,16px)}
 .stepsw{position:relative;flex:1;min-width:0}
 nav.steps{display:flex;gap:6px;overflow-x:auto;padding:10px 2px;scrollbar-width:none;scroll-behavior:smooth;scroll-padding:0 48px}
@@ -48,7 +62,7 @@ nav.steps::-webkit-scrollbar{display:none}
 #qres{scroll-margin-top:calc(var(--barh,60px) + 80px)}
 .qdone{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 4px}
 nav.steps button{flex:none;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
-nav.steps button.on{background:var(--red2);border-color:var(--red);color:#fff}
+nav.steps button.on{background:linear-gradient(180deg,#b81d35,#7d1022);border-color:var(--red);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 14px -6px rgba(212,42,64,.8)}
 nav.steps button i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 nav.steps button i.ok{background:var(--ok)}
 nav.steps button i.bad{background:var(--red)}
@@ -79,7 +93,7 @@ textarea{min-height:76px;resize:vertical}
 .tr .nm b{display:block}
 .tr .nm small{display:block;font-size:14px;line-height:1.35}
 .ctl{display:flex;align-items:center;gap:8px}
-.ctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);font-size:20px;line-height:1}
+.ctl button{width:40px;height:40px;border-radius:50%;border:1px solid #5a2f37;background:radial-gradient(circle at 50% 35%,#3a1d23,#22121a);font-size:20px;line-height:1;transition:border-color .2s,box-shadow .2s}
 .ctl button:disabled{opacity:.3;cursor:default}
 .dots{display:inline-flex;gap:3px;white-space:nowrap}
 .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #8a6a6f;display:inline-block}
@@ -138,7 +152,7 @@ body.sheet-open .sheet{display:block;position:fixed;top:24px;bottom:24px;left:50
 .sheet-x{display:flex;position:sticky;top:0;z-index:2;background:#f3ece4;justify-content:space-between;align-items:center;margin:0 -24px 8px;padding:12px 24px;border-bottom:2px solid #6d0f1d}
 .sheet-x b{font:700 22px "Cormorant Garamond",Georgia,serif;color:#6d0f1d}
 .sheet-x button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #6d0f1d;background:#6d0f1d;color:#fff;font-weight:700}
-.btn.ficha{background:#f3ece4;color:#6d0f1d;border-color:#f3ece4;font-weight:700}
+.btn.ficha{background:linear-gradient(180deg,#f8f1e8,#e6d8c9);color:#6d0f1d;border-color:#c8b5a8;font-weight:700;box-shadow:inset 0 1px 0 #fff,0 6px 16px -10px rgba(0,0,0,.8)}
 .sheet h2{font-size:30px;color:#6d0f1d}
 .sheet .who{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:2px 14px;font-size:14px;margin:8px 0 6px}
 .sheet .who span{border-bottom:1px solid #cdbdb3;padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -213,7 +227,8 @@ body.modal-open{overflow:hidden}
  footer.site{padding-bottom:110px}
 }
 @media(max-width:600px){
- header{padding-top:14px}header p{font-size:15px}
+ header.hero .sub{font-size:15px}.roster{width:100%}.roster .rl{display:none}
+ body.named header.hero .sub{display:none}
  h3{font-size:20px}
  .cols{grid-template-columns:minmax(0,1fr)}
  .stage{border-radius:10px;padding:16px 14px}
@@ -232,14 +247,16 @@ body.modal-open{overflow:hidden}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>Criação de personagem</h1>
-    <p>Vampiro: A Máscara, 3ª edição. Um passo de cada vez, sem precisar saber as regras. Sua ficha se preenche sozinha: confira quando quiser no botão "Ver sua ficha".</p>
+<header class="hero">
+  <div class="hl">
+    <div class="eyebrow"><svg viewBox="0 0 16 22" aria-hidden="true"><path d="M8 0C8 0 0 10.2 0 14.5A8 8 0 0 0 16 14.5C16 10.2 8 0 8 0Z"/></svg>Vampiro: A Máscara · 3ª edição</div>
+    <h1 id="htitle">Criação de personagem</h1>
+    <p class="sub" id="hsub">Um passo de cada vez, sem precisar saber as regras. Sua ficha se preenche sozinha.</p>
   </div>
   <div class="roster">
-    <select id="roster" aria-label="Personagem salvo"></select>
-    <button class="btn" id="novo">Novo personagem</button>
+    <label class="rl" for="roster">Personagem</label>
+    <select id="roster"></select>
+    <button class="btn ghost" id="novo"><span aria-hidden="true">+</span> Novo</button>
   </div>
 </header>
 <div class="topbar" id="topbar"><div class="stepsw"><button class="sarr l" id="sl" aria-label="Ver passos anteriores" tabindex="-1"><span>‹</span></button><nav class="steps" id="steps" aria-label="Passos"></nav><button class="sarr r" id="sr" aria-label="Ver próximos passos" tabindex="-1"><span>›</span></button></div><div class="tbx"><span class="prog" id="prog"></span><button class="btn ficha" data-ficha="1">Ver sua ficha</button></div><div class="pbar"><i id="pbar"></i></div></div>
@@ -486,7 +503,7 @@ R.ini=()=>`${head('Antes de começar')}
 <p>Tudo na ficha é medido em bolinhas, de 0 a 5. ${dots(1,1)} fraco, ${dots(2,2)} na média, ${dots(3,3)} bom, ${dots(4,4)} excelente, ${dots(5,5)} extraordinário.</p>
 <p>Para fazer algo difícil, você junta duas características (por exemplo, Destreza + Furtividade) e rola esse número de dados de 10 lados. Cada dado que tirar 6 ou mais é um sucesso. Cada 1 cancela um sucesso. Quanto mais bolinhas, mais dados.</p>
 <h3>Como funciona aqui</h3>
-<p>São ${STEPS.length-1} passos curtos. Primeiro, um questionário rápido e algumas perguntas para você imaginar o personagem; só depois vêm os números. Em cada um a ferramenta explica a escolha e conta os pontos para você; o contador no topo fica verde quando está tudo certo. Pode voltar e mudar quando quiser. Tudo fica salvo neste navegador, neste aparelho.</p>
+<p>Depois desta introdução são ${STEPS.length-1} passos curtos. Primeiro, um questionário rápido e algumas perguntas para você imaginar o personagem; só depois vêm os números. Em cada um a ferramenta explica a escolha e conta os pontos para você; o contador no topo fica verde quando está tudo certo. Pode voltar e mudar quando quiser. Tudo fica salvo neste navegador, neste aparelho.</p>
 <p class="mut">Esta é uma ferramenta de fã, gratuita. Ela resume as regras com palavras próprias; para jogar, use o livro básico de Vampiro: A Máscara.</p>
 <p class="mut">Na ficha, bolinhas pretas vêm dos pontos normais e as vermelhas, dos pontos de bônus (${P('bon')}).</p>${navBtns()}`;
 R.qz=()=>{const r=rec();const q=S.qz||{};const nm={fis:'Físicos',soc:'Sociais',men:'Mentais',tal:'Talentos',per:'Perícias',con:'Conhecimentos'};const hn=k=>Object.values(HAB).flatMap(g=>g.t).find(t=>t[0]===k)[1];
@@ -746,6 +763,7 @@ async function salvarPdf(b){const m=document.getElementById('pdfmsg');const say=
  catch(e){say('Não deu para gerar o PDF. Confira a internet e tente de novo.')}
  finally{b.disabled=false}}
 function render(){
+ htitle();
  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<button class="${S.step===i?'on':''}" data-go="${i}"${S.step===i?' aria-current="step"':''}><i class="${stepState(s[0])}"></i>${s[1]}</button>`).join('');
  document.getElementById('stage').innerHTML=R[STEPS[S.step][0]]();
  document.getElementById('sheet').innerHTML=sheet();
@@ -804,7 +822,8 @@ document.body.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  else if(d.e){S.esp[d.e]=t.value;soft()}
  else if(d.q){S.q[d.q]=t.value;soft()}
  else if(t.id==='arqf')drawArq()});
-function render0(){const o=document.querySelector(`#roster option[value="${S.id}"]`);if(o)o.textContent=S.nome||'Sem nome'}
+function render0(){const o=document.querySelector(`#roster option[value="${S.id}"]`);if(o)o.textContent=S.nome||'Sem nome';htitle()}
+function htitle(){const n=(S.nome||'').trim();const h=document.getElementById('htitle');const em=h.querySelector('em');if(n&&em)em.textContent=n;else h.innerHTML=n?`<span class="k">Criando</span><em>${esc(n)}</em>`:'Criação de personagem';document.body.classList.toggle('named',!!n);document.getElementById('hsub').textContent=n?'Volte a qualquer passo quando quiser. A ficha se preenche sozinha.':'Um passo de cada vez, sem precisar saber as regras. Sua ficha se preenche sozinha.';document.title=n?`Criando ${n} · Criação de Vampiro`:'Criação de Vampiro'}
 document.body.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.s)return change(()=>S[t.dataset.s]=t.value);
  if(t.id==='roster'&&db.list[t.value]){S=db.list[t.value];save();render()}});
