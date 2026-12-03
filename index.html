@@ -36,7 +36,7 @@ nav.steps button.on{background:var(--red2);border-color:var(--red);color:#fff}
 nav.steps button i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 nav.steps button i.ok{background:var(--ok)}
 nav.steps button i.bad{background:var(--red)}
-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:8px max(4vw,16px) 48px;max-width:1320px;margin:0 auto}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:8px max(4vw,16px) 48px;max-width:1000px;margin:0 auto}
 .stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px)}
 .sh{position:sticky;top:0;z-index:3;background:var(--panel);margin:-6px -6px 14px;padding:6px 6px 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
 .pill{display:inline-flex;gap:6px;align-items:center;border-radius:20px;padding:4px 12px;background:var(--panel2);border:1px solid var(--line);font-weight:600;white-space:nowrap;font-size:15px}
@@ -116,7 +116,13 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 @media print{header,nav.steps,.sh,.nav,details,.issues,.stage>h3,.stage>h3+p,.stage>.lead,footer.site{display:none!important}body,.stage{background:#fff}.stage{border:0;padding:0}.of{margin:0;border-width:3px}}
 .lv{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
 .lv li{margin:2px 0}
-.sheet{position:sticky;top:12px;align-self:start;background:#f3ece4;color:#1d1416;border-radius:14px;padding:20px 22px;box-shadow:0 0 0 6px #2a1418;max-height:calc(100vh - 24px);overflow:auto}
+.sheet{display:none;background:#f3ece4;color:#1d1416;border-radius:14px}
+body.sheet-open{overflow:hidden}
+body.sheet-open .sheet{display:block;position:fixed;top:24px;bottom:24px;left:50%;transform:translateX(-50%);width:min(960px,calc(100% - 32px));z-index:60;padding:0 24px 28px;overflow:auto;overscroll-behavior:contain;box-shadow:0 0 0 100vmax rgba(10,4,6,.82)}
+.sheet-x{display:flex;position:sticky;top:0;z-index:2;background:#f3ece4;justify-content:space-between;align-items:center;margin:0 -24px 8px;padding:12px 24px;border-bottom:2px solid #6d0f1d}
+.sheet-x b{font:700 22px "Cormorant Garamond",Georgia,serif;color:#6d0f1d}
+.sheet-x button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #6d0f1d;background:#6d0f1d;color:#fff;font-weight:700}
+.btn.ficha{background:#f3ece4;color:#6d0f1d;border-color:#f3ece4;font-weight:700}
 .sheet h2{font-size:30px;color:#6d0f1d}
 .sheet .who{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:2px 14px;font-size:14px;margin:8px 0 6px}
 .sheet .who span{border-bottom:1px solid #cdbdb3;padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -163,21 +169,15 @@ footer.site p{margin:0 0 6px}
 .acard button{margin-top:auto;min-height:44px}
 body.modal-open{overflow:hidden}
 @media(max-width:600px){.modal{padding:0}.mbox{border-radius:0;max-height:none;height:100%;border:0}.alist{grid-template-columns:minmax(0,1fr);padding:10px 12px 24px}.pick{flex-direction:column}}
-.m-only,.mbar,.sheet-x{display:none}
-@media(min-width:1500px){main{max-width:1480px}}
+.m-only,.mbar{display:none}
 @media(max-width:900px){
  .d-only{display:none}.m-only{display:revert}
  main{grid-template-columns:minmax(0,1fr);padding-bottom:96px}
- .sheet{display:none}
- body.sheet-open{overflow:hidden}
- body.sheet-open .sheet{display:block;position:fixed;inset:0;z-index:60;max-height:none;border-radius:0;box-shadow:none;padding:0 16px 32px;overflow:auto;overscroll-behavior:contain}
- .sheet-x{display:flex;position:sticky;top:0;z-index:2;background:#f3ece4;justify-content:space-between;align-items:center;margin:0 -16px 8px;padding:10px 16px;border-bottom:2px solid #6d0f1d}
- .sheet-x b{font:700 20px "Cormorant Garamond",Georgia,serif;color:#6d0f1d}
- .sheet-x button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #6d0f1d;background:#6d0f1d;color:#fff;font-weight:700}
+ body.sheet-open .sheet{inset:0;transform:none;width:auto;border-radius:0;box-shadow:none;padding:0 16px 32px}
+ .sheet-x{margin:0 -16px 8px;padding:10px 16px}
  .stepnav{display:none}
  .mbar{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(20,10,12,.96);border-top:1px solid var(--line);backdrop-filter:blur(6px)}
  .mbar .btn{min-height:48px;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .mbar .ficha{background:#f3ece4;color:#6d0f1d;border-color:#f3ece4;font-weight:700}
  .mbar .stp{grid-column:1/-1;text-align:center;font-size:13px;color:var(--mut);margin-top:-2px}
  footer.site{padding-bottom:110px}
 }
@@ -204,11 +204,12 @@ body.modal-open{overflow:hidden}
 <header>
   <div>
     <h1>Criação de personagem</h1>
-    <p>Vampiro: A Máscara, 3ª edição. Um passo de cada vez, sem precisar saber as regras. A ficha <span class="d-only">à direita</span><span class="m-only">(botão "Ver ficha", embaixo)</span> se preenche sozinha.</p>
+    <p>Vampiro: A Máscara, 3ª edição. Um passo de cada vez, sem precisar saber as regras. Sua ficha se preenche sozinha: confira quando quiser no botão "Ver sua ficha".</p>
   </div>
   <div class="roster">
     <select id="roster" aria-label="Personagem salvo"></select>
     <button class="btn" id="novo">Novo personagem</button>
+    <button class="btn ficha d-only" data-ficha="1">Ver sua ficha</button>
   </div>
 </header>
 <nav class="steps" id="steps" aria-label="Passos"></nav>
@@ -430,7 +431,7 @@ function trait(cat,k,name,desc,m,val,base){return `<div class="tr"><div class="n
 const pill=(txt,n)=>`<span class="pill ${n<0?'bad':n===0?'ok':''}">${txt}</span>`;
 const falta=n=>n>0?`Faltam ${n}`:n===0?'Tudo distribuído':`${-n} a mais`;
 function head(t,p){return `<div class="sh"><h2>${t}</h2>${p?`<div class="pills">${p}</div>`:''}</div>`}
-function navBtns(){const i=S.step;return `<div class="nav stepnav">${i>0?`<button class="btn" data-go="${i-1}">Voltar</button>`:'<span></span>'}${i<STEPS.length-1?`<button class="btn pri" data-go="${i+1}">Próximo: ${STEPS[i+1][1]}</button>`:''}</div>`}
+function navBtns(){const i=S.step;return `<div class="nav stepnav">${i>0?`<button class="btn" data-go="${i-1}">Voltar</button>`:'<span></span>'}${STEPS[i][0]!=='fic'?'<button class="btn ficha" data-ficha="1">Ver sua ficha</button>':''}${i<STEPS.length-1?`<button class="btn pri" data-go="${i+1}">Próximo: ${STEPS[i+1][1]}</button>`:''}</div>`}
 const R={};
 R.ini=()=>`${head('Antes de começar')}
 <p class="lead">Em Vampiro você interpreta alguém que morreu e voltou como vampiro, e luta para não virar um monstro. Nesta crônica vocês fazem parte do <b>Jejum</b>: um grupo de vampiros de São Paulo, em 2026, que jurou nunca mais matar para se alimentar.</p>
@@ -696,7 +697,7 @@ function render(){
  document.getElementById('sheet').innerHTML=sheet();
  document.querySelector('main').classList.toggle('wide',STEPS[S.step][0]==='fic');
  const i=S.step,fic=STEPS[i][0]==='fic';
- document.getElementById('mbar').innerHTML=`${i>0?`<button class="btn" data-go="${i-1}">Voltar</button>`:'<span></span>'}${fic?'<span></span>':'<button class="btn ficha" id="verficha">Ver ficha</button>'}${i<STEPS.length-1?`<button class="btn pri" data-go="${i+1}">${STEPS[i+1][1]}</button>`:'<span></span>'}<div class="stp">Passo ${i+1} de ${STEPS.length}: ${STEPS[i][1]}</div>`;
+ document.getElementById('mbar').innerHTML=`${i>0?`<button class="btn" data-go="${i-1}">Voltar</button>`:'<span></span>'}${fic?'<span></span>':'<button class="btn ficha" data-ficha="1">Ver sua ficha</button>'}${i<STEPS.length-1?`<button class="btn pri" data-go="${i+1}">${STEPS[i+1][1]}</button>`:'<span></span>'}<div class="stp">Passo ${i+1} de ${STEPS.length}: ${STEPS[i][1]}</div>`;
  document.getElementById('roster').innerHTML=Object.values(db.list).map(p=>`<option value="${esc(p.id)}" ${p.id===S.id?'selected':''}>${esc(p.nome||'Sem nome')}</option>`).join('');}
 function soft(){document.getElementById('sheet').innerHTML=sheet();document.querySelectorAll('#steps i').forEach((el,i)=>el.className=stepState(STEPS[i][0]));save();
  const t=document.getElementById('txt');if(t)t.textContent=texto();}
@@ -730,7 +731,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
  if(d.arqp)return pickArq(d.arqp);
  if(b.id==='arqx')return closeArq();
  if(d.conc!==undefined)return change(()=>S.conceito=d.conc);
- if(b.id==='verficha'){document.body.classList.add('sheet-open');document.getElementById('sheet').scrollTop=0;return}
+ if(d.ficha){document.body.classList.add('sheet-open');document.getElementById('sheet').scrollTop=0;return}
  if(b.id==='fechar'){document.body.classList.remove('sheet-open');return}
  if(b.id==='novo')return change(()=>{S=blank()});
  if(b.id==='pdf')return salvarPdf(b);
@@ -745,6 +746,7 @@ function render0(){const o=document.querySelector(`#roster option[value="${S.id}
 document.body.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.s)return change(()=>S[t.dataset.s]=t.value);
  if(t.id==='roster'&&db.list[t.value]){S=db.list[t.value];save();render()}});
+document.addEventListener('click',e=>{if(document.body.classList.contains('sheet-open')&&!e.target.closest('#sheet')){e.preventDefault();e.stopPropagation();document.body.classList.remove('sheet-open')}},true);
 const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',e=>{if(!e.matches)document.body.classList.remove('sheet-open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();document.body.classList.remove('sheet-open')}});
 document.documentElement.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);
