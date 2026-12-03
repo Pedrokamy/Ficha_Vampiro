@@ -149,6 +149,20 @@ footer.site div{flex:1 1 320px}
 footer.site p{margin:0 0 6px}
 /* computador x celular: .m-only aparece só em tela pequena, .d-only só em tela grande */
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel2)}.chip.on{background:var(--red2);border-color:var(--red);color:#fff}
+.pick{display:flex;gap:8px;align-items:stretch}.pick select{flex:1}.pick .btn{flex:none;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(10,4,6,.8);display:flex;align-items:center;justify-content:center;padding:24px}
+.modal[hidden]{display:none}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(860px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;overflow:hidden}
+.mhead{display:grid;grid-template-columns:1fr auto;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.mhead input{grid-column:1/-1}.mhead .seg{grid-column:1/-1;justify-self:start}
+.alist{overflow:auto;padding:12px 18px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;overscroll-behavior:contain}
+.acard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.acard.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.acard b{font-size:17px}.acard p{margin:0;font-size:15px}.acard .wp{color:var(--rose);font-size:14px}
+.acard .tg{font-size:12px;color:var(--ok)}
+.acard button{margin-top:auto;min-height:44px}
+body.modal-open{overflow:hidden}
+@media(max-width:600px){.modal{padding:0}.mbox{border-radius:0;max-height:none;height:100%;border:0}.alist{grid-template-columns:minmax(0,1fr);padding:10px 12px 24px}.pick{flex-direction:column}}
 .m-only,.mbar,.sheet-x{display:none}
 @media(min-width:1500px){main{max-width:1480px}}
 @media(max-width:900px){
@@ -202,6 +216,7 @@ footer.site p{margin:0 0 6px}
   <section class="stage" id="stage" aria-live="polite"></section>
   <aside class="sheet" id="sheet" aria-label="Sua ficha"></aside>
 </main>
+<div class="modal" id="arqm" role="dialog" aria-modal="true" aria-labelledby="arqt" hidden><div class="mbox"><div class="mhead"><h2 id="arqt">Arquétipos</h2><button class="btn" id="arqx">Fechar</button><input type="text" id="arqf" placeholder="Procurar (ex.: protege, poder, sozinho)" aria-label="Procurar arquétipo"><div class="seg" role="group" aria-label="Escolher para"><button data-arqt="nat">Natureza</button><button data-arqt="com">Comportamento</button></div></div><div id="arql" class="alist"></div></div></div>
 <div class="mbar" id="mbar" aria-label="Navegação"></div>
 <footer class="site">
   <a href="https://www.paradoxinteractive.com/games/world-of-darkness/community/dark-pack-agreement" target="_blank" rel="noopener" aria-label="Dark Pack">
@@ -274,7 +289,7 @@ const ARQ=[
 ['Fanático','Tudo por uma causa.','Quando faz algo que avança a sua causa.'],
 ['Galante','Precisa ser o centro das atenções.','Quando impressiona ou encanta alguém.'],
 ['Juiz','Busca a verdade e a justiça.','Quando resolve uma disputa ou descobre a verdade.'],
-['Solitário','Prefere andar só.','Quando consegue algo importante sem ajuda de ninguém.'],
+['Solitário','Prefere andar sozinho.','Quando consegue algo importante sem ajuda de ninguém.'],
 ['Mártir','Se sacrifica pelos outros.','Quando abre mão de algo seu por uma pessoa ou causa.'],
 ['Masoquista','Testa os próprios limites na dor.','Quando sofre e aguenta algo que derrubaria qualquer um.'],
 ['Monstro','Aceita que é uma fera e não finge o contrário.','Quando age de forma cruel ou terrível. Cuidado: puxa a Humanidade para baixo.'],
@@ -445,14 +460,13 @@ return `${head('Conceito e personalidade',S.conceito&&S.nat&&S.com?pill('Pronto'
 <details><summary>Ideias de conceito (toque para usar)</summary>${CONC.map(g=>`<p style="margin:8px 0 4px"><b>${g[0]}</b></p><div class="chips">${g.slice(1).map(x=>`<button class="chip ${S.conceito===x?'on':''}" data-conc="${esc(x)}">${x}</button>`).join('')}</div>`).join('')}<p class="mut" style="margin-top:8px">Dica: junte uma profissão com um detalhe que a deixa única ("mecânico que coleciona discos").</p></details>
 <h3>2. Natureza</h3>
 <p>Quem ele <b>é por dentro</b>, o que realmente o move. Na mesa, é a regra mais importante dos três: <b>quando o personagem age de acordo com a Natureza de um jeito marcante, o Narrador pode devolver 1 ponto de Força de Vontade</b>. Escolha algo que você tenha vontade de interpretar com frequência.</p>
-<label class="f" for="s-nat">Natureza</label><select class="in" id="s-nat" data-s="nat">${opts(S.nat)}</select>
+<label class="f" for="s-nat">Natureza</label><div class="pick"><select class="in" id="s-nat" data-s="nat">${opts(S.nat)}</select><button class="btn" data-arq="nat">Consultar os 30</button></div>
 ${N?`<div class="tip"><b>${N[0]}:</b> ${N[1]}<br><b>Recupera Força de Vontade:</b> ${N[2]}</div>`:''}
 <h3>3. Comportamento</h3>
 <p>A <b>máscara</b>: como ele age na frente dos outros, o que as pessoas acham que ele é. Não muda nenhum número; serve para você interpretar. Pode ser igual à Natureza, mas fica mais interessante quando é diferente: um Manipulador que se mostra como Protetor, um Penitente que finge ser Bon Vivant.</p>
-<label class="f" for="s-com">Comportamento</label><select class="in" id="s-com" data-s="com">${opts(S.com)}</select>
+<label class="f" for="s-com">Comportamento</label><div class="pick"><select class="in" id="s-com" data-s="com">${opts(S.com)}</select><button class="btn" data-arq="com">Consultar os 30</button></div>
 ${C?`<div class="tip"><b>${C[0]}:</b> ${C[1]}${S.com===S.nat?'<br>É igual à Natureza: ele é exatamente o que parece. Simples de jogar.':N?`<br>Por fora ${C[0]}, por dentro ${N[0]}. Pense em quando a máscara pode cair.`:''}</div>`:''}
 <div class="tip"><b>O que isso muda no jogo.</b> O Conceito orienta suas escolhas e ajuda o Narrador a criar cenas para você. A Natureza é o jeito de recuperar Força de Vontade, então ela recompensa você por interpretar. O Comportamento é o que os outros personagens veem; com Empatia ou poderes como Auspícios, alguém pode perceber que a máscara não combina com o que está por baixo.</div>
-<details><summary>Ver todos os arquétipos</summary><table class="cost"><tbody>${ARQ.map(a=>`<tr><td><b>${a[0]}</b><br><small class="mut">${a[1]}</small></td><td style="text-align:left;white-space:normal">${a[2]}</td></tr>`).join('')}</tbody></table></details>
 ${navBtns()}`};
 R.cla=()=>{const c=clan();
 return `${head('Seu clã',S.cla?pill(esc(c[1]),0):'')}
@@ -689,6 +703,16 @@ function soft(){document.getElementById('sheet').innerHTML=sheet();document.quer
 function change(fn){fn();save();render()}
 function go(i){document.body.classList.remove('sheet-open');S.step=+i;save();render();const st=document.getElementById('stage');if(st.getBoundingClientRect().top<0)st.scrollIntoView({block:'start'});const b=document.querySelector('#steps .on');b&&b.scrollIntoView({block:'nearest',inline:'nearest'})}
 function swap(arr,g,val,P){const i=P.indexOf(+val),j=arr.indexOf(g);const o=arr[i];arr[i]=g;arr[j]=o}
+let arqT='nat',arqBack=null;
+function drawArq(){const f=(document.getElementById('arqf').value||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const nm=arqT==='nat'?'Natureza':'Comportamento';
+ document.querySelectorAll('[data-arqt]').forEach(x=>x.classList.toggle('on',x.dataset.arqt===arqT));
+ const L=ARQ.filter(a=>!f||a.join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(f));
+ document.getElementById('arql').innerHTML=L.map(a=>`<div class="acard ${S[arqT]===a[0]?'on':''}"><b>${a[0]}</b>${S.nat===a[0]?'<span class="tg">Sua Natureza</span>':''}${S.com===a[0]?'<span class="tg">Seu Comportamento</span>':''}<p>${a[1]}</p><p class="wp">Recupera Força de Vontade: ${a[2]}</p><button class="btn ${S[arqT]===a[0]?'':'pri'}" data-arqp="${esc(a[0])}">${S[arqT]===a[0]?'Escolhido':'Usar como '+nm}</button></div>`).join('')||'<p class="mut">Nenhum arquétipo com essa palavra.</p>'}
+function openArq(t){arqT=t;arqBack=document.activeElement;const m=document.getElementById('arqm');m.hidden=false;document.body.classList.add('modal-open');document.getElementById('arqf').value='';drawArq();document.getElementById('arql').scrollTop=0;document.getElementById('arqx').focus()}
+function closeArq(){document.getElementById('arqm').hidden=true;document.body.classList.remove('modal-open');arqBack&&arqBack.focus&&arqBack.focus()}
+function pickArq(n){S[arqT]=n;save();render();closeArq();const el=document.getElementById(arqT==='nat'?'s-nat':'s-com');if(el){el.scrollIntoView({block:'center'});el.focus()}}
+document.getElementById('arqm').addEventListener('click',e=>{if(e.target.id==='arqm')closeArq()});
 function setClan(id){S.cla=id;const ok=discs();for(const k of Object.keys(S.disc))if(!ok.includes(k))delete S.disc[k];for(const k of Object.keys(S.b.disc))if(!ok.includes(k))delete S.b.disc[k];if(nos()){delete S.attr.apa;delete S.b.attr.apa}}
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.go!==undefined)return go(d.go);
@@ -701,6 +725,10 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
   return change(()=>{if(c==='hum'||c==='fdv'){S.b[c]+=dl;return}const o=m==='b'?S.b[c]:S[c];o[k]=(o[k]||0)+dl;if(!o[k])delete o[k];
    if(c==='hab'&&m==='f'&&dl<0&&habVal(k)>5)S.b.hab[k]--})}
  if(b.id==='rolar')return change(()=>S.sangue=1+Math.floor(Math.random()*10));
+ if(d.arq)return openArq(d.arq);
+ if(d.arqt){arqT=d.arqt;return drawArq()}
+ if(d.arqp)return pickArq(d.arqp);
+ if(b.id==='arqx')return closeArq();
  if(d.conc!==undefined)return change(()=>S.conceito=d.conc);
  if(b.id==='verficha'){document.body.classList.add('sheet-open');document.getElementById('sheet').scrollTop=0;return}
  if(b.id==='fechar'){document.body.classList.remove('sheet-open');return}
@@ -711,13 +739,14 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
 document.body.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.f){S[d.f]=t.value;if(d.f==='nome')render0();soft()}
  else if(d.e){S.esp[d.e]=t.value;soft()}
- else if(d.q){S.q[d.q]=t.value;soft()}});
+ else if(d.q){S.q[d.q]=t.value;soft()}
+ else if(t.id==='arqf')drawArq()});
 function render0(){const o=document.querySelector(`#roster option[value="${S.id}"]`);if(o)o.textContent=S.nome||'Sem nome'}
 document.body.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.s)return change(()=>S[t.dataset.s]=t.value);
  if(t.id==='roster'&&db.list[t.value]){S=db.list[t.value];save();render()}});
 const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',e=>{if(!e.matches)document.body.classList.remove('sheet-open')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('sheet-open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();document.body.classList.remove('sheet-open')}});
 document.documentElement.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);
 Object.values(db.list).forEach(x=>{if(!x.v2){if(x.step>=2)x.step++;x.v2=1}});
 S=db.list[db.cur]||blank();if(S.step>=STEPS.length)S.step=STEPS.length-1;save();render();
