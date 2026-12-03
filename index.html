@@ -179,6 +179,8 @@ body.modal-open{overflow:hidden}
  .g3 .grp h3{flex:1 1 100%}
  .stage>p,.stage>.tip{max-width:80ch}
 }
+.esp{grid-column:1/-1;margin:4px 0 4px;padding:10px 12px;border:1px dashed var(--red);border-radius:8px;background:#26121a;display:grid;gap:6px}
+.esp label{font-size:15px}.esp small{color:var(--mut);font-size:13px;line-height:1.35}.esp input{min-height:40px}.esp .chip{min-height:36px;font-size:14px}
 .m-only,.mbar{display:none}
 @media(max-width:900px){
  .d-only{display:none}.m-only{display:revert}
@@ -438,7 +440,22 @@ function canInc(cat,k,m){
  if(cat==='fdv')return fdv()<10&&L>=1;}
 function canDec(cat,k,m){if(cat==='hum'||cat==='fdv')return S.b[cat]>0;return v(m==='b'?S.b[cat]:S[cat],k)>0}
 function funTxt(cat,k,val){const key=cat==='attr'&&k==='man'?'mani':k;const a=FUN[key];if(!a||!['attr','hab','antec','virt'].includes(cat))return '';const t=a[Math.min(val,5)];return t?`<span class="fun">${val}: ${t}</span>`:''}
-function trait(cat,k,name,desc,m,val,base){return `<div class="tr"><div class="nm"><b>${esc(name)}${cat==='hab'&&rec().hb.includes(k)?' <span class="tag">combina com você</span>':''}</b>${desc?`<small>${desc}</small>`:''}${funTxt(cat,k,val)}</div>${ctl(cat,k,m,canDec(cat,k,m),canInc(cat,k,m),dots(val,base,cat==='hum'||cat==='fdv'?10:5))}</div>`}
+const ESPX={
+afor:['Pegada firme','Levantar peso','Golpe forte'],ades:['Reflexos rápidos','Mãos leves','Equilíbrio'],avig:['Aguentar dor','Fôlego','Resistir a venenos'],
+acar:['Conversa envolvente','Liderança natural','Charme'],aman:['Persuasão','Sedução','Chantagem'],aapa:['Olhar marcante','Elegância','Sorriso'],
+aper:['Visão aguçada','Ouvido atento','Intuição'],aint:['Memória','Lógica','Pesquisa'],arac:['Resposta afiada','Reação rápida','Improviso'],
+hpro:['Emboscadas','Barulhos','Multidões'],hesp:['Corrida','Escalada','Natação'],hbri:['Socos','Chaves de braço','Capoeira'],hesq:['Tiros','Pulos de lado','Em multidão'],
+hemp:['Perceber mentiras','Acalmar pessoas','Ler emoções'],hexp:['Poesia','Discursos','Redes sociais'],hinti:['Ameaça velada','Olhar','Violência'],
+hlid:['Motivar','Comando em crise','Movimentos sociais'],hman:['Mercado ilegal','Boatos','Gangues'],hlab:['Mentiras','Desculpas','Pechinchar'],
+hani:['Cães','Gatos','Ratos'],hofi:['Mecânica','Tatuagem','Cozinha'],hcon:['Motos','Perseguição','Carros de luxo'],heti:['Alta sociedade','Corte vampírica','Negócios'],
+hfog:['Pistolas','Rifles','Tiro rápido'],hbra:['Facas','Tacos','Facões'],hperf:['Violão','Canto','Teatro'],hseg:['Fechaduras','Alarmes','Cofres'],
+hfur:['Seguir alguém','Esconder-se','Andar sem barulho'],hsob:['Rastrear','Mata Atlântica','Achar abrigo'],haca:['História','Arte','Filosofia'],
+hcomp:['Invasão','Celulares','Redes sociais'],hfin:['Lavagem de dinheiro','Bolsa de valores','Contabilidade'],hinv:['Cena de crime','Arquivos','Pesquisa online'],
+hlei:['Direito penal','Polícia','Burocracia'],hlin:['Inglês','Espanhol','Libras'],hmed:['Primeiros socorros','Anatomia','Farmácia'],
+hocu:['Rituais','Lendas urbanas','Fantasmas'],hpol:['Câmara municipal','Partidos','Corte vampírica'],hcie:['Química','Biologia','Física']};
+function espBox(cat,k,val){if(!(cat==='attr'||cat==='hab')||val<4)return '';const key=(cat==='attr'?'a':'h')+k;const ex=ESPX[key]||[];
+ return `<div class="esp"><label for="e-${key}"><b>Especialização</b> <small>(chegou a 4 bolinhas)</small></label><input type="text" id="e-${key}" data-e="${key}" value="${esc(S.esp[key])}" placeholder="Ex.: ${esc(ex.join(', '))}"><div class="chips">${ex.map(x=>`<button class="chip ${S.esp[key]===x?'on':''}" data-espk="${key}" data-espv="${esc(x)}">${x}</button>`).join('')}</div><small>Escolha um uso específico em que ele é ainda melhor. Quando a rolagem usar a especialização, cada 10 conta como sucesso e você rola esse dado de novo.</small></div>`}
+function trait(cat,k,name,desc,m,val,base){return `<div class="tr"><div class="nm"><b>${esc(name)}${cat==='hab'&&rec().hb.includes(k)?' <span class="tag">combina com você</span>':''}</b>${desc?`<small>${desc}</small>`:''}${funTxt(cat,k,val)}</div>${ctl(cat,k,m,canDec(cat,k,m),canInc(cat,k,m),dots(val,base,cat==='hum'||cat==='fdv'?10:5))}${espBox(cat,k,val)}</div>`}
 const pill=(txt,n)=>`<span class="pill ${n<0?'bad':n===0?'ok':''}">${txt}</span>`;
 const falta=n=>n>0?`Faltam ${n}`:n===0?'Tudo distribuído':`${-n} a mais`;
 function head(t,p){return `<div class="sh"><h2>${t}</h2>${p?`<div class="pills">${p}</div>`:''}</div>`}
@@ -536,7 +553,7 @@ R.toq=()=>{const sp=specs();
 return `${head('Toques finais',S.sangue?pill('Sangue: '+S.sangue,0):'')}
 <div class="g2"><div><h3>Sangue inicial</h3><p>Você começa a crônica com um pouco de sangue no corpo. Role um dado de 10 lados (ou use o botão).</p>
 <div class="d10"><b>${S.sangue||'–'}</b><button class="btn pri" id="rolar">Rolar 1d10</button><span class="mut">de no máximo ${GEN[geracao()][0]}</span></div></div>
-<div>${sp.length?`<h3>Especializações</h3><p>Com 4 ou mais bolinhas, você escolhe uma especialização. Quando rolar nela, cada 10 conta e você rola de novo.</p>${sp.map(s=>`<label class="f" for="e-${s[0]}">${s[1]}</label><input type="text" id="e-${s[0]}" data-e="${s[0]}" value="${esc(S.esp[s[0]])}" placeholder="Ex.: ${s[0][0]==='a'?'reflexos rápidos':'motos'}">`).join('')}`:`<h3>Especializações</h3><p class="mut">Nenhuma ainda. Quando alguma característica chegar a 4 bolinhas, você escolhe uma especialização aqui.</p>`}</div></div>
+<div><h3>Especializações</h3>${sp.length?`<p>Conferência das especializações. Para mudar, volte ao passo da característica (o campo aparece embaixo dela).</p><ul class="lv" style="font-size:15px">${sp.map(s=>`<li>${s[1]}: ${S.esp[s[0]]?`<b style="color:var(--ink)">${esc(S.esp[s[0]])}</b>`:'<span style="color:#ff8a98">falta escolher</span>'} <button class="chip" data-go="${STEPS.findIndex(x=>x[0]===(s[0][0]==='a'?'atr':'hab'))}">Ir para ${s[0][0]==='a'?'Atributos':'Habilidades'}</button></li>`).join('')}</ul>`:`<p class="mut">Nenhuma ainda. Quando alguma característica chegar a 4 bolinhas, aparece um campo de especialização logo embaixo dela.</p>`}</div></div>
 <p class="mut">Quer revisar nome ou história? Volte ao ${P('his')}.</p>${navBtns()}`};
 function issues(){const o=[];
  if(!S.nome)o.push(`Falta o nome do personagem (${P('his')}).`);
@@ -547,6 +564,7 @@ function issues(){const o=[];
  Object.keys(ATTR).forEach(g=>chk(allocA(g)-usedA(g),'Atributos '+ATTR[g].n,'atr'));
  Object.keys(HAB).forEach(g=>chk(allocH(g)-usedH(g),HAB[g].n,'hab'));
  chk(left.dis(),'Disciplinas','dis');chk(left.ant(),'Antecedentes','ant');chk(left.vir(),'Virtudes','vir');chk(left.bon(),'Pontos de bônus','bon');
+ specs().filter(x=>!S.esp[x[0]]).forEach(x=>o.push(`${x[1]}: falta a especialização (está com 4 ou mais bolinhas).`));
  if(!S.sangue)o.push(`Falta rolar o sangue inicial (${P('toq')}).`);
  return o}
 function texto(){const c=clan();const L=[];
@@ -746,6 +764,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
  if(d.arqt){arqT=d.arqt;return drawArq()}
  if(d.arqp)return pickArq(d.arqp);
  if(b.id==='arqx')return closeArq();
+ if(d.espk)return change(()=>S.esp[d.espk]=d.espv);
  if(d.conc!==undefined)return change(()=>S.conceito=d.conc);
  if(d.ficha){document.body.classList.add('sheet-open');document.getElementById('sheet').scrollTop=0;return}
  if(b.id==='fechar'){document.body.classList.remove('sheet-open');return}
