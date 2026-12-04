@@ -170,7 +170,7 @@ body.sheet-open .sheet{display:block;position:fixed;top:24px;bottom:24px;left:50
 .box i.f{background:#c11f36;border-color:#c11f36}
 .legend{font-size:13px;color:#7a6b66;margin-top:10px}
 .issues{margin:10px 0;padding:0;list-style:none}
-.issues li{padding:6px 10px;border-radius:6px;background:#3a1219;margin:4px 0}
+.issues{columns:2 300px;column-gap:10px}.issues li{padding:5px 10px;border-radius:6px;background:#3a1219;margin:0 0 6px;font-size:14px;break-inside:avoid}
 .issues li.ok{background:#1b3022}
 .d10{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .d10 b{font-family:"Cormorant Garamond",serif;font-size:44px;color:var(--rose)}
@@ -238,7 +238,8 @@ body.modal-open{overflow:hidden}
 .hist li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
 .hist li b{color:var(--ink)}.hist small{color:var(--mut)}
 .sync{font-size:13px;color:var(--mut)}.sync.on{color:var(--ok)}
-@media(max-width:900px){.fab{bottom:calc(98px + env(safe-area-inset-bottom));right:12px;min-height:48px;padding:0 14px 0 12px}.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dicebtn{display:inline-flex;align-items:center;gap:6px}.dicebtn svg{width:18px;height:18px}@media(min-width:901px){.fab{display:none}}
+@media(max-width:900px){.fab{bottom:calc(98px + env(safe-area-inset-bottom));right:10px;width:50px;height:50px;min-height:0;padding:0;justify-content:center;border-radius:50%}.fab span{display:none}.dgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.dform{grid-template-columns:minmax(0,1fr)}}
 .cform{display:grid;gap:10px;max-width:440px;margin:8px 0 12px}
 .cform label{display:grid;gap:4px;font-weight:600;font-size:14px}
@@ -249,7 +250,7 @@ input[type=email],input[type=password]{width:100%;min-height:44px;font-size:16px
 .clist{display:grid;gap:10px}.ccard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px}
 .ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
 .cod{font-family:ui-monospace,monospace;letter-spacing:.08em;color:var(--rose)}
-#gmsair{display:none}body.gm #gmsair{display:inline-flex}body.gm #roster,body.gm #novo,body.gm .rl,body.gm .fab,body.gm #mbar,body.gm .tbx .ficha,body.gm #sheet{display:none}
+#gmsair{display:none}body.gm #gmsair{display:inline-flex}body.gm #roster,body.gm #novo,body.gm .rl,body.gm .fab,body.gm #mbar,body.gm .tbx .ficha,body.gm .dicebtn,body.gm #sheet{display:none}@media(max-width:900px){body.gm .sarr{display:none}body.gm #steps{gap:6px}body.gm #steps button{padding:8px 12px;font-size:14px}}
 body.gm #steps button{padding-left:16px}.gcamp{margin:8px 0}.gcamp .gg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 36px;align-items:start}@media(max-width:820px){.gcamp .gg{grid-template-columns:1fr}}.gcamp label{display:grid;gap:4px;font-weight:600;font-size:14px;margin-bottom:12px;position:relative}.gcamp input,.gcamp textarea{width:100%}.cnt{position:absolute;right:0;top:0;font-weight:400;font-size:12px;opacity:.7}.gprev .sh h2{font-size:1.45rem}#gmsair{align-items:center}.gdest{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}.gdest legend{padding:0 6px;font-weight:600}.gprev{border:1px dashed var(--line);border-radius:14px;padding:4px 18px 10px}.cdesc p{margin:0 0 .8em}
 .prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.prow span{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}
 .rlist{list-style:none;padding:0;margin:0;display:grid;gap:6px;max-height:60vh;overflow:auto}.rlist li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}.rlist small{color:var(--mut)}
@@ -271,7 +272,7 @@ body.gm #steps button{padding-left:16px}.gcamp{margin:8px 0}.gcamp .gg{display:g
  footer.site{padding-bottom:110px}
 }
 @media(max-width:600px){
- header.hero .sub{font-size:15px}.roster{width:100%}.roster .rl{display:none}
+ header.hero .sub{font-size:15px}.roster{width:100%}.roster .rl{display:none}.syncst{width:auto;margin-left:auto;font-size:12px}
  body.named header.hero .sub{display:none}
  h3{font-size:20px}
  .cols{grid-template-columns:minmax(0,1fr)}
@@ -307,7 +308,7 @@ body.gm #steps button{padding-left:16px}.gcamp{margin:8px 0}.gcamp .gg{display:g
     <span id="syncst" class="syncst" hidden role="status"></span>
   </div>
 </header>
-<div class="topbar" id="topbar"><div class="stepsw"><button class="sarr l" id="sl" aria-label="Ver passos anteriores" tabindex="-1"><span>‹</span></button><nav class="steps" id="steps" aria-label="Passos"></nav><button class="sarr r" id="sr" aria-label="Ver próximos passos" tabindex="-1"><span>›</span></button></div><div class="tbx"><span class="prog" id="prog"></span><button class="btn ficha" data-ficha="1">Ver sua ficha</button></div><div class="pbar"><i id="pbar"></i></div></div>
+<div class="topbar" id="topbar"><div class="stepsw"><button class="sarr l" id="sl" aria-label="Ver passos anteriores" tabindex="-1"><span>‹</span></button><nav class="steps" id="steps" aria-label="Passos"></nav><button class="sarr r" id="sr" aria-label="Ver próximos passos" tabindex="-1"><span>›</span></button></div><div class="tbx"><span class="prog" id="prog"></span><button class="btn dicebtn" data-dice="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2v20M3 7l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/></svg>Rolar dados</button><button class="btn ficha" data-ficha="1">Ver sua ficha</button></div><div class="pbar"><i id="pbar"></i></div></div>
 <main>
   <section class="stage" id="stage" aria-live="polite"></section>
   <aside class="sheet" id="sheet" aria-label="Sua ficha"></aside>
