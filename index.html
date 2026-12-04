@@ -23,6 +23,7 @@ small,.mut{color:var(--mut)}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 header.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,4vw,44px) max(4vw,16px) clamp(18px,3vw,30px);display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;
  background:radial-gradient(90% 160% at 0% 0%,rgba(143,29,44,.55),transparent 60%),radial-gradient(60% 120% at 100% 10%,rgba(80,16,30,.45),transparent 65%),linear-gradient(#1a0b0f,var(--bg))}
 header.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -280,6 +281,14 @@ body.gm #steps button{padding-left:16px}.gcamp{margin:8px 0}.gcamp .gg{display:g
 @media(max-width:600px){
  header.hero .sub{font-size:15px}.roster{width:100%}.roster .rl{display:none}.syncst{width:auto;margin-left:auto;font-size:12px}
  body.named header.hero .sub{display:none}
+ body.compacto header.hero{padding:10px 12px;gap:8px;align-items:center}
+ body.compacto .eyebrow,body.compacto header.hero .sub,body.compacto header.hero h1 .k{display:none}
+ body.compacto .hl{flex:1 1 100%}
+ body.compacto header.hero h1{font-size:24px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.compacto header.hero h1 em{animation:none}
+ body.compacto .roster{padding:0;background:none;border:0;backdrop-filter:none;gap:6px}
+ body.compacto .roster select,body.compacto .roster .btn{min-height:40px;font-size:15px}
+ body.compacto .roster .btn{padding:0 12px}
  h3{font-size:20px}
  .cols{grid-template-columns:minmax(0,1fr)}
  .stage{border-radius:10px;padding:16px 14px}
@@ -367,7 +376,8 @@ input[type=number]{width:100%;min-height:40px;font-size:16px;background:var(--bg
 <div class="pedbar" id="pedbar" role="status" hidden></div>
 <div class="topbar" id="topbar"><div class="stepsw"><button class="sarr l" id="sl" aria-label="Ver passos anteriores" tabindex="-1"><span>‹</span></button><nav class="steps" id="steps" aria-label="Passos"></nav><button class="sarr r" id="sr" aria-label="Ver próximos passos" tabindex="-1"><span>›</span></button></div><div class="tbx"><span class="prog" id="prog"></span><button class="btn ficha" data-ficha="1">Ver sua ficha</button></div><div class="pbar"><i id="pbar"></i></div></div>
 <main>
-  <section class="stage" id="stage" aria-live="polite"></section>
+  <section class="stage" id="stage"></section>
+  <p id="srst" class="sr-only" role="status" aria-live="polite"></p>
   <aside class="sheet" id="sheet" aria-label="Sua ficha"></aside>
 </main>
 <div class="modal" id="contam" role="dialog" aria-modal="true" aria-labelledby="contat" hidden><div class="mbox dbox"><div class="mhead"><h2 id="contat">Sua conta</h2><button class="btn" id="contax">Fechar</button></div><div class="dbody" id="cbody"></div></div></div>
@@ -879,8 +889,8 @@ async function salvarPdf(b){const m=document.getElementById('pdfmsg');const say=
  catch(e){say('Não deu para gerar o PDF. Confira a internet e tente de novo.')}
  finally{b.disabled=false}}
 function render(){
- document.body.classList.toggle('gm',!!GM);document.body.classList.toggle('home',!!HOME&&!GM);document.body.classList.toggle('anon',!USER);document.body.classList.toggle('jogo',!GM&&!HOME&&!!S.travada&&!NPCED);document.body.classList.toggle('npced',!!NPCED);pedBar();if(GM)return renderGM();if(HOME)return renderHome();if(S.travada&&!NPCED)return renderJogo();
- htitle();
+ document.body.classList.toggle('gm',!!GM);document.body.classList.toggle('home',!!HOME&&!GM);document.body.classList.toggle('anon',!USER);document.body.classList.toggle('jogo',!GM&&!HOME&&!!S.travada&&!NPCED);document.body.classList.toggle('npced',!!NPCED);document.body.classList.toggle('compacto',!HOME&&(!!GM||!!S.travada&&!NPCED||STEPS[S.step][0]!=='ini'));pedBar();if(GM)return renderGM();if(HOME)return renderHome();if(S.travada&&!NPCED)return renderJogo();
+ htitle();{const sr=document.getElementById('srst'),t=`Passo ${S.step+1} de ${STEPS.length}: ${STEPS[S.step][1]}`;if(sr&&sr.textContent!==t)sr.textContent=t}
  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<button class="${S.step===i?'on':''}" data-go="${i}"${S.step===i?' aria-current="step"':''}><i class="${stepState(s[0])}"></i>${s[1]}</button>`).join('');
  document.getElementById('stage').innerHTML=(NPCED?npcBanner():'')+R[STEPS[S.step][0]]();
  document.getElementById('sheet').innerHTML=sheet();
@@ -1007,8 +1017,8 @@ async function baixarFichas(){await detectaV11();const {data,error}=await SB.fro
  if(db.list[S.id])S=db.list[S.id];try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}carregarCamps();render();syncMsg='Salvo na conta';contaBtn()}
 /* --- janela de conta --- */
 const CT={tela:'entrar',msg:'',erro:'',codigo:'',email:''};
-function abrirModal(t,html){const hc=HOME&&!USER&&document.getElementById('hconta');if(hc){hc.innerHTML=html;return}document.getElementById('contat').textContent=t;document.getElementById('cbody').innerHTML=html;const m=document.getElementById('contam');m.hidden=false;document.body.classList.add('modal-open');document.getElementById('contax').focus()}
-function fecharModal(){document.getElementById('contam').hidden=true;document.body.classList.remove('modal-open');clearInterval(painelT)}
+let modalBack=null;function abrirModal(t,html){const hc=HOME&&!USER&&document.getElementById('hconta');if(hc){hc.innerHTML=html;return}if(document.getElementById('contam').hidden)modalBack=document.activeElement;document.getElementById('contat').textContent=t;document.getElementById('cbody').innerHTML=html;const m=document.getElementById('contam');m.hidden=false;document.body.classList.add('modal-open');document.getElementById('contax').focus()}
+function fecharModal(){document.getElementById('contam').hidden=true;document.body.classList.remove('modal-open');clearInterval(painelT);const b=modalBack;modalBack=null;if(b&&b.isConnected&&b.focus)b.focus()}
 const aviso=()=>`${CT.erro?`<p class="cerro" role="alert">${esc(CT.erro)}</p>`:''}${CT.msg?`<p class="cok" role="status">${esc(CT.msg)}</p>`:''}`;
 function abrirConta(){if(USER&&CT.tela!=='novasenha'){abrirModal('Minha conta',`${aviso()}<p>Conectado como <b>${esc(USER.email)}</b>.</p>
 <form id="f-perfil" class="cform"><label>Seu nome (aparece para o mestre)<input type="text" name="nome" maxlength="60" value="${esc((PERFIL&&PERFIL.nome)||'')}" autocomplete="nickname"></label><button class="btn pri">Salvar nome</button></form>
@@ -1043,7 +1053,7 @@ async function abrirCamp(){if(!USER){CT.tela='entrar';CT.msg='Entre na sua conta
  abrirModal('Campanhas',`${aviso()}<div class="g2"><div><h3>Entrar numa campanha</h3><form id="f-centrar" class="cform"><label>Código que o mestre passou<input type="text" name="codigo" required placeholder="NOITE-7K2QAB9X" value="${esc(CT.codigo)}" autocapitalize="characters" style="text-transform:uppercase"></label><button class="btn pri">Pedir para entrar</button></form></div>
 <div><h3>Criar uma campanha (mestre)</h3><form id="f-ccriar" class="cform"><label>Nome da campanha<input type="text" name="nome" maxlength="80" required placeholder="Ex.: Noites sem Lua"></label><button class="btn">Criar campanha</button></form></div></div>
 <h3>Minhas campanhas</h3>${lista.length?`<div class="clist">${lista.map(c=>`<div class="ccard"><div class="ch"><b>${esc(c.nome)}</b><span class="pill ${c.status==='aprovado'?'ok':c.status==='recusado'?'bad':''}">${c.papel==='mestre'?'Você é o mestre':st[c.status]}</span></div>
-${c.papel==='mestre'?`<p class="mut">${pend[c.campanha_id]?`${pend[c.campanha_id].length===1?'1 pedido esperando você.':pend[c.campanha_id].length+' pedidos esperando você.'}`:'Nenhum pedido esperando.'}</p><button class="btn pri" data-cgm="${c.campanha_id}">Abrir gerenciador da campanha</button>`:c.status==='aprovado'?(atual===c.campanha_id?`<p class="cok">A ficha "${esc(S.nome||'sem nome')}" ${V11&&S.status==='pendente'?'está esperando o mestre aprovar nesta campanha.':'está nesta campanha. O mestre vê a ficha e as rolagens dela.'}</p>${!V11||S.status==='pendente'?`<button class="chip" data-cdesv="1">${S.status==='pendente'?'Cancelar o pedido':'Tirar a ficha desta campanha'}</button>`:'<p class="mut">Para tirar a ficha da campanha, use Excluir: o mestre aprova.</p>'}`:`<button class="btn" data-cvinc="${c.campanha_id}">${V11?'Pedir para usar':'Usar'} a ficha "${esc(S.nome||'sem nome')}" nesta campanha</button>`):''}</div>`).join('')}</div>`:'<p class="mut">Você ainda não está em nenhuma campanha.</p>'}`)}
+${c.papel==='mestre'?`<p class="mut">${pend[c.campanha_id]?`${pend[c.campanha_id].length===1?'1 pedido esperando você.':pend[c.campanha_id].length+' pedidos esperando você.'}`:'Nenhum pedido esperando.'}</p><button class="btn pri" data-cgm="${c.campanha_id}">Abrir gerenciador da campanha</button>`:c.status==='aprovado'?(atual===c.campanha_id?`<p class="cok">A ficha "${esc(S.nome||'sem nome')}" ${V11&&S.status==='pendente'?'está esperando o mestre aprovar nesta campanha.':'está nesta campanha. O mestre vê a ficha e as rolagens dela.'}</p>${!V11||S.status==='pendente'?`<button class="chip" data-cdesv="1">${S.status==='pendente'?'Cancelar o pedido':'Tirar a ficha desta campanha'}</button>`:'<p class="mut">Para tirar a ficha da campanha, use Excluir: o mestre aprova.</p>'}`:`<button class="btn" data-cvinc="${c.campanha_id}">${V11?'Pedir para usar':'Usar'} a ficha "${esc(S.nome||'sem nome')}" nesta campanha</button>`):''}</div>`).join('')}</div>`:(error?'<p class="cerro">Não deu para carregar suas campanhas.</p><button class="btn" data-retry="camp">Tentar de novo</button>':'<p class="mut">Você ainda não está em nenhuma campanha.</p>')}`)}
 async function acaoCamp(d){CT.erro='';CT.msg='';let r;
  if(d.capr||d.crec)r=await SB.rpc('responder_participante',{p_campanha:d.capr||d.crec,p_usuario:d.cu,p_aprovar:!!d.capr});
  if(d.cnovo){r=await SB.rpc('novo_codigo',{p_campanha:d.cnovo});if(!r.error)CT.msg='Código trocado. O antigo não funciona mais.'}
@@ -1068,7 +1078,7 @@ ${pm?`<form id="f-hcriar" class="hform"><label>Criar campanha<input type="text" 
 <p class="mut hfoot">Conectado como ${esc(USER.email)}. <button class="linkb" id="hsair">Sair da conta</button></p>`;
  listaHome()}
 async function listaHome(){let cs;try{const r=await SB.rpc('minhas_campanhas');cs=r.data||[];if(r.error)throw r.error;await detectaV11();if(V11){const {data:mp}=await SB.from('participantes').select('campanha_id,max_fichas').eq('usuario_id',USER.id);HOME.max={};(mp||[]).forEach(x=>HOME.max[x.campanha_id]=x.max_fichas)}}catch(e){cs=null}
- const el=document.getElementById('hlist');if(!el||!HOME)return;if(!cs){el.innerHTML='<p class="cerro">Não deu para carregar as campanhas. Recarregue a página.</p>';return}
+ const el=document.getElementById('hlist');if(!el||!HOME)return;if(!cs){el.innerHTML='<p class="cerro" role="alert">Não deu para carregar as campanhas. Confira a internet e tente de novo.</p><button class="btn" data-retry="1">Tentar de novo</button>';return}
  const pm=HOME.papel==='mestre';const st={pendente:'Esperando o mestre aprovar',recusado:'Pedido recusado'};
  const l=cs.filter(c=>pm?c.papel==='mestre':c.papel==='jogador');
  el.innerHTML=l.map(c=>pm?`<button class="hcamp" data-cgm="${c.campanha_id}"><b>${esc(c.nome)}</b><span>Abrir gerenciador ›</span></button>`
@@ -1111,6 +1121,7 @@ function renderGM(){clearInterval(painelT);
  if(GM.tab==='jog')return V11?telaJog2():telaJog();
  if(GM.tab==='npc')return telaNpc();
  telaMesa()}
+const erroCarga=(t,m)=>`${head(t)}<p class="cerro" role="alert">${m} Confira a internet e tente de novo.</p><button class="btn pri" data-retry="1">Tentar de novo</button>`;
 const gmAviso=()=>GM.msg?`<p class="${GM.erro?'cerro':'cok'}" role="status">${esc(GM.msg)}</p>`:'';
 function telaCamp(){return `${head('Campanha')}<p>O que você escrever aqui é a primeira coisa que os jogadores leem: no lugar de "Antes de começar", a ficha deles abre com <b>Bem-vindo à campanha</b> e este texto.</p>${gmAviso()}
 <form id="f-gcamp" class="gcamp"><div class="gg"><div>
@@ -1128,16 +1139,18 @@ async function salvarGM(f){const v=Object.fromEntries(new FormData(f));const btn
  let r;try{r=await SB.rpc('atualizar_campanha',{p_campanha:GM.id,p_nome:v.nome,p_descricao:v.descricao,p_destaque_titulo:v.destaque_titulo,p_destaque_texto:v.destaque_texto})}catch(e){r={error:{message:'Sem conexão. Tente de novo.'}}}
  btn.disabled=false;if(r.error){GM.erro=1;GM.msg=traduz(r.error.message)}else{Object.assign(GM,r.data);GM.erro=0;GM.msg='Campanha salva. Os jogadores já veem a versão nova.';CAMPS[GM.id]=r.data;try{localStorage.setItem('jejum-camps',JSON.stringify(CAMPS))}catch(e){}}
  render()}
-async function telaJog(){const {data:ps}=await SB.from('participantes').select('usuario_id,status,papel,perfis(nome)').eq('campanha_id',GM.id);if(!GM||GM.tab!=='jog')return;
+async function telaJog(){const {data:ps,error:e0}=await SB.from('participantes').select('usuario_id,status,papel,perfis(nome)').eq('campanha_id',GM.id);if(!GM||GM.tab!=='jog')return;if(e0){document.getElementById('stage').innerHTML=erroCarga('Jogadores','Não deu para carregar os jogadores.');return}
  const nm=p=>esc(p.perfis&&p.perfis.nome||'Jogador sem nome');const js=(ps||[]).filter(p=>p.papel==='jogador');const pend=js.filter(p=>p.status==='pendente'),apr=js.filter(p=>p.status==='aprovado'),rec=js.filter(p=>p.status==='recusado');
  document.getElementById('stage').innerHTML=`${head('Jogadores')}${gmAviso()}<div class="g2"><div>
 <h3>Convite</h3><p>Passe este código para os jogadores, ou mande o link: quem abrir já cai no pedido para entrar.</p><p>Código: <b class="cod">${esc(GM.codigo)}</b></p>
 <div class="chips"><button class="chip" data-ccopiar="${esc(GM.codigo)}">Copiar link de convite</button><button class="chip" data-gnovo="1">Gerar código novo</button></div>
 <p class="mut">Gerar um código novo invalida o antigo. Quem já entrou continua na campanha.</p></div>
-<div><h3>Pedidos para entrar (${pend.length})</h3>${pend.map(p=>`<div class="prow"><span>${nm(p)} quer entrar na campanha.</span><button class="btn pri" data-gapr="${p.usuario_id}">Aceitar</button><button class="btn" data-grec="${p.usuario_id}">Recusar</button></div>`).join('')||'<p class="mut">Nenhum pedido esperando.</p>'}
+<div><h3>Pedidos para entrar (${pend.length})</h3>${pend.map(p=>`<div class="prow"><span>${nm(p)} quer entrar na campanha.</span><button class="btn pri" data-gapr="${p.usuario_id}">Aceitar</button><button class="btn" data-grec="${p.usuario_id}" data-n="${nm(p)}">Recusar</button></div>`).join('')||'<p class="mut">Nenhum pedido esperando.</p>'}
 <h3>Na campanha (${apr.length})</h3>${apr.map(p=>`<div class="prow"><span>${nm(p)}</span></div>`).join('')||'<p class="mut">Ninguém aprovado ainda.</p>'}
-${rec.length?`<p class="mut">Recusados: ${rec.map(nm).join(', ')}.</p>`:''}</div></div>`}
-async function acaoGM(d){GM.msg='';GM.erro=0;let r;
+${rec.length?`<p class="mut">Recusados (dá para aceitar depois):</p>${rec.map(p=>`<div class="prow"><span class="mut">${nm(p)}</span><button class="btn" data-gapr="${p.usuario_id}">Aceitar</button></div>`).join('')}`:''}</div></div>`}
+async function acaoGM(d){if(!d.ok&&d.gnovo){return abrirModal('Gerar código novo',`<p>O código <b>${esc(GM.codigo||'')}</b> e o link de convite atual param de funcionar. Quem já entrou continua na campanha. Gerar um código novo?</p><div class="nav" style="justify-content:flex-start"><button class="btn pri" data-gnovo="1" data-ok="1">Gerar código novo</button><button class="btn" id="contax2">Manter o atual</button></div>`)}
+ if(!d.ok&&d.grec){return abrirModal('Recusar pedido',`<p>Recusar o pedido de <b>${esc(d.n||'este jogador')}</b>? Ele não vê nada da campanha e não consegue pedir de novo com o código. Se mudar de ideia, aceite depois na lista de recusados.</p><div class="nav" style="justify-content:flex-start"><button class="btn pri" data-grec="${esc(d.grec)}" data-ok="1">Recusar</button><button class="btn" id="contax2">Cancelar</button></div>`)}
+ if(d.ok)fecharModal();GM.msg='';GM.erro=0;let r;
  if(d.gnovo){r=await SB.rpc('novo_codigo',{p_campanha:GM.id});if(!r.error){GM.codigo=r.data;GM.msg='Código trocado. O antigo não funciona mais.'}}
  else r=await SB.rpc('responder_participante',{p_campanha:GM.id,p_usuario:d.gapr||d.grec,p_aprovar:!!d.gapr});
  if(r&&r.error){GM.erro=1;GM.msg=traduz(r.error.message)}render()}
@@ -1201,6 +1214,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
  if(b.id==='hsair'){SB.auth.signOut();return}
  if(b.id==='gmsair')return sairGM();
  if(d.gmtab){GM.tab=d.gmtab;GM.msg='';return render()}
+ if(d.retry){if(d.retry==='camp'){CT.erro='';return abrirCamp()}return render()}
  if(d.gapr||d.grec||d.gnovo)return acaoGM(d);
  if(b.id==='d-roll')return doRoll();
  if(d.qk!==undefined){const q=QUICK[+d.qk];DS.src=q[1];DS.sec=q[2];DS.dif=q[3];DS.mod=0;DS.pedido=null;DS.spec=!!(specOf());JG.aj=ajTopic();const a=document.querySelector('.jga');if(a)a.innerHTML=ajudaBox();return diceUI()}
@@ -1238,7 +1252,7 @@ document.getElementById('sr').addEventListener('click',e=>{e.stopPropagation();c
 const setBar=()=>{document.documentElement.style.setProperty('--barh',document.getElementById('topbar').offsetHeight+'px');arrows()};
 addEventListener('resize',setBar);new ResizeObserver(setBar).observe(document.getElementById('topbar'));
 const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',e=>{if(!e.matches)document.body.classList.remove('sheet-open')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();if(!document.getElementById('contam').hidden)return fecharModal();document.body.classList.remove('sheet-open')}});
+document.addEventListener('keydown',e=>{if(e.key==='Tab'){const m=[...document.querySelectorAll('.modal')].find(x=>!x.hidden);if(m){const f=[...m.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);if(f.length){const a=f[0],z=f[f.length-1];if(!m.contains(document.activeElement)){e.preventDefault();a.focus()}else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}}if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();if(!document.getElementById('contam').hidden)return fecharModal();document.body.classList.remove('sheet-open')}});
 document.documentElement.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);
 /* ===== v1.1: modo jogo, XP, pedidos de teste, área do mestre, NPCs ===== */
 let V11=null;// banco já tem a migração v1.1? (null = ainda não conferido)
@@ -1462,7 +1476,7 @@ async function carregaMesa(){const id=GM.id;const sel='id,personagem,descricao,d
   SB.from('xp_lancamentos').select('id,ficha_id,tipo,valor,cat,chave,de,para,motivo,anulado,criado_em').eq('campanha_id',id).order('criado_em',{ascending:false}).limit(1000),
   SB.from('pedidos_teste').select('id,ficha_id,atributo,habilidade,dificuldade,texto,status,criado_em').eq('campanha_id',id).order('criado_em',{ascending:false}).limit(50),
   SB.from('npcs').select('id,nome,tipo').eq('campanha_id',id).order('nome'));
- const rs=await Promise.all(q);if(!GM||GM.id!==id)return false;if(rs[0].error||rs[1].error){GM.erro=1;GM.msg='Não deu para carregar a mesa.';}
+ const rs=await Promise.all(q);if(!GM||GM.id!==id)return false;if(rs[0].error||rs[1].error)return null;
  MESA={f:(rs[0].data||[]).filter(f=>!V11||f.status==='ativa'||f.status==='exclusao_pendente'),r:rs[1].data||[],ps:rs[2].data||[],log:V11?rs[3].data||[]:[],xp:V11?rs[4].data||[]:[],ped:V11?rs[5].data||[]:[],npcs:V11?rs[6].data||[]:[]};return true}
 function mrollForm(){const ap=apro();return `<form id="f-mroll" class="dform" style="grid-template-columns:1fr 1fr">${V11?`<label class="full">NPC (opcional)<select class="in" name="npc"><option value="">Nenhum</option>${MESA.npcs.map(n=>`<option value="${n.id}"${GM.mnpc===n.id?' selected':''}>${esc(n.nome)}</option>`).join('')}</select></label>`:''}
 <label class="full">O que é a rolagem<input type="text" name="desc" maxlength="100" value="${esc(GM.mdesc||'')}" placeholder="Ex.: guarda percebe o intruso"></label>
@@ -1470,7 +1484,7 @@ function mrollForm(){const ap=apro();return `<form id="f-mroll" class="dform" st
 <label class="chk full"><input type="checkbox" name="spec"> Especialização (10 rola de novo)</label><label class="chk full"><input type="checkbox" name="fv"> Força de Vontade (+1 sucesso)</label>
 <fieldset class="full gdest" style="margin:0"><legend>Quem vê esta rolagem</legend><label class="chk"><input type="radio" name="vis" value="secreta" checked> Só eu (secreta)</label><small class="mut">Secreta: só você vê o resultado. Use quando o jogador não deve saber se acertou, como ao procurar uma pista escondida.</small><label class="chk"><input type="radio" name="vis" value="todos"> A mesa toda</label>${ap.map(p=>`<label class="chk"><input type="checkbox" name="u" value="${p.usuario_id}"> ${esc(nomeU(p.usuario_id))}</label>`).join('')}<small class="mut">Jogadores escolhidos: marque quem vê.</small></fieldset>
 <button class="btn pri full">Rolar como mestre</button>${GM.mres?`<div class="full dres">${GM.mres}</div>`:''}</form>`}
-async function telaMesa(){const ok=await carregaMesa();if(!ok||!GM||GM.tab!=='mesa')return;
+async function telaMesa(){const ok=await carregaMesa();if(!GM||GM.tab!=='mesa')return;if(ok===null){document.getElementById('stage').innerHTML=erroCarga('Mesa','Não deu para carregar a mesa.');return}if(!ok)return;
  const st=document.getElementById('stage');const fs=MESA.f;
  st.innerHTML=`${head('Mesa')}${gmAviso()}${V11?'':'<p class="cerro">O servidor ainda não tem a atualização v1.1: XP, NPCs, log e pedidos de teste ficam desligados.</p>'}
 <div class="mesa"><section><div class="grp"><h3 style="margin:0">Fichas dos jogadores (${fs.length})</h3>${V11&&fs.length?`<form data-gform="xpmesa" class="hform" style="margin:0"><label style="flex:0 1 90px">XP para a mesa<input type="number" name="valor" min="1" max="50" value="1"></label><label style="flex:1 1 140px">Motivo<input type="text" name="motivo" maxlength="200" placeholder="Ex.: Sessão 3"></label><button class="btn">Enviar a todos</button></form>`:''}</div>
@@ -1507,7 +1521,7 @@ async function acaoMesa(d){GM.msg='';GM.erro=0;let r;
  if(r&&r.error){GM.erro=1;GM.msg=traduz(r.error.message);return telaMesa()}if(d.ganular)GM.msg='Compra anulada e XP devolvido.';if(d.ganular)return telaMesa();atualizaMesa()}
 /* --- jogadores: fila de fichas e limite --- */
 async function telaJog2(){const id=GM.id;const [{data:ps,error:e1},{data:fs}]=await Promise.all([SB.from('participantes').select('usuario_id,status,papel,max_fichas,perfis(nome)').eq('campanha_id',id),SB.from('fichas').select('id,nome,dono_id,status').eq('campanha_id',id)]);
- if(!GM||GM.tab!=='jog')return;if(e1){document.getElementById('stage').innerHTML=`${head('Jogadores')}<p class="cerro">Não deu para carregar os jogadores.</p>`;return}
+ if(!GM||GM.tab!=='jog')return;if(e1){document.getElementById('stage').innerHTML=erroCarga('Jogadores','Não deu para carregar os jogadores.');return}
  MESA.ps=ps||[];const nm=p=>esc(p.perfis&&p.perfis.nome||'Jogador sem nome');const js=MESA.ps.filter(p=>p.papel==='jogador');const pend=js.filter(p=>p.status==='pendente'),apr=js.filter(p=>p.status==='aprovado'),rec=js.filter(p=>p.status==='recusado');
  const fp=(fs||[]).filter(f=>f.status==='pendente'),fx=(fs||[]).filter(f=>f.status==='exclusao_pendente');const conta=u=>(fs||[]).filter(f=>f.dono_id===u).length;
  document.getElementById('stage').innerHTML=`${head('Jogadores')}${gmAviso()}<div class="g2"><div>
@@ -1515,9 +1529,9 @@ async function telaJog2(){const id=GM.id;const [{data:ps,error:e1},{data:fs}]=aw
 <div class="chips"><button class="chip" data-ccopiar="${esc(GM.codigo||'')}">Copiar link de convite</button><button class="chip" data-gnovo="1">Gerar código novo</button></div>
 <p class="mut">Gerar um código novo invalida o antigo. Quem já entrou continua na campanha.</p>
 <h3>Fichas esperando você (${fp.length+fx.length})</h3>${fp.map(f=>`<div class="prow"><span>${esc(nomeU(f.dono_id))} quer usar a ficha <b>${fichaNome(f)}</b> nesta campanha.</span><button class="btn pri" data-gfap="${f.id}">Aprovar</button><button class="btn" data-gfrec="${f.id}">Recusar</button></div>`).join('')}${fx.map(f=>`<div class="prow"><span>${esc(nomeU(f.dono_id))} quer excluir a ficha <b>${fichaNome(f)}</b>.</span><button class="btn pri" data-gfap="${f.id}">Aprovar exclusão</button><button class="btn" data-gfrec="${f.id}">Recusar</button></div>`).join('')||'<p class="mut">Nenhum pedido de ficha.</p>'}</div>
-<div><h3>Pedidos para entrar (${pend.length})</h3>${pend.map(p=>`<div class="prow"><span>${nm(p)} quer entrar na campanha.</span><button class="btn pri" data-gapr="${p.usuario_id}">Aceitar</button><button class="btn" data-grec="${p.usuario_id}">Recusar</button></div>`).join('')||'<p class="mut">Nenhum pedido esperando.</p>'}
+<div><h3>Pedidos para entrar (${pend.length})</h3>${pend.map(p=>`<div class="prow"><span>${nm(p)} quer entrar na campanha.</span><button class="btn pri" data-gapr="${p.usuario_id}">Aceitar</button><button class="btn" data-grec="${p.usuario_id}" data-n="${nm(p)}">Recusar</button></div>`).join('')||'<p class="mut">Nenhum pedido esperando.</p>'}
 <h3>Na campanha (${apr.length})</h3>${apr.map(p=>`<div class="prow"><span>${nm(p)} <small class="mut">${conta(p.usuario_id)===1?'1 ficha':conta(p.usuario_id)+' fichas'}${conta(p.usuario_id)>(p.max_fichas||1)?` · já tem ${conta(p.usuario_id)} fichas na campanha. O limite novo só vale para pedidos futuros.`:''}</small></span><label class="mut" style="display:flex;gap:6px;align-items:center;font-size:14px"><span title="Quantas fichas este jogador pode ter na campanha, de 1 a 5.">Fichas permitidas</span> <select class="in" style="width:auto;min-height:40px" data-gmax="${p.usuario_id}">${[1,2,3,4,5].map(n=>`<option${(p.max_fichas||1)===n?' selected':''}>${n}</option>`).join('')}</select></label></div>`).join('')||'<p class="mut">Ninguém aprovado ainda.</p>'}
-${rec.length?`<p class="mut">Recusados: ${rec.map(nm).join(', ')}.</p>`:''}</div></div>`}
+${rec.length?`<p class="mut">Recusados (dá para aceitar depois):</p>${rec.map(p=>`<div class="prow"><span class="mut">${nm(p)}</span><button class="btn" data-gapr="${p.usuario_id}">Aceitar</button></div>`).join('')}`:''}</div></div>`}
 async function acaoJog2(d){GM.msg='';GM.erro=0;const r=await SB.rpc('responder_ficha',{p_ficha:d.gfap||d.gfrec,p_aprovar:!!d.gfap});if(r.error){GM.erro=1;GM.msg=traduz(r.error.message)}else GM.msg='Pronto.';render()}
 async function mudaMax(u,n){GM.msg='';GM.erro=0;const r=await SB.rpc('definir_max_fichas',{p_campanha:GM.id,p_usuario:u,p_max:+n});if(r.error){GM.erro=1;GM.msg=traduz(r.error.message)}else GM.msg='Limite de fichas atualizado.';render()}
 /* --- NPCs --- */
@@ -1533,7 +1547,7 @@ function npcCard(n){const d=n.dados||{};const simp=n.tipo==='simples';
 <div class="chips" style="margin-top:8px">${simp?`<button class="chip" data-gnedit="${n.id}">Editar</button><button class="chip" data-gncomp="${n.id}">Tornar completa</button>`:`<button class="chip" data-gncriador="${n.id}">Editar no criador</button>`}<button class="chip" data-gndel="${n.id}">Apagar</button></div>${GM.ndel===n.id?`<p class="cerro" style="margin-top:8px">Apagar ${esc(n.nome)}? Não dá para desfazer. <button class="btn pri" data-gndelok="${n.id}">Apagar</button></p>`:''}</div>`}
 async function telaNpc(){const st=document.getElementById('stage');if(!V11){st.innerHTML=`${head('NPCs')}<p class="cerro">Os NPCs dependem da atualização v1.1 do servidor, que ainda não foi aplicada.</p>`;return}
  const [{data,error},{data:cs}]=await Promise.all([SB.from('npcs').select('id,nome,tipo,dados,campanha_id').eq('campanha_id',GM.id).order('nome'),SB.rpc('minhas_campanhas')]);if(!GM||GM.tab!=='npc')return;
- if(error){st.innerHTML=`${head('NPCs')}<p class="cerro">Não deu para carregar os NPCs.</p>`;return}
+ if(error){st.innerHTML=erroCarga('NPCs','Não deu para carregar os NPCs.');return}
  GM.npcs=data||[];const outras=(cs||[]).filter(c=>c.papel==='mestre'&&c.campanha_id!==GM.id);const cheio=GM.npcs.length>=50;
  st.innerHTML=`${head('NPCs',pill(GM.npcs.length+' de 50 NPCs',cheio?-1:1))}${gmAviso()}<p>Só você vê os NPCs. A ficha simplificada tem só o que você usa na mesa; a completa segue as regras de criação.</p>
 ${cheio?'<p class="cerro">Você chegou a 50 NPCs. Apague um abaixo para abrir espaço.</p>':''}
