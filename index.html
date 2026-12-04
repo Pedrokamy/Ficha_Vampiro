@@ -12,7 +12,7 @@
 :root{color-scheme:dark;--bg:#140a0c;--panel:#1e1114;--panel2:#28161a;--line:#4a2a30;--ink:#f1e8e3;--mut:#bfaaa4;--red:#d42a40;--red2:#8f1d2c;--rose:#e9a6ae;--ok:#9fd8a8}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+body{font:16px/1.55 "Source Sans 3",system-ui,sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
 h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
 h1{font-size:clamp(30px,4.4vw,46px)}
 h2{font-size:clamp(28px,3.4vw,38px)}
@@ -43,15 +43,14 @@ header.hero .sub{margin:10px 0 0;color:var(--mut);max-width:56ch;font-size:16px}
 .btn.ghost{background:transparent;border-color:#6b3a43}
 .btn.pri{background:linear-gradient(180deg,#e2384f 0%,#b81d35 55%,#8c1327 100%);border-color:#5e0b19;color:#fff;font-weight:700;letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 20px -10px rgba(212,42,64,.8)}
 @media(hover:hover){.btn:hover{border-color:var(--rose)}.card:hover{border-color:var(--rose)}.ctl button:not(:disabled):hover{border-color:var(--red);box-shadow:0 0 0 3px rgba(212,42,64,.18)}}
-.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 @media(hover:hover){.btn.pri:hover{border-color:#5e0b19;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.18),0 10px 26px -8px rgba(212,42,64,.95)}}
 .topbar{position:sticky;top:0;z-index:40;background:rgba(20,10,12,.97);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 max(4vw,16px)}
 .stepsw{position:relative;flex:1;min-width:0}
 nav.steps{display:flex;gap:6px;overflow-x:auto;padding:10px 2px;scrollbar-width:none;scroll-behavior:smooth;scroll-padding:0 48px}
 nav.steps::-webkit-scrollbar{display:none}
-.sarr{position:absolute;top:0;bottom:0;width:52px;border:0;display:flex;align-items:center;font-size:26px;font-weight:700;color:#fff;z-index:2;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
-.sarr.l{left:-2px;justify-content:flex-start;padding-left:2px;background:linear-gradient(90deg,rgba(20,10,12,1) 45%,rgba(20,10,12,0))}
-.sarr.r{right:-2px;justify-content:flex-end;padding-right:2px;background:linear-gradient(270deg,rgba(20,10,12,1) 45%,rgba(20,10,12,0))}
+.sarr{position:absolute;top:0;bottom:0;width:84px;border:0;display:flex;align-items:center;font-size:26px;font-weight:700;color:#fff;z-index:2;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.sarr.l{left:-2px;justify-content:flex-start;padding-left:2px;background:linear-gradient(90deg,rgba(20,10,12,1) 70%,rgba(20,10,12,0))}
+.sarr.r{right:-2px;justify-content:flex-end;padding-right:2px;background:linear-gradient(270deg,rgba(20,10,12,1) 70%,rgba(20,10,12,0))}
 .sarr.show{opacity:1;pointer-events:auto}
 .sarr span{width:34px;height:34px;border-radius:50%;background:var(--red2);display:flex;align-items:center;justify-content:center;line-height:1;border:1px solid var(--red)}
 .tbx{display:flex;align-items:center;gap:10px;flex:none}
@@ -97,7 +96,7 @@ textarea{min-height:76px;resize:vertical}
 .ctl button{width:40px;height:40px;border-radius:50%;border:1px solid #5a2f37;background:radial-gradient(circle at 50% 35%,#3a1d23,#22121a);font-size:20px;line-height:1;transition:border-color .2s,box-shadow .2s}
 .ctl button:disabled{opacity:.3;cursor:default}
 .dots{display:inline-flex;gap:3px;white-space:nowrap}
-.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #8a6a6f;display:inline-block}
+.dots i{width:15px;height:15px;border-radius:50%;border:1.5px solid #8a6a6f;display:inline-block}
 .dots i.f{background:var(--ink);border-color:var(--ink)}
 .dots i.b{background:var(--red);border-color:var(--red)}
 .dots i.z{border-style:dashed;opacity:.5}
@@ -172,7 +171,7 @@ body.sheet-open .sheet{display:block;position:fixed;top:24px;bottom:24px;left:50
 .legend{font-size:13px;color:#7a6b66;margin-top:10px}
 .issues{margin:10px 0;padding:0;list-style:none}
 details.dica{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:12px 0;background:var(--panel2)}details.dica>summary{cursor:pointer;padding:14px 0;font-family:var(--serif,inherit);font-size:1.15rem;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}details.dica>summary::-webkit-details-marker{display:none}details.dica>summary::after{content:'+';font-size:1.4rem;color:var(--rose);line-height:1}details.dica[open]>summary::after{content:'−'}details.dica[open]{padding-bottom:8px}
-.issues{columns:2 300px;column-gap:10px}.issues li{padding:5px 10px;border-radius:6px;background:#3a1219;margin:0 0 6px;font-size:14px;break-inside:avoid}
+.issues{columns:2 300px;column-gap:10px}.issues li{padding:6px 10px;border-radius:0 6px 6px 0;background:var(--panel2);border-left:3px solid var(--red);margin:0 0 6px;font-size:14px;break-inside:avoid}
 .issues li.ok{background:#1b3022}
 .d10{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .d10 b{font-family:"Cormorant Garamond",serif;font-size:44px;color:var(--rose)}
@@ -204,13 +203,13 @@ body.modal-open{overflow:hidden}
 .g3>*,.g2>*{min-width:0}
 .bh{margin:12px 0 2px;font-size:14px;color:var(--rose);text-transform:uppercase;letter-spacing:.06em}
 @media(min-width:1100px){
- main{max-width:1320px}
+ main{max-width:1320px}main.wide{max-width:1320px}
  .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;align-items:start}
  .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;align-items:start}
  .g3 .grp,.g2 .grp{min-height:84px;align-content:flex-start}
  .g3 .grp h3{flex:1 1 100%}
  .stage>p,.stage>.tip{max-width:80ch}
- main.narrow{max-width:960px}main.narrow .stage>p,main.narrow .stage>.tip{max-width:none}
+
 }
 .esp{grid-column:1/-1;margin:4px 0 4px;padding:10px 12px;border:1px dashed var(--red);border-radius:8px;background:#26121a;display:grid;gap:6px}
 .esp label{font-size:15px}.esp small{color:var(--mut);font-size:13px;line-height:1.35}.esp input{min-height:40px}.esp .chip{min-height:36px;font-size:14px}
@@ -288,7 +287,7 @@ body.gm #steps button{padding-left:16px}.gcamp{margin:8px 0}.gcamp .gg{display:g
  .tr{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 8px}
  .ctl{gap:4px}
  .ctl button{width:44px;height:44px}
- .dots{gap:2px}.dots i{width:12px;height:12px}
+ .dots{gap:2px}.dots i{width:14px;height:14px}
  .cards{grid-template-columns:minmax(0,1fr)}
  .card{padding:14px}
  .grp{gap:8px}
@@ -609,7 +608,7 @@ function trait(cat,k,name,desc,m,val,base){return `<div class="tr"><div class="n
 const pill=(txt,n)=>`<span class="pill ${n<0?'bad':n===0?'ok':''}">${txt}</span>`;
 const falta=n=>n>0?`Faltam ${n}`:n===0?'Tudo distribuído':`${-n} a mais`;
 function head(t,p){return `<div class="sh"><h2>${t}</h2>${p?`<div class="pills">${p}</div>`:''}</div>`}
-function navBtns(){const i=S.step;return `<div class="nav stepnav">${i>0?`<button class="btn" data-go="${i-1}">Voltar</button>`:'<span></span>'}${STEPS[i][0]!=='fic'?'<button class="btn ficha" data-ficha="1">Ver sua ficha</button>':''}${i<STEPS.length-1?`<button class="btn pri" data-go="${i+1}">Próximo: ${STEPS[i+1][1]}</button>`:''}</div>`}
+function navBtns(){const i=S.step;return `<div class="nav stepnav">${i>0?`<button class="btn" data-go="${i-1}">Voltar</button>`:'<span></span>'}${i<STEPS.length-1?`<button class="btn pri" data-go="${i+1}">Próximo: ${STEPS[i+1][1]}</button>`:''}</div>`}
 const R={};
 R.ini=()=>{const c=S.campanhaId&&CAMPS[S.campanhaId];return `${S.campanhaId&&S.status&&S.status!=='ativa'?`<div class="tip"><b>${STF[S.status]}.</b>${S.status==='pendente'?' Você já pode preencher a ficha enquanto isso.':''}</div>`:''}${c?boasVindas(c):`${head('Antes de começar')}
 <p class="lead">Em Vampiro: A Máscara, você interpreta alguém que morreu e voltou como vampiro. Seu personagem precisa de sangue para continuar existindo e luta todas as noites para não virar um monstro.</p>${USER&&!S.campanhaId?'<div class="tip">Vai jogar numa campanha? Ligue esta ficha a ela e a apresentação do mestre aparece aqui.</div>':''}`}
@@ -735,7 +734,7 @@ function texto(){const c=clan();const L=[];
  return L.join('\n')}
 R.fic=()=>{const is=issues();
 return `${head('Ficha pronta',pill(is.length?(is.length===1?'1 pendência':is.length+' pendências'):'Tudo certo',is.length?1:0))}
-${is.length?`<ul class="issues">${is.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:'<p class="lead">Todos os pontos foram distribuídos. Esta é a sua ficha, com as paradas de dados já somadas para usar na mesa.</p>'}
+${is.length?`<details class="isd"${is.length<=4||matchMedia('(min-width:901px)').matches?' open':''}><summary>Ver o que falta</summary><ul class="issues">${is.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></details>`:'<p class="lead">Todos os pontos foram distribuídos. Esta é a sua ficha, com as paradas de dados já somadas para usar na mesa.</p>'}
 ${oficial()}
 ${NPCED?'':`<div class="tip"><h3 style="margin-top:0">Pronto para jogar?</h3>${is.length?'<p style="margin:0">Resolva as pendências acima para liberar o modo jogo.</p>':S.campanhaId&&V11&&S.status==='pendente'?'<p style="margin:0">O mestre ainda precisa aprovar esta ficha na campanha. Depois disso, você entra no modo jogo.</p>':`<p>No modo jogo a ficha fica travada${S.campanhaId?': depois disso, ela só muda com experiência (XP) ou pelo mestre.':'. Como ela não está em campanha, dá para voltar para a criação quando quiser.'} Você ganha botões de rolagem ao lado de cada característica, os contadores de Sangue, Força de Vontade e Vitalidade, e a ajuda de regras.</p><button class="btn pri" id="travar">Concluir e ir para o modo jogo</button><p id="travmsg" class="mut" role="status" style="margin:6px 0 0"></p>`}</div>`}
 <div class="nav"><button class="btn pri" id="pdf">Salvar ficha em PDF</button><button class="btn" id="copiar">Copiar ficha em texto</button><button class="btn" id="exportar">Exportar (JSON)</button><span id="pdfmsg" class="mut" role="status"></span><span id="cpmsg" class="mut" role="status"></span></div>
