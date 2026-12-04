@@ -901,9 +901,9 @@ document.getElementById('dicem').addEventListener('change',e=>{const t=e.target;
 /* ===== Conta, fichas na conta e campanhas (Supabase Auth) ===== */
 let SB=null,USER=null,SESSAO=null,PERFIL=null,syncT=null,syncMsg='';
 const BASE=location.origin+location.pathname;
-function libSB(){return window.supabase?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+function libSB(){return window.supabase?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 async function iniciarConta(){if(!remoto())return;
- try{await libSB()}catch(e){return}
+ try{await libSB()}catch(e){CT.erro='Não deu para conectar ao servidor de contas. Confira a internet e recarregue a página.';contaBtn();return}
  SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
  SB.auth.onAuthStateChange((ev,ses)=>{SESSAO=ses;const u=ses?ses.user:null;const mudou=(u&&u.id)!==(USER&&USER.id);USER=u;
   if(ev==='PASSWORD_RECOVERY'){CT.tela='novasenha';abrirConta()}
@@ -956,7 +956,7 @@ async function enviarForm(f){const v=Object.fromEntries(new FormData(f));if(v.em
  else if(f.id==='f-centrar'){r=await SB.rpc('entrar_campanha',{p_codigo:v.codigo});if(!r.error){CT.codigo='';CT.msg=r.data.status==='aprovado'?`Você já participa de ${r.data.nome}.`:`Pedido enviado para ${r.data.nome}. Agora é esperar o mestre aprovar.`}return abrirCamp()}
  if(r&&r.error)CT.erro=traduz(r.error.message)}catch(e){CT.erro='Sem conexão. Tente de novo.'}
  finally{btn.disabled=false}
- if(f.id.startsWith('f-c'))abrirCamp();else abrirConta()}
+ if(f.id==='f-ccriar'||f.id==='f-centrar')abrirCamp();else abrirConta()}
 /* --- campanhas --- */
 async function abrirCamp(){if(!USER){CT.tela='entrar';CT.msg='Entre na sua conta para usar campanhas.';return abrirConta()}
  abrirModal('Campanhas','<p class="mut">Carregando…</p>');
