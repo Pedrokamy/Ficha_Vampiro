@@ -356,6 +356,21 @@ input[type=number]{width:100%;min-height:40px;font-size:16px;background:var(--bg
 .tr .nm .tagl{display:inline-block;margin:3px 0 2px;vertical-align:0}
 .per3 .ex{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:12px 14px;margin:0 0 4px}
 @media(min-width:1100px){.g3.per3{grid-template-rows:auto 1fr auto auto auto}.g3.per3>div{display:grid;grid-row:span 5;grid-template-rows:subgrid;align-content:start}.g3.per3 h3{align-self:end}}
+/* a fonte Cormorant usa algarismos antigos (1 parece I, 0 parece o); o atalho font: desfaz o ajuste do body */
+*{font-variant-numeric:lining-nums!important}
+@media(min-width:601px){
+ body.compacto header.hero{padding:10px max(4vw,16px);flex-wrap:nowrap;align-items:center;gap:20px}
+ body.compacto .eyebrow,body.compacto header.hero .sub{display:none}
+ body.compacto .hl{flex:1 1 auto}
+ body.compacto header.hero h1{font-size:30px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.compacto header.hero h1 .k{display:inline;font-size:12px;margin-right:12px;vertical-align:4px}
+ body.compacto header.hero h1 em{animation:none}
+ body.compacto .roster{flex:none;flex-wrap:nowrap;padding:0;background:none;border:0;backdrop-filter:none;gap:6px}
+ body.compacto .roster .rl{display:none}
+ body.compacto .roster select{min-height:38px;max-width:200px;font-size:15px}
+ body.compacto .roster .btn{min-height:38px;padding:0 12px;font-size:15px;white-space:nowrap;flex:none}
+ body.compacto .syncst{width:auto;font-size:12px;white-space:nowrap}
+}
 </style>
 </head>
 <body>
