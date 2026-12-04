@@ -369,16 +369,16 @@ pot:'Força impossível: socos que quebram parede, levantar um carro, derrubar u
 pre:'Você vira o centro das atenções: encanta uma multidão, apavora com um olhar ou faz alguém te adorar.',
 tau:'Magia feita com sangue. Você aprende a ler e controlar o sangue e a fazer rituais. É o poder mais versátil e o mais complicado.'};
 const CLAS=[
-['bru','Brujah','Rebeldes e idealistas','rap pot pre','A raiva sobe fácil: +2 de dificuldade para resistir ao frenesi.','Quem quer lutar por uma causa. Combina com o juramento do Jejum.',''],
+['bru','Brujah','Rebeldes e idealistas','rap pot pre','A raiva sobe fácil: +2 de dificuldade para resistir ao frenesi.','Quem quer lutar por uma causa.',''],
 ['gan','Gangrel','Andarilhos, perto da Besta','ani for met','Cada frenesi deixa um traço animal no corpo (orelhas, pelos, olhos).','Quem gosta de rua, de sobreviver e de animais.',''],
 ['mal','Malkaviano','Loucos e videntes','aus dem ofu','Tem uma perturbação mental que nunca vai embora.','Quem já tem experiência de jogo.','Difícil para iniciantes: exige interpretar um transtorno com cuidado e respeito.'],
 ['nos','Nosferatu','Deformados, mestres dos segredos','ani ofu pot','Aparência 0: o Abraço deixou você monstruoso. Primeiras impressões falham.','Quem gosta de espionar e saber tudo.',''],
 ['tor','Toreador','Artistas e amantes do belo','aus rap pre','Diante de algo muito bonito pode ficar fascinado a cena inteira.','Quem quer charme, arte e vida social.',''],
-['tre','Tremere','Feiticeiros do sangue','aus dom tau','Meio caminho de um laço de sangue com os anciões do clã.','Quem gosta de magia e estudo.','A Taumaturgia tem regras extras: combine com o Narrador.'],
+['tre','Tremere','Feiticeiros do sangue','aus dom tau','Meio caminho de um laço de sangue com os anciões do clã.','Quem gosta de magia e estudo.','A Taumaturgia tem regras extras: combine com o mestre.'],
 ['ven','Ventrue','Aristocratas e líderes','dom for pre','Só consegue beber de um tipo de mortal (escolha qual).','Quem quer liderar, ter dinheiro e influência.',''],
-['cai','Caitiff','Sem clã','*','Não tem clã: muitos vampiros te desprezam. Os dons são escolhidos livremente.','Quem quer liberdade total. Dalva, do Jejum, é Caitiff.','']];
+['cai','Caitiff','Sem clã','*','Não tem clã: muitos vampiros te desprezam. Os dons são escolhidos livremente.','Quem quer escolher os próprios poderes, sem as amarras de um clã.','']];
 const CAIT='ani aus rap dom for met ofu pot pre'.split(' ');
-const ANT=[['ali','Aliados','Mortais que te ajudam: família, amigos, alguém num cargo útil.'],['cot','Contatos','Gente que te passa informação.'],['fam','Fama','Você é conhecido entre mortais. Facilita a caça, atrapalha a discrição.'],['ger','Geração','Seu sangue é mais forte: mais reserva de sangue. Você começa na 13ª geração e cada ponto desce uma.'],['inf','Influência','Poder sobre instituições: polícia, prefeitura, imprensa.'],['lac','Lacaios','Servos leais que fazem coisas por você.'],['men','Mentor','Um vampiro mais velho que te orienta e protege.'],['reb','Rebanho','Mortais que te dão sangue de bom grado. Ótimo para quem jurou não matar.'],['rec','Recursos','Dinheiro e bens.'],['sta','Status','Prestígio entre os vampiros da cidade.']];
+const ANT=[['ali','Aliados','Mortais que te ajudam: família, amigos, alguém num cargo útil.'],['cot','Contatos','Gente que te passa informação.'],['fam','Fama','Você é conhecido entre mortais. Facilita a caça, atrapalha a discrição.'],['ger','Geração','Seu sangue é mais forte: mais reserva de sangue. Você começa na 13ª geração e cada ponto desce uma.'],['inf','Influência','Poder sobre instituições: polícia, prefeitura, imprensa.'],['lac','Lacaios','Servos leais que fazem coisas por você.'],['men','Mentor','Um vampiro mais velho que te orienta e protege.'],['reb','Rebanho','Mortais que te dão sangue de bom grado. Facilita se alimentar sem precisar caçar.'],['rec','Recursos','Dinheiro e bens.'],['sta','Status','Prestígio entre os vampiros da cidade.']];
 const VIR=[['cons','Consciência','Saber o certo e o errado. É o que você rola quando faz algo grave, para não perder Humanidade.'],['auto','Autocontrole','Segurar a Besta. É o que você rola para não entrar em frenesi.'],['cor','Coragem','Encarar o fogo e o sol. É o que você rola para não fugir em pânico. Define sua Força de Vontade.']];
 const ARQ=[
 ['Arquiteto','Quer construir algo que dure mais que ele.','Quando cria ou melhora algo que vai ajudar outras pessoas.'],
@@ -413,14 +413,18 @@ const ARQ=[
 ['Visionário','Enxerga além do que todos veem.','Quando convence alguém a acreditar no seu sonho ou ideia.']];
 const arq=n=>ARQ.find(a=>a[0]===n);
 const CONC=[['Rua','Motoboy de aplicativo','Ambulante do centro','Grafiteiro','Morador de rua'],['Noite','DJ de festa underground','Bartender','Segurança de balada','Drag queen'],['Trabalho','Enfermeira de plantão','Mecânico','Motorista de ônibus','Professora de escola pública'],['Estudo','Estudante universitário','Pesquisadora','Hacker','Bibliotecário'],['Poder','Advogada ambiciosa','Herdeiro entediado','Assessor político','Corretor de imóveis'],['Perigo','Policial afastado','Ex-presidiário','Lutador de MMA','Jornalista investigativa']];
-const PREL=['Como você foi Abraçado, e por quem?','O que você fazia antes de morrer?'];
+const HQ=[['vida','O que você fazia antes de morrer?'],['abr','Quem te Abraçou, e como foi?'],['apar','Como você é? Diga uma coisa que todo mundo nota.'],['amor','Quem é o mortal que você mais ama? O que essa pessoa sabe sobre você?'],['falta','Do que você mais sente falta da vida de mortal?'],['medo','Do que você tem medo agora?']];
+const HQOLD={'Como você foi Abraçado, e por quem?':'abr','O que você fazia antes de morrer?':'vida','Como você se parece? Uma coisa que todo mundo nota em você.':'apar','Quem é o mortal que você mais ama, e o que ele sabe sobre você?':'amor','Do que você mais sente falta da vida?':'falta','Do que você tem medo?':'medo'};
+function migraQ(f){if(!f||!f.q)return f;for(const[o,id]of Object.entries(HQOLD))if(f.q[o]!==undefined){if(!f.q[id])f.q[id]=f.q[o];delete f.q[o]}return f}
+const hqLabel=k=>(HQ.find(x=>x[0]===k)||[0,k])[1];
+const hqList=f=>HQ.filter(x=>f.q&&f.q[x[0]]).map(x=>[x[1],f.q[x[0]]]);
 const FUN={
 for:['','Perde a briga com o pote de azeitona.','Carrega as compras do mês sem drama.','Ajudante de mudança que não reclama do sofá.','Fisiculturista de campeonato.','Levanta a traseira de um Fusca.'],
 des:['','Tropeça no próprio cadarço.','Pega o celular antes de cair no chão (às vezes).','Joga bem uma pelada de fim de semana.','Ginasta, malabarista de semáforo profissional.','Pega mosca com hashi.'],
 vig:['','Gripa com vento encanado.','Aguenta um dia de trabalho e um busão lotado.','Corre a São Silvestre sem passar mal.','Maratonista que ainda vai pro forró depois.','Apanha, levanta e pergunta se acabou.'],
 car:['','Faz silêncio constrangedor no elevador.','Gente boa, sem chamar atenção.','A alma da festa de firma.','Todo mundo quer ser seu amigo no primeiro papo.','Carisma de astro de novela das nove.'],
 mani:['','Não convence nem o cachorro a sentar.','Consegue desconto na feira.','Vendedor de loja que sempre bate a meta.','Advogado de defesa que reverte o júri.','Vende gelo para pinguim, e o pinguim agradece.'],
-apa:['Monstro: crianças choram, cachorros latem.','Ninguém lembra do seu rosto.','Comum, um rosto na multidão.','Bonito: recebe olhares no metrô.','Modelo de capa de revista.','Para o trânsito na Paulista.'],
+apa:['Monstro: crianças choram, cachorros latem.','Ninguém lembra do seu rosto.','Comum, um rosto na multidão.','Bonito: recebe olhares no metrô.','Modelo de capa de revista.','Para o trânsito.'],
 per:['','Não nota que mudaram o sofá de lugar.','Repara quando o garçom esquece o pedido.','Percebe quem está mentindo na mesa do bar.','Detetive de série policial.','Ouve o coração batendo do outro lado da parede.'],
 int:['','Esquece a senha do wi-fi da própria casa.','Passou no Enem sem sofrer.','Formado e bom no que faz.','Professor universitário respeitado.','Gênio, o tipo que dá entrevista em documentário.'],
 rac:['','Pensa na resposta perfeita três dias depois.','Responde rápido na maioria das vezes.','Bom de improviso no stand-up.','Jogador de xadrez relâmpago.','Responde antes de você terminar a pergunta.'],
@@ -429,10 +433,10 @@ esp:['Sedentário de sofá.','Pelada de fim de semana.','Jogador de time amador.
 bri:['Nunca deu um soco na vida.','Já brigou na escola.','Treina boxe na academia.','Faixa preta.','Lutador profissional de MMA.','Lenda dos ringues.'],
 esq:['Leva bolada no rosto em queimada.','Desvia do guarda-chuva na calçada.','Bom em queimada.','Escapa de briga de bar sem um arranhão.','Dublê de cinema.','Desvia de bala. Quase.'],
 emp:['Não percebe quando o outro está chorando.','Bom ouvinte.','O amigo para quem todo mundo desabafa.','Psicólogo experiente.','Sabe o que você sente antes de você.','Lê a alma das pessoas.'],
-exp:['Trava na frente da turma.','Escreve um bom post.','Faz discurso de casamento que emociona.','Escritor publicado.','Poeta premiado.','Shakespeare de Itaquera.'],
+exp:['Trava na frente da turma.','Escreve um bom post.','Faz discurso de casamento que emociona.','Escritor publicado.','Poeta premiado.','Shakespeare de boteco.'],
 inti:['Ninguém tem medo de você.','Faz criança parar de bagunçar.','Segurança de balada respeitado.','Bandido pensa duas vezes.','Só seu olhar já encerra a discussão.','As pessoas atravessam a rua quando te veem.'],
 lid:['Não lidera nem a fila do pão.','Representante de turma.','Gerente que a equipe respeita.','Comandante, capitão do time.','Político carismático.','Líder de multidões.'],
-man:['Turista perdido na Sé.','Sabe onde comprar coisa barata no centro.','Conhece todo mundo na quebrada.','Sabe onde achar qualquer coisa, a qualquer hora.','Respeitado em todas as quebradas.','A rua inteira te deve um favor.'],
+man:['Turista perdido no centro.','Sabe onde comprar coisa barata no centro.','Conhece todo mundo na quebrada.','Sabe onde achar qualquer coisa, a qualquer hora.','Respeitado em todas as quebradas.','A rua inteira te deve um favor.'],
 lab:['Fica vermelho ao mentir.','Mentira de "já estou chegando".','Engana bem num jogo de truco.','Golpista de conversa mole.','Espião de cinema.','Mentiroso lendário: até você acredita.'],
 ani:['Até o gato do vizinho te odeia.','Cachorros gostam de você.','Adestrador amador.','Veterinário experiente.','Encantador de cães da TV.','São Francisco de Assis.'],
 ofi:['Monta móvel e sobra parafuso.','Faz pequenos consertos em casa.','Profissional do ramo.','Artesão reconhecido.','Mestre do ofício.','Obra-prima de museu.'],
@@ -443,7 +447,7 @@ bra:['Corta o dedo descascando batata.','Sabe segurar uma faca com firmeza.','Tr
 perf:['Desafina no parabéns.','Canta bem no karaokê.','Toca em barzinho.','Músico profissional.','Estrela de turnê nacional.','Ícone que lota estádio.'],
 seg:['Fica trancado fora de casa.','Abre cadeado com grampo, com sorte.','Chaveiro profissional.','Ladrão de cofre.','Especialista em sistemas de alarme.','Entra em banco suíço sem disparar nada.'],
 fur:['Faz barulho até andando de meia.','Sai de fininho da reunião.','Segue alguém sem ser notado.','Ninja da madrugada.','Fantasma.','Ninguém nunca soube que você esteve lá.'],
-sob:['Se perde no Ibirapuera.','Acampou algumas vezes.','Escoteiro dedicado.','Guia de trilha na Amazônia.','Sobrevivente de reality show.','Vive no mato só com um canivete.'],
+sob:['Se perde no parque do bairro.','Acampou algumas vezes.','Escoteiro dedicado.','Guia de trilha na Amazônia.','Sobrevivente de reality show.','Vive no mato só com um canivete.'],
 aca:['Nunca leu um livro inteiro.','Ensino médio completo.','Graduado em humanas.','Mestrado e doutorado.','Professor titular.','Referência mundial.'],
 comp:['Imprime e-mail para ler.','Usa redes sociais e apps.','Técnico de informática.','Programador.','Hacker profissional.','Invade servidor do governo no intervalo do almoço.'],
 fin:['Não sabe quanto tem na conta.','Controla o próprio orçamento.','Contador.','Investidor experiente.','Banqueiro.','Faz dinheiro brotar do nada.'],
@@ -458,29 +462,28 @@ ali:['Ninguém além de você.','Um amigo que atende às 3 da manhã.','Dois ou 
 cot:['Ninguém te conta nada.','Um conhecido bem informado.','Dois ou três informantes.','Fontes em vários lugares.','Sabe das coisas antes do jornal.','Ouvidos em toda a cidade.'],
 fam:['Anônimo.','Famoso no bairro.','Conhecido na cidade.','Celebridade local.','Famoso no Brasil.','Rosto que o mundo reconhece.'],
 ger:['13ª geração.','12ª geração.','11ª geração.','10ª geração.','9ª geração.','8ª geração.'],
-inf:['Nenhuma.','Conhece o síndico.','Influência no bairro.','Peso em um órgão da prefeitura.','Influência na cidade.','Manda em parte de São Paulo.'],
+inf:['Nenhuma.','Conhece o síndico.','Influência no bairro.','Peso em um órgão da prefeitura.','Influência na cidade.','Manda em parte da cidade.'],
 lac:['Ninguém.','Um servo.','Dois servos.','Três servos.','Quatro servos.','Cinco servos leais.'],
 men:['Ninguém.','Um vampiro que às vezes te ouve.','Um mentor que te ajuda de verdade.','Um mentor influente.','Um ancião poderoso.','Alguém que o Príncipe respeita.'],
 reb:['Nenhum doador.','Três doadores dispostos.','Sete doadores.','Quinze doadores.','Trinta doadores.','Sessenta doadores.'],
-rec:['Vive de favor.','Classe média baixa, salário apertado.','Classe média com carro.','Rico, apartamento nos Jardins.','Muito rico.','Milionário.'],
+rec:['Vive de favor.','Classe média baixa, salário apertado.','Classe média com carro.','Rico, apartamento em bairro nobre.','Muito rico.','Milionário.'],
 sta:['Ninguém sabe seu nome.','Conhecido entre os vampiros.','Respeitado.','Influente na corte.','Poderoso.','Lenda viva.'],
 cons:['','Faz o que precisa, sem remorso.','Sente culpa às vezes.','Tem princípios firmes.','Coração de ouro.','Santo.'],
 auto:['','Explode por qualquer coisa.','Pavio curto.','Equilibrado.','Monge zen.','Inabalável.'],
 cor:['','Medroso.','Normal.','Corajoso.','Bombeiro que entra no prédio em chamas.','Não conhece o medo.']};
 const QZ=[
-['Um estranho te ameaça num beco escuro. O que seu personagem faz?',[['Encara de frente, ou sai correndo mais rápido que ele',{fis:2,tal:1,h_bri:1,h_esp:1,h_esq:1}],['Conversa, blefa e sai dessa no papo',{soc:2,tal:1,h_lab:1,h_inti:1}],['Pensa rápido: procura a saída, algo à mão, o ponto fraco dele',{men:2,h_pro:1,h_inv:1}]]],
-['Antes de morrer, onde ele passava a maior parte do tempo?',[['Na rua, no corre, no esporte ou na balada',{fis:1,tal:2,h_man:1,h_esp:1}],['Com gente: atendendo, vendendo, cuidando, animando a festa',{soc:2,tal:1,h_emp:1,h_lid:1}],['Trabalhando com as mãos: dirigindo, consertando, fazendo arte',{fis:1,per:2,h_con:1,h_ofi:1,h_perf:1}],['Estudando, pesquisando, no computador',{men:2,con:2,h_comp:1,h_aca:1,h_inv:1}]]],
-['Como os amigos o descreviam?',[['Disposto, forte, encara qualquer parada',{fis:2,c_bru:1,c_gan:1}],['Encantador, todo mundo gosta dele',{soc:2,c_tor:1,c_ven:1,h_exp:1}],['Inteligente, sabe de tudo um pouco',{men:2,c_tre:1,h_aca:1}],['Esquisito, intenso, diferente de todo mundo',{men:1,soc:1,c_mal:2,c_nos:1,h_ocu:1}]]],
-['O que ele sabe fazer, aprendeu como?',[['Vivendo: na rua, errando e acertando',{tal:2,h_man:1}],['Treinando: curso, trabalho, prática todo dia',{per:2,h_fur:1}],['Estudando: escola, faculdade, livros',{con:2,h_med:1,h_cie:1}]]],
-['Qual palavra combina mais com ele?',[['Rebelde',{c_bru:3,h_inti:1}],['Livre',{c_gan:3,c_cai:1,h_sob:1}],['Visionário',{c_mal:3,h_ocu:1}],['Discreto',{c_nos:3,h_fur:1}],['Sensível',{c_tor:3,h_perf:1}],['Curioso',{c_tre:3,h_ocu:1}],['Líder',{c_ven:3,h_lid:1}],['Deslocado',{c_cai:3,c_gan:1}]]],
-['Agora que é vampiro, o que ele mais quer?',[['Lutar contra injustiças',{c_bru:2,c_cai:1}],['Sobreviver sem depender de ninguém',{c_gan:2,c_cai:1}],['Descobrir a verdade por trás de tudo',{c_mal:1,c_tre:1,c_nos:1,h_inv:1}],['Proteger e cuidar de quem ama',{c_ven:1,c_tor:1,c_bru:1}],['Continuar perto da beleza e das pessoas da vida',{c_tor:2,h_emp:1}],['Ter poder para mudar as coisas',{c_ven:2,c_tre:1,h_pol:1}]]],
-['Se pudesse escolher um poder, qual seria?',[['Força e velocidade fora do normal',{c_bru:2,c_gan:1}],['Falar com animais e ter garras',{c_gan:2,c_nos:1,h_ani:1}],['Ver e sentir o que ninguém vê',{c_mal:1,c_tor:1,c_tre:1}],['Ficar invisível',{c_nos:2,c_mal:1}],['Encantar todo mundo ao redor',{c_tor:1,c_ven:1,c_bru:1}],['Mandar na mente dos outros',{c_ven:2,c_tre:1}],['Magia do sangue',{c_tre:2}]]]];
+['Um estranho armado te encurrala num beco escuro. O que você faz?',[['Resolvo no corpo: brigo, desvio ou corro.',{fis:2,tal:1,h_bri:1,h_esp:1,h_esq:1}],['Falo: blefo, enrolo ou intimido até ele desistir.',{soc:2,tal:1,h_lab:1,h_inti:1}],['Penso rápido: procuro uma saída, algo à mão ou o ponto fraco dele.',{men:2,h_pro:1,h_inv:1}]]],
+['Antes de morrer, onde você passava a maior parte do tempo?',[['Na rua: no corre, no esporte, na balada.',{fis:1,tal:2,h_man:1,h_esp:1}],['Com gente: atendendo, vendendo, cuidando ou animando a festa.',{soc:2,tal:1,h_emp:1,h_lid:1}],['Com as mãos ocupadas: dirigindo, consertando, tocando, pintando.',{fis:1,per:2,h_con:1,h_ofi:1,h_perf:1}],['Com a cabeça nos livros ou na tela: estudando, pesquisando, programando.',{men:2,con:2,h_comp:1,h_aca:1,h_inv:1}]]],
+['Como seus amigos te descreviam?',[['Topa qualquer parada e aguenta o tranco.',{fis:2,c_bru:1,c_gan:1}],['Tem um charme que conquista todo mundo.',{soc:2,c_tor:1,c_ven:1,h_exp:1}],['Sabe um pouco de tudo e entende as coisas rápido.',{men:2,c_tre:1,h_aca:1}],['Tem um jeito estranho e intenso, diferente de todo mundo.',{men:1,soc:1,c_mal:2,c_nos:1,h_ocu:1}]]],
+['Como você aprendeu o que sabe?',[['Na vida: errando, acertando e se virando.',{tal:2,h_man:1}],['Na prática: curso, trabalho, treino todo dia.',{per:2,h_fur:1}],['Nos estudos: escola, faculdade, livros.',{con:2,h_med:1,h_cie:1}]]],
+['Qual palavra mais combina com você?',[['Rebeldia',{c_bru:3,h_inti:1}],['Liberdade',{c_gan:3,c_cai:1,h_sob:1}],['Visão',{c_mal:3,h_ocu:1}],['Discrição',{c_nos:3,h_fur:1}],['Sensibilidade',{c_tor:3,h_perf:1}],['Curiosidade',{c_tre:3,h_ocu:1}],['Liderança',{c_ven:3,h_lid:1}],['Solidão',{c_cai:3,c_gan:1}]]],
+['Agora que é vampiro, o que você mais quer?',[['Enfrentar as injustiças.',{c_bru:2,c_cai:1}],['Sobreviver sem depender de ninguém.',{c_gan:2,c_cai:1}],['Descobrir o que está escondido por trás de tudo.',{c_mal:1,c_tre:1,c_nos:1,h_inv:1}],['Proteger quem você ama.',{c_ven:1,c_tor:1,c_bru:1}],['Continuar perto da arte, da beleza e das pessoas da sua vida.',{c_tor:2,h_emp:1}],['Ter poder para mudar as coisas.',{c_ven:2,c_tre:1,h_pol:1}]]],
+['Se pudesse escolher um poder, qual seria?',[['Força e velocidade além do humano.',{c_bru:2,c_gan:1}],['Falar com os bichos e ter garras de fera.',{c_gan:2,c_nos:1,h_ani:1}],['Ver e sentir o que ninguém vê.',{c_mal:1,c_tor:1,c_tre:1}],['Passar por qualquer lugar sem ser notado.',{c_nos:2,c_mal:1}],['Encantar todo mundo na sala.',{c_tor:1,c_ven:1,c_bru:1}],['Dar ordens que ninguém consegue desobedecer.',{c_ven:2,c_tre:1}],['Fazer magia com o próprio sangue.',{c_tre:2}]]]];
 function rec(){const t={};Object.entries(S.qz||{}).forEach(([q,o])=>{const op=QZ[q]&&QZ[q][1][o];if(op)for(const[k,x]of Object.entries(op[1]))t[k]=(t[k]||0)+x});
  const ord=(ks)=>[...ks].sort((a,b)=>(t[b]||0)-(t[a]||0));
  const cl=CLAS.map(c=>[c[0],t['c_'+c[0]]||0]).filter(c=>c[1]>0).sort((a,b)=>b[1]-a[1]);
  const hb=Object.keys(t).filter(k=>k.startsWith('h_')).sort((a,b)=>t[b]-t[a]).slice(0,6).map(k=>k.slice(2));
  return{n:Object.keys(S.qz||{}).length,pa:ord(['soc','men','fis']),ph:ord(['tal','per','con']),cl,hb}}
-const COMUM=['Como você se parece? Uma coisa que todo mundo nota em você.','Quem é o mortal que você mais ama, e o que ele sabe sobre você?','Do que você mais sente falta da vida?','Do que você tem medo?'];
 const GEN={13:[10,1],12:[11,1],11:[12,1],10:[13,1],9:[14,2],8:[15,3]};
 const STEPS=[['ini','Início'],['qz','Questionário'],['his','História'],['per','Conceito'],['cla','Clã'],['atr','Atributos'],['hab','Habilidades'],['dis','Disciplinas'],['ant','Antecedentes'],['vir','Virtudes'],['bon','Pontos de bônus'],['toq','Toques finais'],['fic','Ficha pronta']];
 const blank=()=>({v2:1,v3:1,id:'p'+Date.now().toString(36),step:0,hook:'',nome:'',jogador:'',conceito:'',nat:'',com:'',cla:'',presa:'',pa:['soc','men','fis'],ph:['tal','per','con'],attr:{},hab:{},disc:{},antec:{},virt:{},b:{attr:{},hab:{},disc:{},antec:{},virt:{},hum:0,fdv:0},sangue:0,esp:{},q:{}});
@@ -490,6 +493,7 @@ try{db=JSON.parse(localStorage.getItem('jejum-fichas-v1'))||db}catch(e){}
 let S;
 const save=()=>{S.upd=Date.now();db.list[S.id]=S;db.cur=S.id;if(typeof agendarSync==='function')agendarSync();try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}};
 const v=(o,k)=>o[k]||0;
+const cronica=()=>{const c=S.campanhaId&&typeof CAMPS!=='undefined'&&CAMPS[S.campanhaId];return c?c.nome||'':''};
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const P=id=>'passo '+(STEPS.findIndex(x=>x[0]===id)+1);
 const PA=[7,5,3],PH=[13,9,5];
@@ -519,7 +523,7 @@ function stepState(id){
  if(id==='hab'){const ov=Object.keys(HAB).some(g=>usedH(g)>allocH(g));return ov?'bad':left.hab()===0?'ok':''}
  if(left[id]){const l=left[id]();return l<0?'bad':l===0?'ok':''}
  if(id==='per')return S.conceito&&S.nat&&S.com?'ok':'';
- if(id==='his')return S.nome&&Object.values(S.q).filter(x=>x).length>=3?'ok':'';
+ if(id==='his')return S.nome&&HQ.filter(x=>S.q[x[0]]).length>=3?'ok':'';
  if(id==='toq')return S.sangue?'ok':'';
  return '';}
 function dots(n,base,max=5,zero){let h='';for(let i=1;i<=max;i++)h+=`<i class="${i<=base?'f':i<=n?'b':''}${zero&&!n?' z':''}"></i>`;return `<span class="dots" aria-label="${n} de ${max}">${h}</span>`}
@@ -557,27 +561,26 @@ function head(t,p){return `<div class="sh"><h2>${t}</h2>${p?`<div class="pills">
 function navBtns(){const i=S.step;return `<div class="nav stepnav">${i>0?`<button class="btn" data-go="${i-1}">Voltar</button>`:'<span></span>'}${STEPS[i][0]!=='fic'?'<button class="btn ficha" data-ficha="1">Ver sua ficha</button>':''}${i<STEPS.length-1?`<button class="btn pri" data-go="${i+1}">Próximo: ${STEPS[i+1][1]}</button>`:''}</div>`}
 const R={};
 R.ini=()=>{const c=S.campanhaId&&CAMPS[S.campanhaId];return `${c?boasVindas(c):`${head('Antes de começar')}
-<p class="lead">Em Vampiro você interpreta alguém que morreu e voltou como vampiro, e luta para não virar um monstro. Nesta crônica vocês fazem parte do <b>Jejum</b>: um grupo de vampiros de São Paulo, em 2026, que jurou nunca mais matar para se alimentar.</p>
-<div class="tip"><b>O juramento do Jejum.</b> 1. Não matamos humanos. 2. Não deixamos um de nós passar fome. 3. Protegemos a Máscara (o segredo de que vampiros existem).</div>`}
-${remoto()&&!USER?'<div class="tip aviso"><b>Você está sem conta.</b> Esta ficha fica salva só neste navegador, não no site. Se limpar o navegador ou trocar de aparelho, ela se perde. Baixe o PDF no fim ou entre na sua conta.</div>':''}
+<p class="lead">Em Vampiro: A Máscara, você interpreta alguém que morreu e voltou como vampiro. Seu personagem precisa de sangue para continuar existindo e luta todas as noites para não virar um monstro.</p>${USER&&!S.campanhaId?'<div class="tip">Vai jogar numa campanha? Ligue esta ficha a ela e a apresentação do mestre aparece aqui.</div>':''}`}
+${remoto()&&!USER?'<div class="tip aviso"><b>Você está sem conta.</b> A ficha fica salva só neste navegador: se limpar os dados ou trocar de aparelho, ela some. Baixe o PDF no fim ou entre na sua conta.</div>':''}
 <details class="dica"><summary>Dicas para entender a ficha</summary>
 <p>Tudo na ficha é medido em bolinhas, de 0 a 5. ${dots(1,1)} fraco, ${dots(2,2)} na média, ${dots(3,3)} bom, ${dots(4,4)} excelente, ${dots(5,5)} extraordinário.</p>
 <p>Para fazer algo difícil, você junta duas características (por exemplo, Destreza + Furtividade) e rola esse número de dados de 10 lados. Cada dado que tirar 6 ou mais é um sucesso. Cada 1 cancela um sucesso. Quanto mais bolinhas, mais dados.</p>
 <p class="mut">Na ficha, bolinhas pretas vêm dos pontos normais e as vermelhas, dos pontos de bônus (${P('bon')}).</p></details>
 <details class="dica"><summary>Como funciona o criador de fichas?</summary>
-<p>Depois desta introdução são ${STEPS.length-1} passos curtos. Primeiro, um questionário rápido e algumas perguntas para você imaginar o personagem; só depois vêm os números. Em cada um a ferramenta explica a escolha e conta os pontos para você; o contador no topo fica verde quando está tudo certo. Pode voltar e mudar quando quiser. Tudo fica salvo neste navegador, neste aparelho.</p></details>
+<p>Depois desta introdução vêm ${STEPS.length-1} passos curtos. Os primeiros são um questionário rápido e algumas perguntas para você imaginar o personagem. Os números vêm depois. Em cada passo, a ferramenta explica a escolha e conta os pontos por você. O contador no topo fica verde quando está tudo certo. Dá para voltar e mudar qualquer coisa. Com conta, a ficha fica salva na conta. Sem conta, só neste navegador.</p></details>
 <p class="mut">Esta é uma ferramenta de fã, gratuita. Ela resume as regras com palavras próprias; para jogar, use o livro básico de Vampiro: A Máscara.</p>${navBtns()}`};
 R.qz=()=>{const r=rec();const q=S.qz||{};const nm={fis:'Físicos',soc:'Sociais',men:'Mentais',tal:'Talentos',per:'Perícias',con:'Conhecimentos'};const hn=k=>Object.values(HAB).flatMap(g=>g.t).find(t=>t[0]===k)[1];
 return `${head('Questionário',pill(r.n+' de '+QZ.length+' respondidas',r.n===QZ.length?0:1))}
-<p>Não sabe por onde começar? Responda pensando no seu personagem, não em você. Não existe resposta errada. No fim, a ferramenta sugere onde pôr mais pontos e qual clã combina. São só sugestões: você muda o que quiser nos próximos passos. Pode pular, se preferir.</p>
+<p>Não sabe por onde começar? Responda como o seu personagem, não como você. Não existe resposta errada. No fim, a ferramenta sugere onde pôr mais pontos e qual clã combina com ele. São só sugestões: dá para mudar tudo nos próximos passos. Se preferir, pule esta etapa.</p>
 ${r.n===QZ.length?`<div class="qdone"><span class="pill ok">Tudo respondido</span><button class="btn" data-jump="qres">Ver o resultado ↓</button></div>`:''}
 ${QZ.map((x,i)=>`<h3 class="qh" id="qh-${i}">${i+1}. ${x[0]}</h3><div class="cards">${x[1].map((o,j)=>`<button class="card ${q[i]===j?'on':''}" data-qq="${i}" data-qo="${j}"><b style="font-size:16px;font-weight:600">${o[0]}</b></button>`).join('')}</div>`).join('')}
 ${r.n?`<div class="tip" id="qres"><h3 style="margin-top:0">O que combina com seu personagem</h3>
 <p><b>Atributos:</b> ${r.pa.map((g,i)=>`${nm[g]} (${PA[i]})`).join(', ')}.</p>
 <p><b>Habilidades:</b> ${r.ph.map((g,i)=>`${nm[g]} (${PH[i]})`).join(', ')}.${r.hb.length?` Habilidades que combinam: ${r.hb.map(hn).join(', ')}.`:''}</p>
 ${r.cl.length?`<p><b>Clã:</b> ${r.cl.slice(0,2).map(([id])=>{const c=CLAS.find(x=>x[0]===id);return `<b>${c[1]}</b> (${c[2].toLowerCase()})`}).join(' ou ')}.${CLAS.find(x=>x[0]===r.cl[0][0])[6]?' '+CLAS.find(x=>x[0]===r.cl[0][0])[6]:''}</p>`:''}
-${r.n<QZ.length?`<p class="mut">Faltam ${QZ.length-r.n} pergunta(s). Quanto mais respostas, melhor a sugestão.</p>`:''}
-<div class="nav" style="margin-top:8px;justify-content:flex-start"><button class="btn pri" id="aplicar">Usar as sugestões e continuar</button><button class="btn" data-go="${S.step+1}">Continuar sem usar</button></div>${S.qzOk?'<p class="mut" style="margin-top:8px">Sugestões já aplicadas. Pode mudar à vontade nos próximos passos.</p>':''}</div>`:''}${navBtns()}`};
+${r.n<QZ.length?`<p class="mut">${QZ.length-r.n===1?'Falta 1 pergunta.':'Faltam '+(QZ.length-r.n)+' perguntas.'} Quanto mais respostas, melhor a sugestão.</p>`:''}
+<div class="nav" style="margin-top:8px;justify-content:flex-start"><button class="btn pri" id="aplicar">Usar as sugestões</button><button class="btn" data-go="${S.step+1}">Seguir sem elas</button></div>${S.qzOk?'<p class="mut" style="margin-top:8px">Sugestões aplicadas. Dá para mudar tudo nos próximos passos.</p>':''}</div>`:''}${navBtns()}`};
 R.per=()=>{const N=arq(S.nat),C=arq(S.com);const opts=v=>`<option value="">Escolha…</option>`+ARQ.map(a=>`<option ${v===a[0]?'selected':''}>${a[0]}</option>`).join('');
 return `${head('Conceito e personalidade',S.conceito&&S.nat&&S.com?pill('Pronto',0):'')}
 <p>Antes dos números, decida <b>quem</b> é o seu personagem. São três coisas curtas, e você pode mudar depois.</p>
@@ -586,18 +589,18 @@ return `${head('Conceito e personalidade',S.conceito&&S.nat&&S.com?pill('Pronto'
 <label class="f" for="f-conceito">Conceito do personagem</label><input type="text" id="f-conceito" data-f="conceito" value="${esc(S.conceito)}" placeholder="Ex.: enfermeira de plantão que odeia hospital">
 <details><summary>Ideias de conceito (toque para usar)</summary>${CONC.map(g=>`<p style="margin:8px 0 4px"><b>${g[0]}</b></p><div class="chips">${g.slice(1).map(x=>`<button class="chip ${S.conceito===x?'on':''}" data-conc="${esc(x)}">${x}</button>`).join('')}</div>`).join('')}<p class="mut" style="margin-top:8px">Dica: junte uma profissão com um detalhe que a deixa única ("mecânico que coleciona discos").</p></details>
 </div><div><h3>2. Natureza</h3>
-<p>Quem ele <b>é por dentro</b>, o que realmente o move. Na mesa, é a regra mais importante dos três: <b>quando o personagem age de acordo com a Natureza de um jeito marcante, o Narrador pode devolver 1 ponto de Força de Vontade</b>. Escolha algo que você tenha vontade de interpretar com frequência.</p>
+<p>Quem ele <b>é por dentro</b>, o que realmente o move. Na mesa, é a regra mais importante dos três: <b>quando o personagem age de acordo com a Natureza de um jeito marcante, o mestre pode devolver 1 ponto de Força de Vontade</b>. Escolha algo que você tenha vontade de interpretar com frequência.</p>
 <label class="f" for="s-nat">Natureza</label><div class="pick"><select class="in" id="s-nat" data-s="nat">${opts(S.nat)}</select><button class="btn" data-arq="nat">Consultar os 30</button></div>
 ${N?`<div class="tip"><b>${N[0]}:</b> ${N[1]}<br><b>Recupera Força de Vontade:</b> ${N[2]}</div>`:''}
 </div><div><h3>3. Comportamento</h3>
 <p>A <b>máscara</b>: como ele age na frente dos outros, o que as pessoas acham que ele é. Não muda nenhum número; serve para você interpretar. Pode ser igual à Natureza, mas fica mais interessante quando é diferente: um Manipulador que se mostra como Protetor, um Penitente que finge ser Bon Vivant.</p>
 <label class="f" for="s-com">Comportamento</label><div class="pick"><select class="in" id="s-com" data-s="com">${opts(S.com)}</select><button class="btn" data-arq="com">Consultar os 30</button></div>
 ${C?`<div class="tip"><b>${C[0]}:</b> ${C[1]}${S.com===S.nat?'<br>É igual à Natureza: ele é exatamente o que parece. Simples de jogar.':N?`<br>Por fora ${C[0]}, por dentro ${N[0]}. Pense em quando a máscara pode cair.`:''}</div>`:''}</div></div>
-<div class="tip"><b>O que isso muda no jogo.</b> O Conceito orienta suas escolhas e ajuda o Narrador a criar cenas para você. A Natureza é o jeito de recuperar Força de Vontade, então ela recompensa você por interpretar. O Comportamento é o que os outros personagens veem; com Empatia ou poderes como Auspícios, alguém pode perceber que a máscara não combina com o que está por baixo.</div>
+<div class="tip"><b>O que isso muda no jogo.</b> O Conceito orienta suas escolhas e ajuda o mestre a criar cenas para você. A Natureza é o jeito de recuperar Força de Vontade, então ela recompensa você por interpretar. O Comportamento é o que os outros personagens veem; com Empatia ou poderes como Auspícios, alguém pode perceber que a máscara não combina com o que está por baixo.</div>
 ${navBtns()}`};
 R.cla=()=>{const c=clan();
 return `${head('Seu clã',S.cla?pill(esc(c[1]),0):'')}
-<p>O clã é a "família de sangue" de quem te Abraçou. Ele decide seus três dons (Disciplinas) e uma fraqueza. Para esta crônica, todos os clãs abaixo funcionam bem.</p>
+<p>O clã é a "família de sangue" de quem te Abraçou. Ele decide seus três dons (Disciplinas) e uma fraqueza. Estes são os clãs mais indicados para começar. Se a campanha tiver alguma restrição, o mestre avisa.</p>
 <div class="cards">${CLAS.map(x=>`<button class="card ${S.cla===x[0]?'on':''}" data-cla="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span><span style="font-size:14px">${(x[3]==='*'?['Escolhe quaisquer dons']:x[3].split(' ').map(d=>DISC[d][0])).join(' · ')}</span>${x[6]?`<em>${x[6]}</em>`:''}${rec().cl.slice(0,2).some(c=>c[0]===x[0])?'<em>Combina com o questionário</em>':''}</button>`).join('')}</div>
 ${c?`<h3>${c[1]}</h3><p><b>Disciplinas</b> (os poderes do sangue)${c[3]==='*'?': você escolhe quaisquer três no '+P('dis')+'. As opções são:':':'}</p><div class="dl">${discs().map(d=>`<div><b>${DISC[d][0]}</b> <span>${DISC[d][1]}</span><small>${DISCX[d]}</small><small><i>No nível 1:</i> ${DISC[d][2][0]}</small></div>`).join('')}</div><p><b>Fraqueza:</b> ${c[4]}</p><p><b>Bom para:</b> ${c[5]}</p>${c[6]?`<p class="mut">${c[6]}</p>`:''}
 ${S.cla==='ven'?`<label class="f" for="f-presa">De que tipo de mortal você consegue beber?</label><input type="text" id="f-presa" data-f="presa" value="${esc(S.presa)}" placeholder="Ex.: músicos, pessoas apaixonadas, doadores de sangue">`:''}`:''}${navBtns()}`};
@@ -619,13 +622,13 @@ ${!S.cla?`<div class="tip">Escolha um clã primeiro (${P('cla')}).</div>`:`<div 
 <div class="tip">Aqui vai só um resumo de cada poder. As regras completas de cada nível estão no livro básico, cap. 4; os nomes podem variar um pouco entre edições. Usar Disciplina na frente de mortais ameaça a Máscara.</div>${navBtns()}`};
 R.ant=()=>{
 return `${head('Antecedentes',pill(falta(left.ant()),left.ant()))}
-<p>Antecedentes são o que você tem no mundo: pessoas, dinheiro, sangue fácil. Você tem <b>5 pontos</b>. Cada ponto que você põe aqui é alguém ou algo de verdade na história, e o Narrador vai usar isso.</p>
+<p>Antecedentes são o que você tem no mundo: pessoas, dinheiro, sangue fácil. Você tem <b>5 pontos</b>. Cada ponto que você põe aqui é alguém ou algo de verdade na história, e o mestre vai usar isso.</p>
 <div class="g2">${[ANT.slice(0,5),ANT.slice(5)].map(c=>`<div>${c.map(a=>trait('antec',a[0],a[1],a[2],'f',antVal(a[0]),v(S.antec,a[0]))).join('')}</div>`).join('')}</div>
 <p class="mut">Geração atual: ${geracao()}ª, reserva máxima de ${GEN[geracao()][0]} pontos de sangue, gasta até ${GEN[geracao()][1]} por turno.</p>${navBtns()}`};
 R.vir=()=>`${head('Virtudes',pill(falta(left.vir()),left.vir()))}
 <p>As Virtudes são a sua moral e o que te segura contra a Besta. Todas começam com 1 e você tem <b>7 pontos</b> para distribuir.</p>
 <div class="g3">${VIR.map(x=>`<div>${trait('virt',x[0],x[1],x[2],'f',virVal(x[0]),virVal(x[0])-v(S.b.virt,x[0]))}</div>`).join('')}</div>
-<div class="tip"><b>Humanidade</b> = Consciência + Autocontrole: agora <b>${hum()}</b>. <b>Força de Vontade</b> = Coragem: agora <b>${fdv()}</b>.<br>No Jejum, sugerimos Humanidade 7 ou mais, para que cada pecado pese. Sem Humanidade, a Besta toma conta.</div>${navBtns()}`;
+<div class="tip"><b>Humanidade</b> = Consciência + Autocontrole: agora <b>${hum()}</b>. <b>Força de Vontade</b> = Coragem: agora <b>${fdv()}</b>.<br>Humanidade 7 ou mais deixa espaço para o personagem cair ao longo da história. Sem Humanidade, a Besta toma conta.</div>${navBtns()}`;
 R.bon=()=>{const L=15-bonusUsed();const ds=discs();const sec=(t,html)=>`<h3>${t}</h3>${html}`;
 return `${head('Pontos de bônus',pill(falta(L),L))}
 <p>Agora você tem <b>15 pontos de bônus</b> para gastar onde quiser. Cada coisa tem um preço diferente. As bolinhas compradas aqui aparecem em vermelho. Nesta etapa, as Habilidades podem chegar a 5.</p>
@@ -637,16 +640,16 @@ ${sec('Habilidades','<div class="g3">'+Object.values(HAB).map(g=>`<div><h5 class
 ${sec('Disciplinas',ds.length?'<div class="g3">'+ds.map(d=>`<div>${trait('disc',d,DISC[d][0],'','b',discVal(d),v(S.disc,d))}</div>`).join('')+'</div>':'<p class="mut">Escolha um clã primeiro.</p>')}
 ${sec('Antecedentes','<div class="g2">'+[ANT.slice(0,5),ANT.slice(5)].map(c=>`<div>${c.map(a=>trait('antec',a[0],a[1],'','b',antVal(a[0]),v(S.antec,a[0]))).join('')}</div>`).join('')+'</div>')}
 ${sec('Virtudes','<div class="g3">'+VIR.map(x=>`<div>${trait('virt',x[0],x[1],'','b',virVal(x[0]),virVal(x[0])-v(S.b.virt,x[0]))}</div>`).join('')+'</div>')}
-<p class="mut">Qualidades e Defeitos (regra opcional do livro) ficam a critério do Narrador.</p>${navBtns()}`};
+<p class="mut">Qualidades e Defeitos (regra opcional do livro) ficam a critério do mestre.</p>${navBtns()}`};
 function specs(){const o=[];Object.values(ATTR).flatMap(g=>g.t).forEach(t=>attrVal(t[0])>=4&&o.push(['a'+t[0],t[1]]));Object.values(HAB).flatMap(g=>g.t).forEach(t=>habVal(t[0])>=4&&o.push(['h'+t[0],t[1]]));return o}
-R.his=()=>{const qs=[...PREL,...COMUM];const n=qs.filter(q=>S.q[q]).length;
+R.his=()=>{const qs=HQ;const n=qs.filter(q=>S.q[q[0]]).length;
 return `${head('Quem é o seu personagem?',pill(n+' de '+qs.length+' respondidas',n>=3?0:1))}
-<p class="lead">Antes de pensar em números, imagine a pessoa. Quem ela era, do que gosta, do que tem medo. Os pontos dos próximos passos vão ficar muito mais fáceis de escolher.</p>
+<p class="lead">Antes dos números, imagine a pessoa: quem ela era, do que gostava, do que tem medo. Com isso, os pontos dos próximos passos ficam bem mais fáceis de escolher.</p>
 <div class="g2"><div><label class="f" for="f-nome">Nome do personagem</label><input type="text" id="f-nome" data-f="nome" value="${esc(S.nome)}" placeholder="Ex.: Bruno Teixeira"></div>
 <div><label class="f" for="f-jogador">Seu nome (jogador)</label><input type="text" id="f-jogador" data-f="jogador" value="${esc(S.jogador)}"></div></div>
-<h3>Dê vida ao personagem</h3><p>Responda com uma ou duas frases, do jeito que vier. Não precisa responder tudo agora: dá para voltar aqui quando quiser. O Narrador vai usar isso no prelúdio, a cena curta que mostra sua vida e o seu Abraço.</p>
-<div class="g2">${qs.map((q,i)=>`<div><label class="f" for="q-${i}">${esc(q)}</label><textarea id="q-${i}" data-q="${esc(q)}">${esc(S.q[q])}</textarea></div>`).join('')}</div>
-<div class="tip">Dica: pense numa cena da vida dele antes de morrer, como uma sexta à noite, um dia de trabalho, um almoço de domingo. Quem estava lá? O que ele estava fazendo?</div>${navBtns()}`};
+<h3>Dê vida ao personagem</h3><p>Responda com uma ou duas frases, do jeito que vier. Não precisa responder tudo agora. O mestre pode usar essas respostas no prelúdio, a cena curta que mostra sua vida de mortal e o seu Abraço.</p>
+<div class="g2">${qs.map((q,i)=>`<div><label class="f" for="q-${i}">${esc(q[1])}</label><textarea id="q-${i}" data-q="${q[0]}">${esc(S.q[q[0]])}</textarea></div>`).join('')}</div>
+<div class="tip">Dica: pense numa cena da sua vida antes da morte: uma sexta à noite, um dia de trabalho, um almoço de domingo. Quem estava lá? O que você estava fazendo?</div>${navBtns()}`};
 R.toq=()=>{const sp=specs();
 return `${head('Toques finais',S.sangue?pill('Sangue: '+S.sangue,0):'')}
 <div class="g2"><div><h3>Sangue inicial</h3><p>Você começa a crônica com um pouco de sangue no corpo. Role um dado de 10 lados (ou use o botão).</p>
@@ -677,7 +680,7 @@ function texto(){const c=clan();const L=[];
  L.push('Virtudes: '+VIR.map(x=>`${x[1]} ${virVal(x[0])}`).join(', '));
  L.push(`Humanidade ${hum()} · Força de Vontade ${fdv()} · Sangue ${S.sangue||'-'} de ${GEN[geracao()][0]} (gasta ${GEN[geracao()][1]} por turno)`);
  if(c)L.push('Fraqueza: '+c[4]);
- const qa=Object.entries(S.q).filter(e=>e[1]);if(qa.length){L.push('','HISTÓRIA');qa.forEach(([q,a])=>L.push(`${q}\n  ${a}`))}
+ const qa=hqList(S);if(qa.length){L.push('','HISTÓRIA');qa.forEach(([q,a])=>L.push(`${q}\n  ${a}`))}
  return L.join('\n')}
 R.fic=()=>{const is=issues();
 return `${head('Ficha pronta',pill(is.length?is.length+' pendência(s)':'Tudo certo',is.length?1:0))}
@@ -685,7 +688,7 @@ ${is.length?`<ul class="issues">${is.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
 ${oficial()}
 <div class="nav"><button class="btn pri" id="pdf">Salvar ficha em PDF</button><button class="btn" id="copiar">Copiar ficha em texto</button><span id="pdfmsg" class="mut" role="status"></span><span id="cpmsg" class="mut" role="status"></span></div>
 <details><summary>Ver a ficha em texto (para WhatsApp ou e-mail)</summary><pre class="out" id="txt">${esc(texto())}</pre></details>
-<h3>Próximos passos</h3><p>Leve a ficha à sessão. O Narrador vai jogar com você um prelúdio curto (sua vida, o Abraço, as primeiras noites) usando as respostas do passo anterior. O Senhor (quem te Abraçou) ele combina com você e você anota à mão. Para criar outro personagem, use "Novo personagem" no topo.</p>${navBtns()}`};
+<h3>Próximos passos</h3><p>Leve a ficha à sessão. O mestre vai jogar com você um prelúdio curto (sua vida, o Abraço, as primeiras noites) usando as respostas do passo anterior. O Senhor (quem te Abraçou) ele combina com você e você anota à mão. Para criar outro personagem, use "Novo personagem" no topo.</p>${navBtns()}`};
 function oficial(){const c=clan();const g=geracao();const A=k=>attrVal(k),Hb=k=>habVal(k);
  const sp=k=>S.esp[k]?`<em>${esc(S.esp[k])}</em>`:'';
  const ln=(l,val)=>`<div class="of-f"><u>${l}</u><span>${val?esc(val):''}</span></div>`;
@@ -695,7 +698,7 @@ function oficial(){const c=clan();const g=geracao();const A=k=>attrVal(k),Hb=k=>
  const pd=(n,f,note='')=>`<tr><td>${n}</td><td>${f}</td><td>${note}</td></tr>`;
  return `<article class="of" aria-label="Ficha de personagem">
 <header class="of-h"><b>Vampiro: A Máscara</b><span>3ª edição · ficha de personagem (feita por fãs)</span></header>
-<div class="of-hd">${ln('Nome',S.nome)}${ln('Natureza',S.nat)}${ln('Clã',c?c[1]:'')}${ln('Jogador',S.jogador)}${ln('Comportamento',S.com)}${ln('Geração',g+'ª')}${ln('Crônica','Sangue Sem Vítima')}${ln('Conceito',S.conceito)}${ln('Senhor','')}</div>
+<div class="of-hd">${ln('Nome',S.nome)}${ln('Natureza',S.nat)}${ln('Clã',c?c[1]:'')}${ln('Jogador',S.jogador)}${ln('Comportamento',S.com)}${ln('Geração',g+'ª')}${ln('Crônica',cronica())}${ln('Conceito',S.conceito)}${ln('Senhor','')}</div>
 <h4 class="of-t">Atributos</h4>
 <div class="of-3">${Object.values(ATTR).map(x=>`<div><h5>${x.n}</h5>${x.t.map(t=>row(t[1],A(t[0]),A(t[0])-v(S.b.attr,t[0]),sp('a'+t[0]))).join('')}</div>`).join('')}</div>
 <h4 class="of-t">Habilidades</h4>
@@ -715,14 +718,14 @@ function oficial(){const c=clan();const g=geracao();const A=k=>attrVal(k),Hb=k=>
 <div class="scroll"><table class="of-tb"><thead><tr><th>Para fazer</th><th>Role</th><th>Conta</th></tr></thead><tbody>
 ${paradas().map(r=>pd(...r)).join('')}
 </tbody></table></div>
-${Object.values(S.q).some(x=>x)?`<h4 class="of-t">História</h4><div class="of-hist">${Object.entries(S.q).filter(e=>e[1]).map(([q,a])=>`<p><b>${esc(q)}</b><br>${esc(a)}</p>`).join('')}</div>`:''}
+${hqList(S).length?`<h4 class="of-t">História</h4><div class="of-hist">${hqList(S).map(([q,a])=>`<p><b>${esc(q)}</b><br>${esc(a)}</p>`).join('')}</div>`:''}
 <div class="of-2"><div><h5>Qualidades e defeitos</h5><div class="of-f"><span></span></div><div class="of-f"><span></span></div></div><div><h5>Pertences e refúgio</h5><div class="of-f"><span></span></div><div class="of-f"><span></span></div></div></div>
-<p class="legend">Preto: pontos normais. Vermelho: pontos de bônus. Linhas em branco: preencha com o Narrador.</p>
+<p class="legend">Preto: pontos normais. Vermelho: pontos de bônus. Linhas em branco: preencha com o mestre.</p>
 </article>`}
 function sheet(){const c=clan();const g=geracao();const row=(n,val,base,max=5)=>`<div class="row"><span>${esc(n)}</span>${dots(val,base,max)}</div>`;
  const box=(n,max)=>`<span class="box">${Array.from({length:max},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>`;
  return `<div class="sheet-x"><b>Sua ficha</b><button id="fechar">Fechar</button></div><h2>${esc(S.nome)||'Seu vampiro'}</h2>
-<div class="who"><span><u>Jogador</u>${esc(S.jogador)}</span><span><u>Clã</u>${c?c[1]:''}</span><span><u>Natureza</u>${esc(S.nat)}</span><span><u>Comportamento</u>${esc(S.com)}</span><span><u>Geração</u>${g}ª</span><span><u>Conceito</u>${esc(S.conceito)}</span><span><u>Crônica</u>Sangue Sem Vítima</span></div>
+<div class="who"><span><u>Jogador</u>${esc(S.jogador)}</span><span><u>Clã</u>${c?c[1]:''}</span><span><u>Natureza</u>${esc(S.nat)}</span><span><u>Comportamento</u>${esc(S.com)}</span><span><u>Geração</u>${g}ª</span><span><u>Conceito</u>${esc(S.conceito)}</span><span><u>Crônica</u>${esc(cronica())}</span></div>
 <h4>Atributos</h4><div class="cols">${Object.values(ATTR).map(x=>`<div><h5>${x.n}</h5>${x.t.map(t=>row(t[1],attrVal(t[0]),attrVal(t[0])-v(S.b.attr,t[0]))).join('')}</div>`).join('')}</div>
 <h4>Habilidades</h4><div class="cols">${Object.values(HAB).map(x=>`<div><h5>${x.n}</h5>${x.t.map(t=>row(t[1],habVal(t[0]),v(S.hab,t[0]))).join('')}</div>`).join('')}</div>
 <h4>Vantagens</h4><div class="cols"><div><h5>Disciplinas</h5>${discs().filter(d=>discVal(d)||c[3]!=='*').map(d=>row(DISC[d][0],discVal(d),v(S.disc,d))).join('')||'<small>—</small>'}</div>
@@ -770,7 +773,7 @@ function buildPdf(J){const doc=new J({unit:'mm',format:'a4'});const W=210,M=12,C
  // página 1
  font('bold',24,'times');col(RED);T('Vampiro: A Máscara',W/2,18,{align:'center'});
  font('normal',9);col(GR);T('3ª edição · ficha de personagem feita por fãs',W/2,23,{align:'center'});
- const hd=[['Nome',S.nome],['Natureza',S.nat],['Clã',c?c[1]:''],['Jogador',S.jogador],['Comportamento',S.com],['Geração',g+'ª'],['Crônica','Sangue Sem Vítima'],['Conceito',S.conceito],['Senhor','']];
+ const hd=[['Nome',S.nome],['Natureza',S.nat],['Clã',c?c[1]:''],['Jogador',S.jogador],['Comportamento',S.com],['Geração',g+'ª'],['Crônica',cronica()],['Conceito',S.conceito],['Senhor','']];
  hd.forEach((f,i)=>field(cx(i%3),31+Math.floor(i/3)*7,C3,f[0],f[1]));
  let y=54;title('Atributos',y);
  Object.values(ATTR).forEach((gr,i)=>{h5(gr.n,cx(i),C3,y+6);gr.t.forEach((t,j)=>row(cx(i),y+12+j*5.6,C3,t[1],attrVal(t[0]),attrVal(t[0])-v(S.b.attr,t[0]),S.esp['a'+t[0]]))});
@@ -795,7 +798,7 @@ function buildPdf(J){const doc=new J({unit:'mm',format:'a4'});const W=210,M=12,C
  y=262;doc.setDrawColor(...RED);doc.setLineWidth(.5);doc.line(M,y,W-M,y);
  h5('Qualidades e defeitos',cx(0),C3,y+6);h5('Pertences e refúgio',cx(1),C3,y+6);h5('Experiência',cx(2),C3,y+6);
  for(let i=0;i<3;i++)for(let j=0;j<2;j++){doc.setDrawColor(...LN);doc.setLineWidth(.2);doc.line(cx(i),y+13+j*6.5,cx(i)+C3,y+13+j*6.5)}
- font('normal',7.5);col(GR);T('Bolinhas pretas: pontos normais. Vermelhas: pontos de bônus. Linhas em branco: preencha com o Narrador.',W/2,285.6,{align:'center'});
+ font('normal',7.5);col(GR);T('Bolinhas pretas: pontos normais. Vermelhas: pontos de bônus. Linhas em branco: preencha com o mestre.',W/2,285.6,{align:'center'});
  // página 2
  doc.addPage();y=18;const ensure=h=>{if(y+h>280){doc.addPage();y=18}};
  font('bold',18,'times');col(RED);T((S.nome||'Seu vampiro')+' · guia de mesa',W/2,y,{align:'center'});y+=10;
@@ -806,7 +809,7 @@ function buildPdf(J){const doc=new J({unit:'mm',format:'a4'});const W=210,M=12,C
  if(ds.length){y+=6;ensure(14);title('Seus poderes',y);y+=7;ds.forEach(d=>{const n=discVal(d);ensure(12);font('bold',10);col(INK);T(`${DISC[d][0]} ${n}`,M,y);const dw=doc.getTextWidth(`${DISC[d][0]} ${n}`);font('normal',8.5);col(GR);T(clean(DISC[d][1]),M+dw+2.5,y);y+=4.2;
   DISC[d][2].slice(0,Math.min(n,3)).forEach((p,i)=>{ensure(5);y=wrap(`Nível ${i+1}. ${p}`,M+4,y,CW-4,8.5,'normal',INK,3.8)+.8});if(n>3){y=wrap('Níveis 4 e 5: ver livro, cap. 4.',M+4,y,CW-4,8.5,'italic',GR,3.8)}y+=2.5})}
  if(an.length){y+=4;ensure(14);title('Seus antecedentes',y);y+=7;an.forEach(a=>{ensure(6);font('bold',9.5);col(INK);T(`${a[1]} ${antVal(a[0])}:`,M,y);const w0=doc.getTextWidth(`${a[1]} ${antVal(a[0])}: `);y=wrap(FUN[a[0]][antVal(a[0])]+' '+a[2],M+w0,y,CW-w0,8.5,'normal',GR,3.8)+1.5})}
- const qa=Object.entries(S.q).filter(e=>e[1]);
+ const qa=hqList(S);
  if(qa.length){y+=4;ensure(14);title('História',y);y+=7;qa.forEach(([q,a])=>{ensure(10);y=wrap(q,M,y,CW,9,'bold',INK,4)+.3;y=wrap(a,M,y,CW,9,'normal',GR,4)+2.5})}
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);font('normal',6.5);col(GR);
   T('Material de fã, não oficial (Dark Pack). Portions of the materials are the copyrights and trademarks of Paradox Interactive AB,',M,288.5);
@@ -892,7 +895,7 @@ function diceUI(){const sp=specOf();if(!sp)DS.spec=false;const n=poolN();
 <label class="chk full"><input type="checkbox" id="d-spec" ${DS.spec?'checked':''} ${sp?'':'disabled'}> ${sp?`Usar especialização (${esc(sp)}): cada 10 rola de novo`:'Especialização: só com 4+ bolinhas e especialização escolhida'}</label>
 <label class="chk full"><input type="checkbox" id="d-fv" ${DS.fv?'checked':''}> Gastar 1 Força de Vontade: +1 sucesso garantido</label></div>
 <div class="dsum">Parada: <b>${n}</b> ${n===1?'dado':'dados'} · dificuldade ${DS.dif}<button class="btn pri" id="d-roll" ${n<1&&!DS.fv?'disabled':''} style="margin-left:auto">Rolar ${n} d10</button></div>
-</div><div><div class="dres" aria-live="polite">${L?`<div class="hd ${L.res==='sucesso'?'ok':L.res==='falha crítica'?'botch':'bad'}">${L.res==='sucesso'?`${L.net} sucesso${L.net>1?'s':''}`:L.res==='falha crítica'?'Falha crítica':'Falha'}</div><div class="mut" style="font-size:14px">${esc(L.desc)}</div><div class="dice">${L.dados.map(x=>`<span class="die ${x===1?'one':x>=L.dif?'s':''} ${x===10&&L.spec?'x':''}">${x}</span>`).join('')}</div>${L.extras.length?`<div class="mut" style="font-size:13px">Dados extras da especialização:</div><div class="dice">${L.extras.map(x=>`<span class="die ${x>=L.dif?'s':''}">${x}</span>`).join('')}</div>`:''}${L.aud?'<p class="sync on" style="margin:4px 0 0">Rolada no servidor e registrada para o Narrador.</p>':`<p class="sync" style="margin:4px 0 0">Rolada neste navegador, não auditada${L.aviso?` (${esc(L.aviso)})`:''}.</p>`}<p class="mut" style="font-size:13px;margin:6px 0 0">${L.suc} acerto(s) com ${L.dif}+, ${L.uns} dado(s) com 1${L.fv?', +1 da Força de Vontade':''}.</p>`:`<p class="mut">Escolha uma parada e role. Cada dado com ${DS.dif} ou mais é um sucesso; cada 1 cancela um sucesso. Sem nenhum sucesso e com algum 1, é falha crítica.</p>`}</div>
+</div><div><div class="dres" aria-live="polite">${L?`<div class="hd ${L.res==='sucesso'?'ok':L.res==='falha crítica'?'botch':'bad'}">${L.res==='sucesso'?`${L.net} sucesso${L.net>1?'s':''}`:L.res==='falha crítica'?'Falha crítica':'Falha'}</div><div class="mut" style="font-size:14px">${esc(L.desc)}</div><div class="dice">${L.dados.map(x=>`<span class="die ${x===1?'one':x>=L.dif?'s':''} ${x===10&&L.spec?'x':''}">${x}</span>`).join('')}</div>${L.extras.length?`<div class="mut" style="font-size:13px">Dados extras da especialização:</div><div class="dice">${L.extras.map(x=>`<span class="die ${x>=L.dif?'s':''}">${x}</span>`).join('')}</div>`:''}${L.aud?'<p class="sync on" style="margin:4px 0 0">Rolada no servidor e registrada para o mestre.</p>':`<p class="sync" style="margin:4px 0 0">Rolada neste navegador, não auditada${L.aviso?` (${esc(L.aviso)})`:''}.</p>`}<p class="mut" style="font-size:13px;margin:6px 0 0">${L.suc} acerto(s) com ${L.dif}+, ${L.uns} dado(s) com 1${L.fv?', +1 da Força de Vontade':''}.</p>`:`<p class="mut">Escolha uma parada e role. Cada dado com ${DS.dif} ou mais é um sucesso; cada 1 cancela um sucesso. Sem nenhum sucesso e com algum 1, é falha crítica.</p>`}</div>
 <div class="hist"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Rolagens desta sessão</b><span class="sync ${remoto()?'on':''}">${remoto()?'Roladas no servidor, auditáveis':'Roladas neste navegador'}</span></div>
 <ol>${HIST.slice().reverse().map(h=>`<li><b>${h.res==='sucesso'?h.net+' suc.':h.res}</b> · ${esc(h.desc)} <small>· [${h.dados.join(' ')}${h.extras.length?' + '+h.extras.join(' '):''}] · ${new Date(h.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${h.aud?' · auditada':' · não auditada'}</small></li>`).join('')||'<li class="mut">Nenhuma ainda.</li>'}</ol>
 <p class="mut" style="font-size:12px;margin-top:6px">O histórico some ao fechar a aba. Sessão ${SID.slice(0,8)}.</p></div></div></div>`}
@@ -941,7 +944,7 @@ async function subirFicha(f){f=f||S;if(!USER)return;const dados=JSON.parse(JSON.
  syncMsg='Salvo na conta';contaBtn()}
 async function baixarFichas(){const {data,error}=await SB.from('fichas').select('id,dados,atualizado_em,campanha_id').eq('dono_id',USER.id);if(error)return;
  for(const r of data){const d=r.dados||{};if(!d.id)continue;d.cloudId=r.id;d.campanhaId=r.campanha_id;const loc=db.list[d.id];
-  if(!loc||!(loc.upd>Date.parse(r.atualizado_em)))db.list[d.id]=Object.assign(blank(),d)}
+  if(!loc||!(loc.upd>Date.parse(r.atualizado_em)))db.list[d.id]=Object.assign(blank(),migraQ(d))}
  const sobe=Object.values(db.list).filter(x=>!x.cloudId&&(x.nome||x.cla));for(const f of sobe)await subirFicha(f);
  if(db.list[S.id])S=db.list[S.id];try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}carregarCamps();render();syncMsg='Salvo na conta';contaBtn()}
 /* --- janela de conta --- */
@@ -980,7 +983,7 @@ async function abrirCamp(){if(!USER){CT.tela='entrar';CT.msg='Entre na sua conta
  const st={pendente:'Esperando o mestre aprovar',aprovado:'Participando',recusado:'Pedido recusado'};
  const atual=S.campanhaId;
  abrirModal('Campanhas',`${aviso()}<div class="g2"><div><h3>Entrar numa campanha</h3><form id="f-centrar" class="cform"><label>Código que o mestre passou<input type="text" name="codigo" required placeholder="NOITE-7K2Q" value="${esc(CT.codigo)}" autocapitalize="characters" style="text-transform:uppercase"></label><button class="btn pri">Pedir para entrar</button></form></div>
-<div><h3>Criar uma campanha (mestre)</h3><form id="f-ccriar" class="cform"><label>Nome da campanha<input type="text" name="nome" maxlength="80" required placeholder="Ex.: Sangue Sem Vítima"></label><button class="btn">Criar campanha</button></form></div></div>
+<div><h3>Criar uma campanha (mestre)</h3><form id="f-ccriar" class="cform"><label>Nome da campanha<input type="text" name="nome" maxlength="80" required placeholder="Ex.: Noites sem Lua"></label><button class="btn">Criar campanha</button></form></div></div>
 <h3>Minhas campanhas</h3>${lista.length?`<div class="clist">${lista.map(c=>`<div class="ccard"><div class="ch"><b>${esc(c.nome)}</b><span class="pill ${c.status==='aprovado'?'ok':c.status==='recusado'?'bad':''}">${c.papel==='mestre'?'Você é o mestre':st[c.status]}</span></div>
 ${c.papel==='mestre'?`<p class="mut">${pend[c.campanha_id]?`${pend[c.campanha_id].length} pedido(s) para entrar esperando você.`:'Nenhum pedido esperando.'}</p><button class="btn pri" data-cgm="${c.campanha_id}">Abrir gerenciador da campanha</button>`:c.status==='aprovado'?(atual===c.campanha_id?`<p class="cok">A ficha "${esc(S.nome||'sem nome')}" está nesta campanha. O mestre vê a ficha e as rolagens dela.</p><button class="chip" data-cdesv="1">Tirar a ficha desta campanha</button>`:`<button class="btn" data-cvinc="${c.campanha_id}">Usar a ficha "${esc(S.nome||'sem nome')}" nesta campanha</button>`):''}</div>`).join('')}</div>`:'<p class="mut">Você ainda não está em nenhuma campanha.</p>'}`)}
 async function acaoCamp(d){CT.erro='';CT.msg='';let r;
@@ -990,12 +993,12 @@ async function acaoCamp(d){CT.erro='';CT.msg='';let r;
  if(r&&r.error)CT.erro=traduz(r.error.message);abrirCamp()}
 /* --- página inicial: login, papel e campanha --- */
 let HOME=null;
-function renderHome(){const h=document.getElementById('htitle');h.dataset.gm=1;h.innerHTML=USER?`<span class="k">Boa noite</span><em>${esc((PERFIL&&PERFIL.nome)||'')}</em>`:'Suas crônicas';document.body.classList.toggle('named',!!USER);
+function renderHome(){const h=document.getElementById('htitle');h.dataset.gm=1;h.innerHTML=USER?`<span class="k">Boa noite</span><em>${esc((PERFIL&&PERFIL.nome)||'')}</em>`:'Suas campanhas';document.body.classList.toggle('named',!!USER);
  document.getElementById('hsub').textContent=USER?'Escolha como vai jogar hoje e em qual campanha.':'Entre na sua conta para jogar suas campanhas, como mestre ou como jogador.';document.title='Início · Criação de Vampiro';
  document.querySelector('main').classList.add('narrow');document.getElementById('sheet').innerHTML='';document.getElementById('mbar').innerHTML='';
  const st=document.getElementById('stage');
  if(!HOME.pronto){st.innerHTML='<p class="mut">Carregando…</p>';return}
- if(!USER){st.innerHTML=`<div id="hconta"></div><div class="hsem"><button class="linkb" id="hsem">Usar sem conta</button><span class="mut">Sem conta, a ficha fica salva só neste navegador, não no site. Se limpar o navegador ou trocar de aparelho, ela se perde. Baixe o PDF para guardar.</span></div>`;if(!['entrar','criar','esqueci','novasenha'].includes(CT.tela))CT.tela='entrar';abrirConta();return}
+ if(!USER){st.innerHTML=`<div id="hconta"></div><div class="hsem"><button class="linkb" id="hsem">Usar sem conta</button><span class="mut">Você está sem conta. A ficha fica salva só neste navegador: se limpar os dados ou trocar de aparelho, ela some. Baixe o PDF no fim ou entre na sua conta.</span></div>`;if(!['entrar','criar','esqueci','novasenha'].includes(CT.tela))CT.tela='entrar';abrirConta();return}
  HOME.papel=HOME.papel||localStorage.getItem('papel')||'jogador';localStorage.setItem('papel',HOME.papel);const pm=HOME.papel==='mestre';
  st.innerHTML=`${head('Como você vai jogar?')}<div class="hpap" role="group" aria-label="Papel"><button class="${!pm?'on':''}" data-hpapel="jogador" aria-pressed="${!pm}"><b>Jogador</b><small>Crie e use sua ficha numa campanha</small></button><button class="${pm?'on':''}" data-hpapel="mestre" aria-pressed="${pm}"><b>Mestre</b><small>Prepare a campanha e acompanhe a mesa</small></button></div>
 ${HOME.msg?`<p class="${HOME.erro?'cerro':'cok'}" role="status">${esc(HOME.msg)}</p>`:''}<h3>${pm?'Campanhas que você mestra':'Suas campanhas'}</h3><div id="hlist" class="clist"><p class="mut">Carregando…</p></div>
@@ -1048,8 +1051,8 @@ function telaCamp(){return `${head('Campanha')}<p>O que você escrever aqui é a
 <form id="f-gcamp" class="gcamp"><div class="gg"><div>
 <label>Nome da campanha<input type="text" name="nome" maxlength="80" required value="${esc(GM.nome)}"></label>
 <label>Descrição da campanha <small class="cnt" data-cnt="descricao"></small><textarea name="descricao" maxlength="5000" rows="12" placeholder="Onde e quando se passa, quem são os personagens, o tom da história, o que os jogadores precisam saber antes de criar a ficha. Deixe uma linha em branco para começar um parágrafo novo.">${esc(GM.descricao||'')}</textarea></label>
-<fieldset class="gdest"><legend>Bloco especial (opcional)</legend><p class="mut">Um quadro em destaque, como o juramento do Jejum: um juramento, as regras da casa, uma frase que resume a crônica.</p>
-<label>Título do bloco <small class="cnt" data-cnt="destaque_titulo"></small><input type="text" name="destaque_titulo" maxlength="140" placeholder="Ex.: O juramento do Jejum." value="${esc(GM.destaque_titulo||'')}"></label>
+<fieldset class="gdest"><legend>Bloco especial (opcional)</legend><p class="mut">Um quadro em destaque: um juramento do grupo, as regras da casa ou uma frase que resume a campanha.</p>
+<label>Título do bloco <small class="cnt" data-cnt="destaque_titulo"></small><input type="text" name="destaque_titulo" maxlength="140" placeholder="Ex.: Regras da casa" value="${esc(GM.destaque_titulo||'')}"></label>
 <label>Texto do bloco <small class="cnt" data-cnt="destaque_texto"></small><textarea name="destaque_texto" maxlength="1000" rows="4" placeholder="Ex.: 1. Não matamos humanos. 2. Não deixamos um de nós passar fome.">${esc(GM.destaque_texto||'')}</textarea></label></fieldset>
 <button class="btn pri">Salvar campanha</button></div>
 <div><h3>Como os jogadores veem</h3><div class="gprev" id="gprev">${boasVindas(GM)}</div></div></div></form>`}
@@ -1082,7 +1085,7 @@ async function telaMesa(){const id=GM.id;
  const nomeDe=u=>{const p=(ps||[]).find(x=>x.usuario_id===u);return p&&p.perfis&&p.perfis.nome||'jogador'};
  document.getElementById('stage').innerHTML=`${head('Fichas e rolagens')}<p class="mut">Você vê as fichas e as rolagens desta campanha, mas não pode alterá-las. Atualiza sozinho a cada 15 segundos.</p><div class="g2"><div><h3>Fichas (${(fs||[]).length})</h3>${(fs||[]).map(f=>`<details class="ccard" data-f="${f.id}"${abertos.includes(f.id)?' open':''}><summary><b>${esc(f.nome||'Sem nome')}</b>&nbsp;<small class="mut">de ${esc(nomeDe(f.dono_id))}</small></summary><pre class="out">${esc(textoDe(f.dados))}</pre></details>`).join('')||'<p class="mut">Nenhum jogador ligou uma ficha ainda.</p>'}</div>
 <div><h3>Rolagens</h3><ol class="rlist">${(rs||[]).map(r=>`<li><b>${r.resultado==='sucesso'?r.sucessos+' suc.':r.resultado}</b> · ${esc(r.personagem||'?')}: ${esc(r.descricao)} <small>[${r.dados.join(' ')}${r.extras.length?' + '+r.extras.join(' '):''}] · ${new Date(r.rolado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></li>`).join('')||'<li class="mut">Nenhuma rolagem ainda.</li>'}</ol><p class="mut" style="font-size:13px">Todas foram sorteadas no servidor: ninguém consegue escolher o resultado.</p></div></div>`}
-function textoDe(d){const old=S;try{S=Object.assign(blank(),d);return texto()}catch(e){return 'Não deu para mostrar esta ficha.'}finally{S=old}}
+function textoDe(d){const old=S;try{S=Object.assign(blank(),migraQ(d));return texto()}catch(e){return 'Não deu para mostrar esta ficha.'}finally{S=old}}
 document.getElementById('contam').addEventListener('click',e=>{if(e.target.id==='contam')fecharModal()});
 document.getElementById('contam').addEventListener('submit',e=>{e.preventDefault();enviarForm(e.target)});
 document.getElementById('stage').addEventListener('submit',e=>{const f=e.target;e.preventDefault();if(f.id==='f-gcamp')return salvarGM(f);if(f.id==='f-hcod'||f.id==='f-hcriar')return enviarHome(f);if(/^f-(entrar|criar|esqueci|novasenha)$/.test(f.id))return enviarForm(f)});
@@ -1156,7 +1159,7 @@ addEventListener('resize',setBar);new ResizeObserver(setBar).observe(document.ge
 const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',e=>{if(!e.matches)document.body.classList.remove('sheet-open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();if(!document.getElementById('dicem').hidden)return closeDice();if(!document.getElementById('contam').hidden)return fecharModal();document.body.classList.remove('sheet-open')}});
 document.documentElement.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);
-Object.values(db.list).forEach(x=>{if(!x.v2){if(x.step>=2)x.step++;x.v2=1}if(!x.v3){if(x.step>=2)x.step++;x.v3=1}});
+Object.values(db.list).forEach(x=>{migraQ(x);if(!x.v2){if(x.step>=2)x.step++;x.v2=1}if(!x.v3){if(x.step>=2)x.step++;x.v3=1}});
 S=db.list[db.cur]||blank();if(S.step>=STEPS.length)S.step=STEPS.length-1;if(remoto()&&sessionStorage.getItem('inicio')!=='ok'&&localStorage.getItem('semconta')!=='1'&&!sessionStorage.getItem('gm'))HOME={};save();render();iniciarConta();
 }
 </script>
