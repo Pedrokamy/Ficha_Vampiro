@@ -208,6 +208,7 @@ body.modal-open{overflow:hidden}
  .g3 .grp,.g2 .grp{min-height:84px;align-content:flex-start}
  .g3 .grp h3{flex:1 1 100%}
  .stage>p,.stage>.tip{max-width:80ch}
+ main.narrow{max-width:960px}main.narrow .stage>p,main.narrow .stage>.tip{max-width:none}
 }
 .esp{grid-column:1/-1;margin:4px 0 4px;padding:10px 12px;border:1px dashed var(--red);border-radius:8px;background:#26121a;display:grid;gap:6px}
 .esp label{font-size:15px}.esp small{color:var(--mut);font-size:13px;line-height:1.35}.esp input{min-height:40px}.esp .chip{min-height:36px;font-size:14px}
@@ -821,7 +822,7 @@ function render(){
  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<button class="${S.step===i?'on':''}" data-go="${i}"${S.step===i?' aria-current="step"':''}><i class="${stepState(s[0])}"></i>${s[1]}</button>`).join('');
  document.getElementById('stage').innerHTML=R[STEPS[S.step][0]]();
  document.getElementById('sheet').innerHTML=sheet();
- document.querySelector('main').classList.toggle('wide',STEPS[S.step][0]==='fic');
+ document.querySelector('main').classList.toggle('wide',STEPS[S.step][0]==='fic');document.querySelector('main').classList.toggle('narrow',['ini','dis'].includes(STEPS[S.step][0]));
  const i=S.step,fic=STEPS[i][0]==='fic';
  const lab=(t,n)=>`<span>${t}</span><small>${n}</small>`;
  document.getElementById('mbar').innerHTML=`${i>0?`<button class="btn" data-go="${i-1}" aria-label="Voltar para ${STEPS[i-1][1]}">${lab('‹ Voltar',STEPS[i-1][1])}</button>`:'<span></span>'}${fic?'<span></span>':`<button class="btn ficha" data-ficha="1">${lab('Ver ficha','sua ficha')}</button>`}${i<STEPS.length-1?`<button class="btn pri" data-go="${i+1}" aria-label="Próximo: ${STEPS[i+1][1]}">${lab('Próximo ›',STEPS[i+1][1])}</button>`:'<span></span>'}<div class="stp">Passo ${i+1} de ${STEPS.length}: ${STEPS[i][1]}</div>`;
@@ -997,7 +998,7 @@ function renderGM(){clearInterval(painelT);
  document.getElementById('hsub').textContent='Aqui você prepara a campanha, aprova jogadores e acompanha fichas e rolagens.';document.title=`${GM.nome} · Mestre · Criação de Vampiro`;
  document.getElementById('steps').innerHTML=GMT.map(t=>`<button class="${GM.tab===t[0]?'on':''}" data-gmtab="${t[0]}"${GM.tab===t[0]?' aria-current="page"':''}>${t[1]}</button>`).join('');
  document.getElementById('prog').textContent='';document.getElementById('pbar').style.width='0';document.getElementById('mbar').innerHTML='';
- document.getElementById('sheet').innerHTML='';document.querySelector('main').classList.add('wide');
+ document.getElementById('sheet').innerHTML='';const mn=document.querySelector('main');mn.classList.add('wide');mn.classList.toggle('narrow',GM.tab!=='camp');
  const st=document.getElementById('stage');
  if(GM.tab==='camp'){st.innerHTML=telaCamp();contadores();return}
  st.innerHTML=`${head(GM.tab==='jog'?'Jogadores':'Fichas e rolagens')}<p class="mut">Carregando…</p>`;
