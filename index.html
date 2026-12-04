@@ -309,6 +309,15 @@ body.jogo .tbx,body.jogo #mbar,body.jogo .fab{display:none!important}
 body.gm #excluir,body.home #excluir{display:none!important}
 .jg{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 @media(min-width:1100px){.jg{grid-template-columns:minmax(0,1fr) 320px}.jga{position:sticky;top:calc(var(--barh,60px) + 12px);align-self:start;max-height:calc(100vh - var(--barh,60px) - 24px);overflow:auto}}
+.jrol .rmh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.jrol .rmh h3{margin:0;flex:1;font-size:22px}.jrol .rx{display:none;min-height:40px;width:40px;padding:0;font-size:22px}
+.rmaj{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.rmaj summary{cursor:pointer;font-weight:700;color:var(--rose);min-height:36px;display:flex;align-items:center}.rmajb{max-height:40vh;overflow:auto;padding-right:6px;font-size:14px}.rmajb h3{font-size:18px;margin:8px 0 4px}
+.jlog{list-style:none;margin:4px 0 0;padding:0;font-size:13px;line-height:1.35;max-height:260px;overflow:auto}.jlog li{padding:4px 0;border-bottom:1px solid rgba(74,42,48,.5)}.jlog .ok{color:var(--ok)}.jlog .bad{color:var(--rose)}
+.rmf{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-bottom:6px}.rmf label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:2px}.rmf .full{grid-column:1/-1}.rmf select.in{min-height:40px;width:100%;color:var(--ink)}
+.jrol .chk{font-size:14px;display:flex;gap:6px;align-items:center;margin:4px 0}.rmd{font-size:13px;color:var(--rose);margin:4px 0}
+.rmb{display:flex;gap:8px;margin:8px 0}.rmb #d-roll{flex:1}.rmb #d-roll small{font-weight:400;opacity:.85;color:inherit}
+.rmr{border-top:1px solid var(--line);padding-top:8px;min-height:60px}.rmr .hd{font-size:24px;margin-bottom:4px}.rmr .die{width:32px;height:32px}.rmh2{margin-top:8px;font-size:14px}
+@media(max-width:1099px){.jrol{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;border-radius:14px 14px 0 0;max-height:80vh;overflow:auto;padding-bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 32px rgba(0,0,0,.65);transform:translateY(105%);visibility:hidden;transition:transform .22s,visibility 0s .22s}
+ body.rol-open .jrol{transform:none;visibility:visible;transition:transform .22s}.jrol .rx{display:inline-flex;align-items:center;justify-content:center}}
 .jga{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
 .jga h3{margin:0 0 8px;font-size:20px}.jga p{margin:0 0 8px}
 .jw{margin:4px 0 12px}.jw u{text-decoration:none;color:var(--mut);margin-right:4px;font-size:13px}.jw span{border-bottom:1px solid var(--line)}
@@ -908,7 +917,7 @@ async function salvarPdf(b){const m=document.getElementById('pdfmsg');const say=
  catch(e){say('Não deu para gerar o PDF. Confira a internet e tente de novo.')}
  finally{b.disabled=false}}
 function render(){
- document.body.classList.toggle('gm',!!GM);document.body.classList.toggle('home',!!HOME&&!GM);document.body.classList.toggle('anon',!USER);document.body.classList.toggle('jogo',!GM&&!HOME&&!!S.travada&&!NPCED);document.body.classList.toggle('npced',!!NPCED);document.body.classList.toggle('compacto',!HOME&&(!!GM||!!S.travada&&!NPCED||STEPS[S.step][0]!=='ini'));pedBar();if(GM)return renderGM();if(HOME)return renderHome();if(S.travada&&!NPCED)return renderJogo();
+ document.body.classList.toggle('gm',!!GM);document.body.classList.toggle('home',!!HOME&&!GM);document.body.classList.toggle('anon',!USER);document.body.classList.toggle('jogo',!GM&&!HOME&&!!S.travada&&!NPCED);document.body.classList.toggle('npced',!!NPCED);if(!(S.travada&&!GM&&!HOME&&JG.tab==='ficha'))document.body.classList.remove('rol-open');document.body.classList.toggle('compacto',!HOME&&(!!GM||!!S.travada&&!NPCED||STEPS[S.step][0]!=='ini'));pedBar();if(GM)return renderGM();if(HOME)return renderHome();if(S.travada&&!NPCED)return renderJogo();
  htitle();{const sr=document.getElementById('srst'),t=`Passo ${S.step+1} de ${STEPS.length}: ${STEPS[S.step][1]}`;if(sr&&sr.textContent!==t)sr.textContent=t}
  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<button class="${S.step===i?'on':''}" data-go="${i}"${S.step===i?' aria-current="step"':''}><i class="${stepState(s[0])}"></i>${s[1]}</button>`).join('');
  document.getElementById('stage').innerHTML=(NPCED?npcBanner():'')+R[STEPS[S.step][0]]();
@@ -963,11 +972,30 @@ function srcName(x){if(!x)return '';const[t,k]=x.split(':');if(t==='attr')return
 const specKey=x=>{if(!x)return null;const[t,k]=x.split(':');return t==='attr'?'a'+k:t==='hab'?'h'+k:null};
 function specOf(){for(const x of [DS.src,DS.sec]){const k=specKey(x);if(k&&srcVal(x)>=4&&S.esp[k])return S.esp[k]}return ''}
 function poolN(){return Math.max(0,srcVal(DS.src)+srcVal(DS.sec)+(+DS.mod)-(danoN()>=7?0:penal()))}
-function diceUI(){const el=document.getElementById('dbody');if(!el)return;const sp=specOf();if(!sp)DS.spec=false;const e=EST();if(e.fdv<1)DS.fv=false;const n=poolN();const P=DS.pedido;const inc=danoN()>=7;
+let LOGJ={c:null,l:[],t:0};
+async function carregaLogJ(force){const c=S.campanhaId;if(!SB||!USER||!V11||!c)return;if(!force&&LOGJ.c===c&&Date.now()-LOGJ.t<15000)return;LOGJ.t=Date.now();
+ let r,g;try{[r,g]=await Promise.all([SB.from('rolagens_sessao').select('id,personagem,descricao,sucessos,resultado,rolado_em,autor').eq('campanha_id',c).order('rolado_em',{ascending:false}).limit(15),SB.rpc('log_mesa',{p_campanha:c})])}catch(e){return}
+ if(r.error||S.campanhaId!==c)return;const ev=(g&&!g.error&&g.data||[]).filter(x=>x.tipo!=='teste_respondido').map(x=>({ev:1,descricao:x.texto,rolado_em:x.criado_em}));LOGJ={c,l:[...(r.data||[]),...ev].sort((a,b)=>String(b.rolado_em).localeCompare(String(a.rolado_em))).slice(0,15),t:Date.now()};const el=document.getElementById('jlog');if(el)el.innerHTML=logJHTML()}
+function logJHTML(){if(LOGJ.c!==S.campanhaId)return '<li class="mut">Carregando…</li>';return LOGJ.l.map(r=>r.ev?`<li class="mut">${esc(r.descricao||'')} <small>${new Date(r.rolado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></li>`:`<li><b>${esc(r.autor==='mestre'?'Mestre':r.personagem||'Jogador')}</b> ${esc(r.descricao||'')}: <b class="${r.resultado==='sucesso'?'ok':'bad'}">${r.resultado==='sucesso'?r.sucessos+' suc.':esc(r.resultado)}</b> <small class="mut">${new Date(r.rolado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></li>`).join('')||'<li class="mut">Nada na mesa ainda.</li>'}
+document.addEventListener('toggle',e=>{if(e.target.id==='rmaj')JG.ajOpen=e.target.open},true);
+setInterval(()=>{if(!document.hidden&&document.getElementById('jlog'))carregaLogJ(true)},20000);
+function diceUI(){const el=document.getElementById('dbody')||document.getElementById('dmini');if(!el)return;const mini=el.id==='dmini';const sp=specOf();if(!sp)DS.spec=false;const e=EST();if(e.fdv<1)DS.fv=false;const n=poolN();const P=DS.pedido;const inc=danoN()>=7;
  const o1=`<optgroup label="Atributos">${ATTRL.map(a=>`<option value="attr:${a[0]}">${a[1]} (${attrVal(a[0])})</option>`).join('')}</optgroup><optgroup label="Virtudes e outros">${VIR.map(v=>`<option value="vir:${v[0]}">${v[1]} (${virVal(v[0])})</option>`).join('')}<option value="fdv:x">Força de Vontade (${fdv()})</option><option value="hum:x">Humanidade (${hum()})</option></optgroup>`;
  const o2=`<option value="">Nenhuma</option><optgroup label="Habilidades">${HABL.map(a=>`<option value="hab:${a[0]}">${a[1]} (${habVal(a[0])})</option>`).join('')}</optgroup><optgroup label="Atributos">${ATTRL.map(a=>`<option value="attr:${a[0]}">${a[1]} (${attrVal(a[0])})</option>`).join('')}</optgroup>${discs().filter(d=>discVal(d)&&['for','pot','rap'].includes(d)).map(d=>`<option value="disc:${d}">${DISC[d][0]} (${discVal(d)})</option>`).join('')}`;
  const L=DS.last;const sel=(h,v)=>h.replace(`value="${v}"`,`value="${v}" selected`);const dn=danoN();
  const hs=USER&&V11&&S.cloudId&&HSV.ficha===S.cloudId?HSV.l.map(h=>({res:h.resultado,net:h.sucessos,desc:h.descricao,dados:h.dados||[],extras:h.extras||[],t:h.rolado_em,aud:true})):HIST.filter(h=>!h.f||h.f===S.id);
+ if(mini){const opt=(a,b)=>`<option value="${a}">${b}</option>`;el.innerHTML=`<div class="rmh"><h3>Rolar dados</h3><button class="btn rx" id="rolx" aria-label="Fechar o rolador">×</button></div>
+${P?`<div class="tip"><b>Teste pedido pelo mestre:</b> ${esc(descTeste(P))}${P.texto?`<br>${esc(P.texto)}`:''}</div>`:''}${DS.err?`<p class="cerro" role="alert">${esc(DS.err)}</p>`:''}
+<div class="rmf"><label class="full">Característica<select class="in" id="d-src" ${P?'disabled':''}>${sel(o1,DS.src)}</select></label>
+<label class="full">+ Somar com<select class="in" id="d-sec" ${P?'disabled':''}>${sel(o2,DS.sec)}</select></label>
+<label>Dificuldade<select class="in" id="d-dif" ${P?'disabled':''}>${[3,4,5,6,7,8,9,10].map(d=>`<option ${d==DS.dif?'selected':''}>${d}</option>`).join('')}</select></label>
+<label>Ajuste<select class="in" id="d-mod" ${P?'disabled':''}>${[-3,-2,-1,0,1,2,3].map(d=>`<option value="${d}" ${d==DS.mod?'selected':''}>${d>0?'+'+d:d}</option>`).join('')}</select></label></div>
+${sp?`<label class="chk"><input type="checkbox" id="d-spec" ${DS.spec?'checked':''}> Especialização (${esc(sp)})</label>`:''}
+${e.fdv>0?`<label class="chk"><input type="checkbox" id="d-fv" ${DS.fv?'checked':''}> +1 sucesso: gasta 1 Força de Vontade (${e.fdv})</label>`:''}
+${dn?`<p class="rmd">${inc?'Incapacitado: não rola.':PEN[dn]?`Ferido: −${PEN[dn]} já descontado.`:''}</p>`:''}
+<div class="rmb">${P?'<button class="btn" id="d-pedx">Agora não</button>':''}<button class="btn pri" id="d-roll" ${(n<1&&!DS.fv)||inc?'disabled':''}>${P?'Rolar o teste':`Rolar ${n} ${n===1?'dado':'dados'}`} <small>dif. ${DS.dif}</small></button></div>
+<div class="rmr" aria-live="polite">${L?`<div class="hd ${L.res==='sucesso'?'ok':L.res==='falha crítica'?'botch':'bad'}">${L.res==='sucesso'?`${L.net} sucesso${L.net>1?'s':''}`:L.res==='falha crítica'?'Falha crítica':'Falha'}</div><div class="dice">${L.dados.map(x=>`<span class="die ${x===1?'one':x>=L.dif?'s':''} ${x===10&&L.spec?'x':''}">${x}</span>`).join('')}${L.extras.map(x=>`<span class="die x ${x>=L.dif?'s':''}">${x}</span>`).join('')}</div><small class="mut">${esc(L.desc)} · ${L.aud?'registrada':'não auditada'}</small>`:'<small class="mut">Toque em 🎲 ao lado de qualquer característica para montar a rolagem aqui.</small>'}</div>
+<button class="linkb rmh2" data-jtab="dados">Histórico e paradas prontas</button>${USER&&V11&&S.campanhaId?`<h4 class="bh">Na mesa</h4><ol class="jlog" id="jlog">${logJHTML()}</ol>`:''}<details class="rmaj" id="rmaj"${JG.ajOpen?' open':''}><summary>Ajuda</summary><div class="rmajb">${ajudaBox()}</div></details>`;carregaLogJ();return}
  el.innerHTML=`${P?`<div class="tip"><b>Teste pedido pelo mestre:</b> ${esc(descTeste(P))}${P.texto?`<br>${esc(P.texto)}`:''}</div>`:''}${DS.err?`<p class="cerro" role="alert">${esc(DS.err)}</p>`:''}<div class="dgrid"><div>
 ${P?'':'<h3>Monte a rolagem</h3>'}
 <div class="dform"><label>Característica<select class="in" id="d-src" ${P?'disabled':''}>${sel(o1,DS.src)}</select></label>
@@ -997,7 +1025,7 @@ async function doRoll(){if(danoN()>=7)return;const n=poolN();const sp=DS.spec&&s
  if(fv){if(sv&&sv.estado&&!sv.erro){S.estado=sv.estado;EST()}else EST().fdv--;save()}
  if(P){PED=PED.filter(x=>x.id!==P.id);DS.pedido=null;pedBar()}
  DS.last=rec;DS.fv=false;HIST.push(rec);if(HIST.length>200)HIST.shift();sessionStorage.setItem('rolagens-hist',JSON.stringify(HIST));
- if(S.travada&&!GM&&!HOME)render();else diceUI();if(rec.aud)carregarHist()}
+ LOGJ.t=0;if(S.travada&&!GM&&!HOME)render();else diceUI();if(rec.aud)carregarHist()}
 /* ===== Conta, fichas na conta e campanhas (Supabase Auth) ===== */
 let SB=null,USER=null,SESSAO=null,PERFIL=null,syncT=null,syncMsg='';
 const BASE=location.origin+location.pathname;
@@ -1236,7 +1264,8 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
  if(d.retry){if(d.retry==='camp'){CT.erro='';return abrirCamp()}return render()}
  if(d.gapr||d.grec||d.gnovo)return acaoGM(d);
  if(b.id==='d-roll')return doRoll();
- if(d.qk!==undefined){const q=QUICK[+d.qk];DS.src=q[1];DS.sec=q[2];DS.dif=q[3];DS.mod=0;DS.pedido=null;DS.spec=!!(specOf());JG.aj=ajTopic();const a=document.querySelector('.jga');if(a)a.innerHTML=ajudaBox();return diceUI()}
+ if(b.id==='rolx'){document.body.classList.remove('rol-open');return}
+ if(d.qk!==undefined){const q=QUICK[+d.qk];DS.src=q[1];DS.sec=q[2];DS.dif=q[3];DS.mod=0;DS.pedido=null;DS.spec=!!(specOf());JG.aj=ajTopic();const a=document.querySelector('.jga:not(.jrol)');if(a)a.innerHTML=ajudaBox();return diceUI()}
  if(d.arq)return openArq(d.arq);
  if(d.arqt){arqT=d.arqt;return drawArq()}
  if(d.arqp)return pickArq(d.arqp);
@@ -1259,7 +1288,7 @@ function htitle(){const n=(S.nome||'').trim();const h=document.getElementById('h
 document.body.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.gmax)return mudaMax(t.dataset.gmax,t.value);
   if(t.id==='npcfile'&&t.files&&t.files[0])return importarNpc(t.files[0]);
-  {const m={'d-src':'src','d-sec':'sec','d-dif':'dif','d-mod':'mod'};if(m[t.id]){DS[m[t.id]]=t.value;JG.aj=ajTopic();const a=document.querySelector('.jga');if(a)a.innerHTML=ajudaBox();return diceUI()}
+  {const m={'d-src':'src','d-sec':'sec','d-dif':'dif','d-mod':'mod'};if(m[t.id]){DS[m[t.id]]=t.value;JG.aj=ajTopic();const a=document.querySelector('.jga:not(.jrol)');if(a)a.innerHTML=ajudaBox();return diceUI()}
    if(t.id==='d-spec'){DS.spec=t.checked;return diceUI()}if(t.id==='d-fv'){DS.fv=t.checked;return diceUI()}}
  if(t.dataset.s)return change(()=>S[t.dataset.s]=t.value);
  if(t.id==='roster'&&db.list[t.value]){S=db.list[t.value];save();render()}});
@@ -1271,7 +1300,7 @@ document.getElementById('sr').addEventListener('click',e=>{e.stopPropagation();c
 const setBar=()=>{document.documentElement.style.setProperty('--barh',document.getElementById('topbar').offsetHeight+'px');arrows()};
 addEventListener('resize',setBar);new ResizeObserver(setBar).observe(document.getElementById('topbar'));
 const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',e=>{if(!e.matches)document.body.classList.remove('sheet-open')});
-document.addEventListener('keydown',e=>{if(e.key==='Tab'){const m=[...document.querySelectorAll('.modal')].find(x=>!x.hidden);if(m){const f=[...m.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);if(f.length){const a=f[0],z=f[f.length-1];if(!m.contains(document.activeElement)){e.preventDefault();a.focus()}else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}}if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();if(!document.getElementById('contam').hidden)return fecharModal();document.body.classList.remove('sheet-open')}});
+document.addEventListener('keydown',e=>{if(e.key==='Tab'){const m=[...document.querySelectorAll('.modal')].find(x=>!x.hidden);if(m){const f=[...m.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);if(f.length){const a=f[0],z=f[f.length-1];if(!m.contains(document.activeElement)){e.preventDefault();a.focus()}else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}}if(e.key==='Escape'){if(document.body.classList.contains('rol-open')){document.body.classList.remove('rol-open');return}if(!document.getElementById('arqm').hidden)return closeArq();if(!document.getElementById('contam').hidden)return fecharModal();document.body.classList.remove('sheet-open')}});
 document.documentElement.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);
 /* ===== v1.1: modo jogo, XP, pedidos de teste, área do mestre, NPCs ===== */
 let V11=null;// banco já tem a migração v1.1? (null = ainda não conferido)
@@ -1394,11 +1423,11 @@ function renderJogo(){const h=document.getElementById('htitle');h.dataset.gm=1;c
  document.getElementById('prog').textContent='';document.getElementById('pbar').style.width='0';document.getElementById('mbar').innerHTML='';document.getElementById('sheet').innerHTML='';
  const mn=document.querySelector('main');mn.classList.add('wide');mn.classList.remove('narrow');
  const st=document.getElementById('stage');const aside=`<aside class="jga" aria-label="Ajuda">${ajudaBox()}</aside>`;
- if(JG.tab==='ficha')st.innerHTML=`<div class="jg"><div>${telaJogoFicha()}</div>${aside}</div>`;
+ if(JG.tab==='ficha')st.innerHTML=`<div class="jg"><div>${telaJogoFicha()}</div><aside class="jga jrol" aria-label="Rolar dados"><div id="dmini"></div></aside></div>`;
  else if(JG.tab==='dados')st.innerHTML=`<div class="jg"><div>${head('Dados')}<div id="dbody"></div></div>${aside}</div>`;
  else if(JG.tab==='apr')st.innerHTML=`<div class="jg"><div>${telaApr()}</div><aside class="jga">${(()=>{const o=JG.aj;JG.aj='xp';const r=ajudaBox();JG.aj=o;return r})()}</aside></div>`;
  else st.innerHTML=telaAjuda();
- if(JG.tab==='dados'){diceUI();carregarHist()}
+ if(JG.tab==='dados'){diceUI();carregarHist()}else if(JG.tab==='ficha')diceUI();
  document.getElementById('roster').innerHTML=Object.values(db.list).map(p=>`<option value="${esc(p.id)}" ${p.id===S.id?'selected':''}>${esc(p.nome||'Sem nome')}</option>`).join('');
  if(USER&&V11&&S.cloudId&&(!S.syncJ||Date.now()-S.syncJ>30000)){S.syncJ=Date.now();atualizarFicha()}}
 async function atualizarFicha(){const id=S.cloudId;if(!id||!V11)return;const {data}=await SB.from('fichas').select('dados,estado,status,travada,campanha_id').eq('id',id).maybeSingle();if(!data||S.cloudId!==id)return;
@@ -1407,7 +1436,7 @@ async function atualizarFicha(){const id=S.cloudId;if(!id||!V11)return;const {da
  db.list[S.id]=S;try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}if(mud)render()}
 function prepRoll(x,pedido){const[t,k]=x.split(':');DS.mod=0;DS.fv=false;DS.pedido=pedido||null;
  if(t==='hab'){DS.src='attr:'+(HABA[k]||'des');DS.sec=x}else{DS.src=x;DS.sec=''}
- DS.dif=t==='vir'&&k==='cons'?8:6;DS.spec=!!specOf();JG.tab='dados';JG.aj=ajTopic();render();window.scrollTo({top:0})}
+ DS.dif=t==='vir'&&k==='cons'?8:6;DS.spec=!!specOf();DS.err='';if(JG.tab==='ficha'&&document.getElementById('dmini')){diceUI();document.body.classList.add('rol-open');const r=document.getElementById('d-roll');if(r)r.focus({preventScroll:true});return}JG.tab='dados';JG.aj=ajTopic();render();window.scrollTo({top:0})}
 /* --- travar e destravar --- */
 async function travar(b){const is=issues();if(is.length)return;b&&(b.disabled=true);
  if(USER&&V11){clearTimeout(syncT);await subirFicha();if(S.cloudId){const r=await SB.rpc('travar_ficha',{p_ficha:S.cloudId});if(r.error){b&&(b.disabled=false);const m=document.getElementById('travmsg');if(m)m.textContent=traduz(r.error.message);return}}}
