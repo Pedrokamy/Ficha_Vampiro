@@ -642,11 +642,11 @@ function dots(n,base,max=5,zero){let h='';for(let i=1;i<=max;i++)h+=`<i class="$
 function ctl(cat,k,mode,canDec,canInc,label){return `<div class="ctl"><button data-a="dec" data-c="${cat}" data-k="${k}" data-m="${mode}" ${canDec?'':'disabled'} aria-label="Tirar ponto">−</button>${label}<button data-a="inc" data-c="${cat}" data-k="${k}" data-m="${mode}" ${canInc?'':'disabled'} aria-label="Pôr ponto">+</button></div>`}
 function canInc(cat,k,m){
  const L=15-bonusUsed();
- if(cat==='attr'){if(k==='apa'&&nos())return false;if(attrVal(k)>=5)return false;return m==='b'?L>=5:usedA(grpOf(ATTR,k))<allocA(grpOf(ATTR,k))}
- if(cat==='hab'){if(habVal(k)>=5)return false;return m==='b'?L>=2:v(S.hab,k)<3&&usedH(grpOf(HAB,k))<allocH(grpOf(HAB,k))}
- if(cat==='disc'){if(!discs().includes(k)||discVal(k)>=5)return false;return m==='b'?L>=7:sum(S.disc)<3}
- if(cat==='antec'){if(antVal(k)>=5)return false;return m==='b'?L>=1:sum(S.antec)<5}
- if(cat==='virt'){if(virVal(k)>=5)return false;return m==='b'?L>=2:sum(S.virt)<7}
+ if(cat==='attr'){if(k==='apa'&&nos())return false;if(attrVal(k)>=5&&!(m!=='b'&&v(S.b.attr,k)))return false;return m==='b'?L>=5:usedA(grpOf(ATTR,k))<allocA(grpOf(ATTR,k))}
+ if(cat==='hab'){if(habVal(k)>=5&&!(m!=='b'&&v(S.b.hab,k)))return false;return m==='b'?L>=2:v(S.hab,k)<3&&usedH(grpOf(HAB,k))<allocH(grpOf(HAB,k))}
+ if(cat==='disc'){if(!discs().includes(k)||discVal(k)>=5&&!(m!=='b'&&v(S.b.disc,k)))return false;return m==='b'?L>=7:sum(S.disc)<3}
+ if(cat==='antec'){if(antVal(k)>=5&&!(m!=='b'&&v(S.b.antec,k)))return false;return m==='b'?L>=1:sum(S.antec)<5}
+ if(cat==='virt'){if(virVal(k)>=5&&!(m!=='b'&&v(S.b.virt,k)))return false;return m==='b'?L>=2:sum(S.virt)<7}
  if(cat==='hum')return hum()<10&&L>=1;
  if(cat==='fdv')return fdv()<10&&L>=1;}
 function canDec(cat,k,m){if(cat==='hum'||cat==='fdv')return S.b[cat]>0;return v(m==='b'?S.b[cat]:S[cat],k)>0}
@@ -944,7 +944,7 @@ function render(){requestAnimationFrame(()=>{try{arrows()}catch(e){}try{const h=
  document.body.classList.toggle('gm',!!GM);document.body.classList.toggle('home',!!HOME&&!GM);document.body.classList.toggle('anon',!USER);document.body.classList.toggle('jogo',!GM&&!HOME&&!!S.travada&&!NPCED);document.body.classList.toggle('npced',!!NPCED);if(!(S.travada&&!GM&&!HOME&&JG.tab==='ficha'))document.body.classList.remove('rol-open');document.body.classList.toggle('compacto',!HOME&&(!!GM||!!S.travada&&!NPCED||STEPS[S.step][0]!=='ini'));pedBar();if(GM)return renderGM();if(HOME)return renderHome();if(S.travada&&!NPCED)return renderJogo();
  htitle();{const sr=document.getElementById('srst'),t=`Passo ${S.step+1} de ${STEPS.length}: ${STEPS[S.step][1]}`;if(sr&&sr.textContent!==t)sr.textContent=t}
  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<button class="${S.step===i?'on':''}" data-go="${i}"${S.step===i?' aria-current="step"':''}><i class="${stepState(s[0])}"></i>${s[1]}</button>`).join('');
- document.getElementById('stage').innerHTML=(NPCED?npcBanner():'')+R[STEPS[S.step][0]]();
+ document.getElementById('stage').innerHTML=(NPCED?npcBanner():'')+(BDEV?`<p class="cok" role="status">Com essa mudança, ${BDEV===1?'1 ponto de bônus voltou':BDEV+' pontos de bônus voltaram'} para você gastar de novo: o valor tinha passado do máximo.</p>`:'')+R[STEPS[S.step][0]]();BDEV=0;
  document.getElementById('sheet').innerHTML=sheet();
  document.querySelector('main').classList.toggle('wide',STEPS[S.step][0]==='fic');document.querySelector('main').classList.toggle('narrow',['ini','dis'].includes(STEPS[S.step][0]));
  const i=S.step,fic=STEPS[i][0]==='fic';
@@ -955,7 +955,14 @@ function render(){requestAnimationFrame(()=>{try{arrows()}catch(e){}try{const h=
  document.getElementById('roster').innerHTML=Object.values(db.list).map(p=>`<option value="${esc(p.id)}" ${p.id===S.id?'selected':''}>${esc(p.nome||'Sem nome')}</option>`).join('');}
 function soft(){document.getElementById('sheet').innerHTML=sheet();document.querySelectorAll('#steps i').forEach((el,i)=>el.className=stepState(STEPS[i][0]));save();
  const t=document.getElementById('txt');if(t)t.textContent=texto();}
-function change(fn){fn();save();render()}
+function ajustaBonus(){if(!S.b||S.travada)return 0;let dev=0;const B=S.b;
+ const cap=(cat,base,max)=>{for(const k of Object.keys(B[cat]||{})){const exc=base(k)+B[cat][k]-max(k);if(exc>0){const n=Math.min(exc,B[cat][k]);B[cat][k]-=n;dev+=n*{attr:5,hab:2,disc:7,antec:1,virt:2}[cat];if(!B[cat][k])delete B[cat][k]}}};
+ cap('attr',k=>k==='apa'&&nos()?0:1+v(S.attr,k),k=>k==='apa'&&nos()?0:5);cap('hab',k=>v(S.hab,k),()=>5);cap('disc',k=>v(S.disc,k),()=>5);cap('antec',k=>v(S.antec,k),()=>5);cap('virt',k=>1+v(S.virt,k),()=>5);
+ const hb=virB('cons')+virB('auto'),fb=virB('cor');
+ if(B.hum>0&&hb+B.hum>10){const n=Math.min(B.hum,hb+B.hum-10);B.hum-=n;dev+=n}
+ if(B.fdv>0&&fb+B.fdv>10){const n=Math.min(B.fdv,fb+B.fdv-10);B.fdv-=n;dev+=n}
+ return dev}
+let BDEV=0;function change(fn){fn();const d=ajustaBonus();if(d)BDEV=d;save();render()}
 function go(i){document.body.classList.remove('sheet-open');S.step=+i;save();render();const st=document.getElementById('stage');const bh=document.getElementById('topbar').offsetHeight;if(st.getBoundingClientRect().top<bh)window.scrollTo({top:st.getBoundingClientRect().top+scrollY-bh-8})}
 function swap(arr,g,val,P){const i=P.indexOf(+val),j=arr.indexOf(g);const o=arr[i];arr[i]=g;arr[j]=o}
 let arqT='nat',arqBack=null;
@@ -1286,7 +1293,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
  if(d.ph)return change(()=>swap(S.ph,d.ph,d.v,PH));
  if(d.a){const{c,k,m}=d;if(d.a==='inc'&&!canInc(c,k,m))return;if(d.a==='dec'&&!canDec(c,k,m))return;const dl=d.a==='inc'?1:-1;
   return change(()=>{if(c==='hum'||c==='fdv'){S.b[c]+=dl;return}const o=m==='b'?S.b[c]:S[c];o[k]=(o[k]||0)+dl;if(!o[k])delete o[k];
-   if(c==='hab'&&m==='f'&&dl<0&&habVal(k)>5)S.b.hab[k]--})}
+   })}
  if(b.id==='rolar')return change(()=>S.sangue=1+Math.floor(Math.random()*10));
  if(b.id==='conta'){CT.erro='';CT.msg='';return abrirConta()}
  if(b.id==='camps'||b.id==='c-camps'){CT.erro='';CT.msg='';return abrirCamp()}
