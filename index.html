@@ -402,6 +402,7 @@ input[type=number]{width:100%;min-height:40px;font-size:16px;background:var(--bg
 .habx .tr .dots i{width:11px;height:11px}
 .habx .tr .esp{grid-row:4}
 .habx .tr.rc .nm b::after{content:"combina";font:600 11px "Source Sans 3",sans-serif;color:var(--ok);border:1px solid var(--ok-line);border-radius:8px;padding:0 6px;flex:none}
+.habx.d2 .tr .nm small{white-space:normal}
 @media(max-width:600px){.habx .tr .ctl button{width:36px;height:36px}.habx .tr .dots i{width:12px;height:12px}}
 </style>
 </head>
@@ -665,7 +666,7 @@ hlei:['Direito penal','Polícia','Burocracia'],hlin:['Inglês','Espanhol','Libra
 hocu:['Rituais','Lendas urbanas','Fantasmas'],hpol:['Câmara municipal','Partidos','Corte vampírica'],hcie:['Química','Biologia','Física']};
 function espBox(cat,k,val){if(!(cat==='attr'||cat==='hab')||val<4)return '';const key=(cat==='attr'?'a':'h')+k;const ex=ESPX[key]||[];
  return `<div class="esp"><label for="e-${key}"><b>Especialização</b> <small>(chegou a 4 bolinhas)</small></label><input type="text" id="e-${key}" data-e="${key}" value="${esc(S.esp[key])}" placeholder="Ex.: ${esc(ex.join(', '))}"><div class="chips">${ex.map(x=>`<button class="chip ${S.esp[key]===x?'on':''}" data-espk="${key}" data-espv="${esc(x)}">${x}</button>`).join('')}</div><small>Escolha um uso específico em que ele é ainda melhor. Quando a rolagem usar a especialização, cada 10 conta como sucesso e você rola esse dado de novo.</small></div>`}
-function trait(cat,k,name,desc,m,val,base){return `<div class="tr${cat==='hab'&&rec().hb.includes(k)?' rc':''}"><div class="nm"><b>${esc(name)}</b>${cat==='hab'&&rec().hb.includes(k)?'<span class="tag tagl">combina com você</span>':''}${desc?`<small title="${esc(desc)}">${desc}</small>`:''}${funTxt(cat,k,val)}</div>${ctl(cat,k,m,canDec(cat,k,m),canInc(cat,k,m),dots(val,base,cat==='hum'||cat==='fdv'?10:5))}${espBox(cat,k,val)}</div>`}
+function trait(cat,k,name,desc,m,val,base){return `<div class="tr${cat==='hab'&&rec().hb.includes(k)?' rc':''}"><div class="nm"><b>${esc(name)}</b>${cat==='hab'&&rec().hb.includes(k)?'<span class="tag tagl">combina com você</span>':''}${desc?`<small title="${esc(String(desc).replace(/<[^>]+>/g,''))}">${desc}</small>`:''}${funTxt(cat,k,val)}</div>${ctl(cat,k,m,canDec(cat,k,m),canInc(cat,k,m),dots(val,base,cat==='hum'||cat==='fdv'?10:5))}${espBox(cat,k,val)}</div>`}
 const pill=(txt,n)=>`<span class="pill ${n<0?'bad':n===0?'ok':''}">${txt}</span>`;
 const falta=n=>n>0?`Faltam ${n}`:n===0?'Tudo distribuído':`${-n} a mais`;
 function head(t,p){return `<div class="sh"><h2>${t}</h2>${p?`<div class="pills">${p}</div>`:''}</div>`}
@@ -717,8 +718,8 @@ ${c?`<h3>${c[1]}</h3><p><b>Disciplinas</b> (os poderes do sangue)${c[3]==='*'?':
 ${S.cla==='ven'?`<label class="f" for="f-presa">De que tipo de mortal você consegue beber?</label><input type="text" id="f-presa" data-f="presa" value="${esc(S.presa)}" placeholder="Ex.: músicos, pessoas apaixonadas, doadores de sangue">`:''}`:''}${navBtns()}`};
 R.atr=()=>{const g3=Object.keys(ATTR);
 return `${head('Atributos',pill(falta(left.atr()),left.atr()))}
-<p>Atributos são o que você tem de nascença: corpo, jeito com as pessoas e cabeça. Todos começam com 1 bolinha. Escolha qual grupo é o seu forte (7 pontos), o médio (5) e o fraco (3).</p>
-<div class="g3">${g3.map(g=>{const a=allocA(g),u=usedA(g);return `<div><div class="grp"><h3>${ATTR[g].n}</h3><div class="seg" role="group" aria-label="Prioridade ${ATTR[g].n}">${PA.map(p=>`<button data-pa="${g}" data-v="${p}" class="${a===p?'on':''}">${p}</button>`).join('')}</div>${pill(falta(a-u),a-u)}</div>
+<p class="hintx">O que você tem de nascença: corpo, jeito com as pessoas e cabeça. Escolha o grupo forte (<b>7</b>), o médio (<b>5</b>) e o fraco (<b>3</b>). Todos começam com 1 bolinha.</p>
+<div class="g3 habx">${g3.map(g=>{const a=allocA(g),u=usedA(g);return `<div><div class="grp"><h3>${ATTR[g].n}</h3><div class="seg" role="group" aria-label="Prioridade ${ATTR[g].n}">${PA.map(p=>`<button data-pa="${g}" data-v="${p}" class="${a===p?'on':''}">${p}</button>`).join('')}</div>${pill(falta(a-u),a-u)}</div>
 ${ATTR[g].t.map(t=>trait('attr',t[0],t[1],t[2]+(t[0]==='apa'&&nos()?' <b>Nosferatu: fica em 0.</b>':''),'f',attrVal(t[0]),attrVal(t[0])-v(S.b.attr,t[0]))).join('')}</div>`}).join('')}</div>
 <div class="tip">Dica: pense em quem seu personagem era em vida. Um motoboy provavelmente é forte em Físicos; uma estudante de enfermagem, em Mentais. O máximo agora é 5.</div>${navBtns()}`};
 R.hab=()=>`${head('Habilidades',pill(falta(left.hab()),left.hab()))}
@@ -733,8 +734,8 @@ ${!S.cla?`<div class="tip">Escolha um clã primeiro (${P('cla')}).</div>`:`<div 
 <div class="tip">Aqui vai só um resumo de cada poder. As regras completas de cada nível estão no livro básico, cap. 4; os nomes podem variar um pouco entre edições. Usar Disciplina na frente de mortais ameaça a Máscara.</div>${navBtns()}`};
 R.ant=()=>{
 return `${head('Antecedentes',pill(falta(left.ant()),left.ant()))}
-<p>Antecedentes são o que você tem no mundo: pessoas, dinheiro, sangue fácil. Você tem <b>5 pontos</b>. Cada ponto que você põe aqui é alguém ou algo de verdade na história, e o mestre vai usar isso.</p>
-<div class="g2">${[ANT.slice(0,5),ANT.slice(5)].map(c=>`<div>${c.map(a=>trait('antec',a[0],a[1],a[2],'f',antVal(a[0]),v(S.antec,a[0]))).join('')}</div>`).join('')}</div>
+<p class="hintx">O que você tem no mundo: pessoas, dinheiro, sangue fácil. Você tem <b>5 pontos</b>. Cada ponto é alguém ou algo de verdade na história, e o mestre vai usar isso.</p>
+<div class="g2 habx d2">${[ANT.slice(0,5),ANT.slice(5)].map(c=>`<div>${c.map(a=>trait('antec',a[0],a[1],a[2],'f',antVal(a[0]),v(S.antec,a[0]))).join('')}</div>`).join('')}</div>
 <p class="mut">Geração atual: ${geracao()}ª, reserva máxima de ${GEN[geracao()][0]} pontos de sangue, gasta até ${GEN[geracao()][1]} por turno.</p>${navBtns()}`};
 R.vir=()=>`${head('Virtudes',pill(falta(left.vir()),left.vir()))}
 <p>As Virtudes são a sua moral e o que te segura contra a Besta. Todas começam com 1 e você tem <b>7 pontos</b> para distribuir.</p>
