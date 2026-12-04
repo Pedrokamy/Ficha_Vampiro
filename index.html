@@ -143,7 +143,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .of-hist p{font-size:14px;margin:0 0 8px}
 @media(max-width:760px){.of-3,.of-hd{grid-template-columns:minmax(0,1fr)}.of-2{grid-template-columns:minmax(0,1fr)}}
 .scroll{overflow-x:auto}
-@media print{header,nav.steps,.sh,.nav,details,.issues,.stage>h3,.stage>h3+p,.stage>.lead,footer.site{display:none!important}body,.stage{background:#fff}.stage{border:0;padding:0}.of{margin:0;border-width:3px}}
+@media print{.fab,.topbar,.mbar,header,nav.steps,.sh,.nav,details,.issues,.stage>h3,.stage>h3+p,.stage>.lead,footer.site{display:none!important}body,.stage{background:#fff}.stage{border:0;padding:0}.of{margin:0;border-width:3px}}
 .lv{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
 .lv li{margin:2px 0}
 .sheet{display:none;background:#f3ece4;color:#1d1416;border-radius:14px}
@@ -211,6 +211,35 @@ body.modal-open{overflow:hidden}
 }
 .esp{grid-column:1/-1;margin:4px 0 4px;padding:10px 12px;border:1px dashed var(--red);border-radius:8px;background:#26121a;display:grid;gap:6px}
 .esp label{font-size:15px}.esp small{color:var(--mut);font-size:13px;line-height:1.35}.esp input{min-height:40px}.esp .chip{min-height:36px;font-size:14px}
+.fab{position:fixed;right:max(2vw,16px);bottom:24px;z-index:45;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border-radius:26px;border:1px solid #5e0b19;color:#fff;font-weight:700;background:linear-gradient(180deg,#e2384f,#8c1327);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 26px -8px rgba(212,42,64,.9)}
+.fab svg{width:24px;height:24px}
+.dbox{width:min(980px,100%)}
+.dbody{overflow:auto;padding:14px 18px 22px;overscroll-behavior:contain}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 28px}
+.dbody h3{margin:6px 0 8px;font-size:20px}
+.qk{display:flex;flex-wrap:wrap;gap:6px}
+.dform{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.dform label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.dform .full{grid-column:1/-1}
+.chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;font-weight:400!important;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.dsum{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+.dsum b{font:700 30px "Cormorant Garamond",serif;color:var(--rose)}
+.dres{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:120px}
+.dres .hd{font:700 26px/1.1 "Cormorant Garamond",serif;margin-bottom:8px}
+.dres .hd.ok{color:var(--ok)}.dres .hd.bad{color:#ff8a98}.dres .hd.botch{color:#ff4d61}
+.dice{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.die{width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-weight:700;border-radius:8px;border:1px solid #6b3a43;background:#1a0d10;color:var(--mut);clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.die.s{background:linear-gradient(180deg,#e2384f,#8c1327);color:#fff;border-color:#5e0b19}
+.die.one{background:#000;color:#ff4d61;outline:1px solid #ff4d61}
+.die.x{box-shadow:0 0 0 2px var(--rose)}
+@media(prefers-reduced-motion:no-preference){.die{animation:roll .45s cubic-bezier(.2,.7,.2,1) both}@keyframes roll{from{transform:rotate(-200deg) scale(.4);opacity:0}}}
+.hist{margin-top:14px}.hist ol{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px;max-height:300px;overflow:auto}
+.hist li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.hist li b{color:var(--ink)}.hist small{color:var(--mut)}
+.sync{font-size:13px;color:var(--mut)}.sync.on{color:var(--ok)}
+@media(max-width:900px){.fab{bottom:calc(98px + env(safe-area-inset-bottom));right:12px;min-height:48px;padding:0 14px 0 12px}.dgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.dform{grid-template-columns:minmax(0,1fr)}}
 .m-only,.mbar{display:none}
 @media(max-width:900px){
  .d-only{display:none}.m-only{display:revert}
@@ -264,6 +293,8 @@ body.modal-open{overflow:hidden}
   <section class="stage" id="stage" aria-live="polite"></section>
   <aside class="sheet" id="sheet" aria-label="Sua ficha"></aside>
 </main>
+<button class="fab" data-dice="1" aria-label="Rolar dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2v20M3 7l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/></svg><span>Rolar</span></button>
+<div class="modal" id="dicem" role="dialog" aria-modal="true" aria-labelledby="dicet" hidden><div class="mbox dbox"><div class="mhead"><h2 id="dicet">Rolar dados</h2><button class="btn" id="dicex">Fechar</button></div><div class="dbody" id="dbody"></div></div></div>
 <div class="modal" id="arqm" role="dialog" aria-modal="true" aria-labelledby="arqt" hidden><div class="mbox"><div class="mhead"><h2 id="arqt">Arquétipos</h2><button class="btn" id="arqx">Fechar</button><input type="text" id="arqf" placeholder="Procurar (ex.: protege, poder, sozinho)" aria-label="Procurar arquétipo"><div class="seg" role="group" aria-label="Escolher para"><button data-arqt="nat">Natureza</button><button data-arqt="com">Comportamento</button></div></div><div id="arql" class="alist"></div></div></div>
 <div class="mbar" id="mbar" aria-label="Navegação"></div>
 <footer class="site">
@@ -276,6 +307,7 @@ body.modal-open{overflow:hidden}
     <p><a href="sobre.html">Sobre esta ferramenta</a></p>
   </div>
 </footer>
+<script src="config.js"></script>
 <script>
 {
 const ATTR={fis:{n:'Físicos',t:[['for','Força','Músculos: bater, carregar, arrombar.'],['des','Destreza','Agilidade e mira: correr, atirar, se esconder.'],['vig','Vigor','Resistência: aguentar pancada e cansaço.']]},
@@ -789,6 +821,61 @@ function openArq(t){arqT=t;arqBack=document.activeElement;const m=document.getEl
 function closeArq(){document.getElementById('arqm').hidden=true;document.body.classList.remove('modal-open');arqBack&&arqBack.focus&&arqBack.focus()}
 function pickArq(n){S[arqT]=n;save();render();closeArq();const el=document.getElementById(arqT==='nat'?'s-nat':'s-com');if(el){el.scrollIntoView({block:'center'});el.focus()}}
 document.getElementById('arqm').addEventListener('click',e=>{if(e.target.id==='arqm')closeArq()});
+/* ===== Rolagem de dados =====
+   Aleatoriedade: crypto.getRandomValues (gerador criptográfico do navegador) com amostragem por rejeição,
+   para que cada face do d10 tenha exatamente a mesma chance (sem o viés do "valor % 10").
+   Os números vêm em lotes de 256 para ficar rápido mesmo em rolagens grandes. */
+const RNG=(()=>{const buf=new Uint32Array(256);let i=buf.length;const LIM=4294967296-(4294967296%10);
+ const next=()=>{if(i>=buf.length){crypto.getRandomValues(buf);i=0}return buf[i++]};
+ return{d10(){let x;do{x=next()}while(x>=LIM);return x%10+1}}})();
+function rollPool(n,dif,spec){const dados=[],extras=[];for(let k=0;k<n;k++)dados.push(RNG.d10());
+ if(spec){let t=dados.filter(x=>x===10).length;while(t>0&&extras.length<50){const x=RNG.d10();extras.push(x);t--;if(x===10)t++}}
+ const suc=dados.filter(x=>x>=dif).length+extras.filter(x=>x>=dif).length,uns=dados.filter(x=>x===1).length;return{dados,extras,suc,uns}}
+const CFG=window.ROLAGENS_CONFIG||{};
+const SID=(()=>{let v=sessionStorage.getItem('rolagens-sessao');if(!v){v=crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,'$1-$2-$3-$4-$5');sessionStorage.setItem('rolagens-sessao',v)}return v})();
+let HIST=[];try{HIST=JSON.parse(sessionStorage.getItem('rolagens-hist'))||[]}catch(e){}
+const remoto=()=>!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+async function enviar(r){if(!remoto())return 'local';
+ try{const res=await fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/'+(CFG.tabela||'rolagens_sessao'),{method:'POST',headers:{'apikey':CFG.supabaseAnonKey,'Authorization':'Bearer '+CFG.supabaseAnonKey,'Content-Type':'application/json','Prefer':'return=minimal'},
+  body:JSON.stringify({sessao_id:SID,personagem:(S.nome||'').slice(0,80)||null,jogador:(S.jogador||'').slice(0,80)||null,descricao:r.desc.slice(0,120),parada:r.n,dificuldade:r.dif,especializacao:r.spec,forca_vontade:r.fv,dados:r.dados,extras:r.extras,sucessos:r.net,resultado:r.res,rolado_em:r.t})});
+  return res.ok?'ok':'erro'}catch(e){return 'erro'}}
+let DS={src:'attr:des',sec:'hab:bri',dif:6,mod:0,fer:0,spec:false,fv:false,last:null};
+const QUICK=[['Soco ou mordida','attr:des','hab:bri',6],['Faca, taco','attr:des','hab:bra',6],['Tiro','attr:des','hab:fog',6],['Desviar','attr:des','hab:esq',6],['Notar perigo','attr:per','hab:pro',6],['Andar sem ser visto','attr:des','hab:fur',6],['Investigar','attr:per','hab:inv',6],['Enganar','attr:man','hab:lab',6],['Perceber mentira','attr:per','hab:emp',6],['Caçar','attr:per','',6],['Absorver dano','attr:vig','disc:for',6],['Resistir ao frenesi','vir:auto','',6],['Encarar fogo ou sol','vir:cor','',6],['Depois de um pecado','vir:cons','',8]];
+function srcVal(x){if(!x)return 0;const[t,k]=x.split(':');return t==='attr'?attrVal(k):t==='hab'?habVal(k):t==='vir'?virVal(k):t==='disc'?discVal(k):t==='fdv'?fdv():t==='hum'?hum():0}
+function srcName(x){if(!x)return '';const[t,k]=x.split(':');if(t==='attr')return Object.values(ATTR).flatMap(g=>g.t).find(a=>a[0]===k)[1];if(t==='hab')return Object.values(HAB).flatMap(g=>g.t).find(a=>a[0]===k)[1];if(t==='vir')return VIR.find(v=>v[0]===k)[1];if(t==='disc')return DISC[k][0];return t==='fdv'?'Força de Vontade':'Humanidade'}
+const specKey=x=>{if(!x)return null;const[t,k]=x.split(':');return t==='attr'?'a'+k:t==='hab'?'h'+k:null};
+function specOf(){for(const x of [DS.src,DS.sec]){const k=specKey(x);if(k&&srcVal(x)>=4&&S.esp[k])return S.esp[k]}return ''}
+function poolN(){return Math.max(0,srcVal(DS.src)+srcVal(DS.sec)+(+DS.mod)-(+DS.fer))}
+function diceUI(){const sp=specOf();if(!sp)DS.spec=false;const n=poolN();
+ const o1=`<optgroup label="Atributos">${Object.values(ATTR).flatMap(g=>g.t).map(a=>`<option value="attr:${a[0]}">${a[1]} (${attrVal(a[0])})</option>`).join('')}</optgroup><optgroup label="Virtudes e outros">${VIR.map(v=>`<option value="vir:${v[0]}">${v[1]} (${virVal(v[0])})</option>`).join('')}<option value="fdv:x">Força de Vontade (${fdv()})</option><option value="hum:x">Humanidade (${hum()})</option></optgroup>`;
+ const o2=`<option value="">Nenhuma</option><optgroup label="Habilidades">${Object.values(HAB).flatMap(g=>g.t).map(a=>`<option value="hab:${a[0]}">${a[1]} (${habVal(a[0])})</option>`).join('')}</optgroup>${discs().filter(d=>discVal(d)&&['for','pot','rap'].includes(d)).map(d=>`<option value="disc:${d}">${DISC[d][0]} (${discVal(d)})</option>`).join('')}`;
+ const L=DS.last;const sel=(h,v)=>h.replace(`value="${v}"`,`value="${v}" selected`);
+ document.getElementById('dbody').innerHTML=`<div class="dgrid"><div>
+<h3>Paradas prontas</h3><div class="qk">${QUICK.map((q,i)=>`<button class="chip" data-qk="${i}">${q[0]}</button>`).join('')}</div>
+<h3 style="margin-top:16px">Ou monte a sua</h3>
+<div class="dform"><label>Característica<select class="in" id="d-src">${sel(o1,DS.src)}</select></label>
+<label>Somar com<select class="in" id="d-sec">${sel(o2,DS.sec)}</select></label>
+<label>Dificuldade<select class="in" id="d-dif">${[3,4,5,6,7,8,9,10].map(d=>`<option ${d==DS.dif?'selected':''}>${d}</option>`).join('')}</select></label>
+<label>Dados extras ou a menos<select class="in" id="d-mod">${[-3,-2,-1,0,1,2,3,4,5].map(d=>`<option value="${d}" ${d==DS.mod?'selected':''}>${d>0?'+'+d:d}</option>`).join('')}</select></label>
+<label class="full">Ferimentos<select class="in" id="d-fer">${[[0,'Sem penalidade'],[1,'Machucado ou Ferido (−1)'],[2,'Ferido gravemente ou Espancado (−2)'],[5,'Aleijado (−5)']].map(f=>`<option value="${f[0]}" ${f[0]==DS.fer?'selected':''}>${f[1]}</option>`).join('')}</select></label>
+<label class="chk full"><input type="checkbox" id="d-spec" ${DS.spec?'checked':''} ${sp?'':'disabled'}> ${sp?`Usar especialização (${esc(sp)}): cada 10 rola de novo`:'Especialização: só com 4+ bolinhas e especialização escolhida'}</label>
+<label class="chk full"><input type="checkbox" id="d-fv" ${DS.fv?'checked':''}> Gastar 1 Força de Vontade: +1 sucesso garantido</label></div>
+<div class="dsum">Parada: <b>${n}</b> ${n===1?'dado':'dados'} · dificuldade ${DS.dif}<button class="btn pri" id="d-roll" ${n<1&&!DS.fv?'disabled':''} style="margin-left:auto">Rolar ${n} d10</button></div>
+</div><div><div class="dres" aria-live="polite">${L?`<div class="hd ${L.res==='sucesso'?'ok':L.res==='falha crítica'?'botch':'bad'}">${L.res==='sucesso'?`${L.net} sucesso${L.net>1?'s':''}`:L.res==='falha crítica'?'Falha crítica':'Falha'}</div><div class="mut" style="font-size:14px">${esc(L.desc)}</div><div class="dice">${L.dados.map(x=>`<span class="die ${x===1?'one':x>=L.dif?'s':''} ${x===10&&L.spec?'x':''}">${x}</span>`).join('')}</div>${L.extras.length?`<div class="mut" style="font-size:13px">Dados extras da especialização:</div><div class="dice">${L.extras.map(x=>`<span class="die ${x>=L.dif?'s':''}">${x}</span>`).join('')}</div>`:''}<p class="mut" style="font-size:13px;margin:6px 0 0">${L.suc} acerto(s) com ${L.dif}+, ${L.uns} dado(s) com 1${L.fv?', +1 da Força de Vontade':''}.</p>`:`<p class="mut">Escolha uma parada e role. Cada dado com ${DS.dif} ou mais é um sucesso; cada 1 cancela um sucesso. Sem nenhum sucesso e com algum 1, é falha crítica.</p>`}</div>
+<div class="hist"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Rolagens desta sessão</b><span class="sync ${remoto()?'on':''}">${remoto()?'Registradas para o Narrador':'Guardadas só neste navegador'}</span></div>
+<ol>${HIST.slice().reverse().map(h=>`<li><b>${h.res==='sucesso'?h.net+' suc.':h.res}</b> · ${esc(h.desc)} <small>· [${h.dados.join(' ')}${h.extras.length?' + '+h.extras.join(' '):''}] · ${new Date(h.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${h.sync==='erro'?' · não enviada':''}</small></li>`).join('')||'<li class="mut">Nenhuma ainda.</li>'}</ol>
+<p class="mut" style="font-size:12px;margin-top:6px">O histórico some ao fechar a aba. Sessão ${SID.slice(0,8)}.</p></div></div></div>`}
+function openDice(){document.getElementById('dicem').hidden=false;document.body.classList.add('modal-open');diceUI();document.getElementById('dicex').focus()}
+function closeDice(){document.getElementById('dicem').hidden=true;document.body.classList.remove('modal-open')}
+async function doRoll(){const n=poolN();const sp=DS.spec&&specOf();const r=rollPool(n,+DS.dif,!!sp);
+ let net=r.suc-r.uns;const fvb=DS.fv?1:0;let res;
+ if(r.suc===0&&r.uns>0&&!fvb)res='falha crítica';else{net=Math.max(0,net)+fvb;res=net>0?'sucesso':'falha'}
+ const desc=`${srcName(DS.src)}${DS.sec?' + '+srcName(DS.sec):''}${+DS.mod?` ${DS.mod>0?'+':''}${DS.mod}`:''}${+DS.fer?` −${DS.fer} ferimento`:''}, dif. ${DS.dif}${sp?', especialização':''}${DS.fv?', Força de Vontade':''}`;
+ const rec={...r,n,dif:+DS.dif,spec:!!sp,fv:!!DS.fv,net:res==='sucesso'?net:0,res,desc,t:new Date().toISOString()};
+ DS.last=rec;DS.fv=false;HIST.push(rec);if(HIST.length>200)HIST.shift();sessionStorage.setItem('rolagens-hist',JSON.stringify(HIST));diceUI();
+ rec.sync=await enviar(rec);sessionStorage.setItem('rolagens-hist',JSON.stringify(HIST));if(!document.getElementById('dicem').hidden)diceUI()}
+document.getElementById('dicem').addEventListener('click',e=>{if(e.target.id==='dicem')closeDice()});
+document.getElementById('dicem').addEventListener('change',e=>{const t=e.target;const m={'d-src':'src','d-sec':'sec','d-dif':'dif','d-mod':'mod','d-fer':'fer'};if(m[t.id]){DS[m[t.id]]=t.value;diceUI()}if(t.id==='d-spec'){DS.spec=t.checked;diceUI()}if(t.id==='d-fv'){DS.fv=t.checked;diceUI()}});
 function setClan(id){S.cla=id;const ok=discs();for(const k of Object.keys(S.disc))if(!ok.includes(k))delete S.disc[k];for(const k of Object.keys(S.b.disc))if(!ok.includes(k))delete S.b.disc[k];if(nos()){delete S.attr.apa;delete S.b.attr.apa}}
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.go!==undefined)return go(d.go);
@@ -805,6 +892,10 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
   return change(()=>{if(c==='hum'||c==='fdv'){S.b[c]+=dl;return}const o=m==='b'?S.b[c]:S[c];o[k]=(o[k]||0)+dl;if(!o[k])delete o[k];
    if(c==='hab'&&m==='f'&&dl<0&&habVal(k)>5)S.b.hab[k]--})}
  if(b.id==='rolar')return change(()=>S.sangue=1+Math.floor(Math.random()*10));
+ if(d.dice)return openDice();
+ if(b.id==='dicex')return closeDice();
+ if(b.id==='d-roll')return doRoll();
+ if(d.qk!==undefined){const q=QUICK[+d.qk];DS.src=q[1];DS.sec=q[2];DS.dif=q[3];DS.mod=0;DS.spec=!!(specOf());return diceUI()}
  if(d.arq)return openArq(d.arq);
  if(d.arqt){arqT=d.arqt;return drawArq()}
  if(d.arqp)return pickArq(d.arqp);
@@ -835,7 +926,7 @@ document.getElementById('sr').addEventListener('click',e=>{e.stopPropagation();c
 const setBar=()=>{document.documentElement.style.setProperty('--barh',document.getElementById('topbar').offsetHeight+'px');arrows()};
 addEventListener('resize',setBar);new ResizeObserver(setBar).observe(document.getElementById('topbar'));
 const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',e=>{if(!e.matches)document.body.classList.remove('sheet-open')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();document.body.classList.remove('sheet-open')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();if(!document.getElementById('dicem').hidden)return closeDice();document.body.classList.remove('sheet-open')}});
 document.documentElement.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);
 Object.values(db.list).forEach(x=>{if(!x.v2){if(x.step>=2)x.step++;x.v2=1}if(!x.v3){if(x.step>=2)x.step++;x.v3=1}});
 S=db.list[db.cur]||blank();if(S.step>=STEPS.length)S.step=STEPS.length-1;save();render();
