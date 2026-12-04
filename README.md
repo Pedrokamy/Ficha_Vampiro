@@ -8,12 +8,14 @@ Portions of the materials are the copyrights and trademarks of Paradox Interacti
 
 ## Rolagem de dados e registro para o Narrador
 
-O botão **Rolar** abre o rolador de d10 (Vampiro 3ª ed.: dificuldade, 1 cancela sucesso, falha crítica, especialização rola os 10 de novo, Força de Vontade dá +1 sucesso). Os números vêm de `crypto.getRandomValues` com amostragem por rejeição, sem viés.
+O botão **Rolar** abre o rolador de d10 (Vampiro 3ª ed.: dificuldade, 1 cancela sucesso, falha crítica, especialização rola os 10 de novo, Força de Vontade dá +1 sucesso).
 
-As rolagens ficam na aba do navegador (`sessionStorage`) até ela ser fechada. Para também registrá-las num banco Supabase:
+**Com o Supabase configurado**, o site não sorteia nada: ele chama a função `rolar_dados` no banco, que sorteia os dados no servidor (pgcrypto, sem viés), aplica as regras, grava e devolve o resultado. O site não tem permissão para ler, gravar, alterar ou apagar a tabela. Cada rolagem fica marcada com a sessão e a data e expira em 24 horas.
 
-1. No Supabase, abra **SQL Editor** e rode o arquivo `supabase/migrations/20261204000000_rolagens_sessao.sql`.
-2. Em **Project Settings > API**, copie a **Project URL** e a chave **anon public**.
-3. Cole as duas em `config.js` e publique. Nunca use a chave `service_role` no site.
+**Sem o Supabase** (ou sem internet), os dados são sorteados no navegador com `crypto.getRandomValues` e aparecem como "não auditada".
 
-A tabela só aceita inserções do site (sem leitura, alteração ou exclusão) e cada linha expira em 24 horas.
+Para ligar:
+
+1. No Supabase, rode `supabase/migrations/20261204000000_rolagens_sessao.sql` no **SQL Editor**.
+2. Ative a extensão **pg_cron** (Database > Extensions) e rode o comando de limpeza que está comentado no fim do arquivo.
+3. Copie a **Project URL** e a chave **anon public** (Project Settings > API) para `config.js`. Nunca use a chave `service_role` no site.
