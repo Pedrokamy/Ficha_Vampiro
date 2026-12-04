@@ -985,7 +985,7 @@ async function carregarCamps(){if(!USER)return;const ids=[...new Set(Object.valu
  const {data,error}=await SB.from('campanhas').select('id,nome,descricao,destaque_titulo,destaque_texto').in('id',ids);if(error||!data)return;
  data.forEach(c=>CAMPS[c.id]=c);try{localStorage.setItem('jejum-camps',JSON.stringify(CAMPS))}catch(e){}if(!GM&&STEPS[S.step][0]==='ini')render()}
 const paras=t=>String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('');
-function boasVindas(c){return `${head('Bem-vindo à campanha '+esc(c.nome||''))}${c.descricao?`<div class="lead cdesc">${paras(c.descricao)}</div>`:'<p class="lead">O mestre ainda não escreveu a apresentação desta campanha.</p>'}${c.destaque_texto||c.destaque_titulo?`<div class="tip">${c.destaque_titulo?`<b>${esc(c.destaque_titulo)}</b> `:''}${esc(c.destaque_texto||'').replace(/\n/g,'<br>')}</div>`:''}`}
+function boasVindas(c){return `${head('Bem-vindo à campanha '+esc(c.nome||''))}${c.descricao?`<div class="lead cdesc">${paras(c.descricao)}</div>`:'<p class="lead">O mestre ainda não escreveu a apresentação desta campanha.</p>'}${c.destaque_texto||c.destaque_titulo?`<div class="tip">${c.destaque_titulo?`<b>${esc(c.destaque_titulo)}</b>${c.destaque_texto?'<br>':''}`:''}${esc(c.destaque_texto||'').replace(/\n/g,'<br>')}</div>`:''}`}
 const GMT=[['camp','Campanha'],['jog','Jogadores'],['mesa','Fichas e rolagens']];
 async function abrirGM(id){fecharModal();const {data,error}=await SB.from('campanhas').select('id,nome,descricao,destaque_titulo,destaque_texto,codigo,mestre_id').eq('id',id).maybeSingle();
  if(error||!data||data.mestre_id!==USER.id){sessionStorage.removeItem('gm');CT.erro='Não deu para abrir esta campanha.';return abrirCamp()}
@@ -1008,7 +1008,7 @@ function telaCamp(){return `${head('Campanha')}<p>O que você escrever aqui é a
 <label>Nome da campanha<input type="text" name="nome" maxlength="80" required value="${esc(GM.nome)}"></label>
 <label>Descrição da campanha <small class="cnt" data-cnt="descricao"></small><textarea name="descricao" maxlength="5000" rows="12" placeholder="Onde e quando se passa, quem são os personagens, o tom da história, o que os jogadores precisam saber antes de criar a ficha. Deixe uma linha em branco para começar um parágrafo novo.">${esc(GM.descricao||'')}</textarea></label>
 <fieldset class="gdest"><legend>Bloco especial (opcional)</legend><p class="mut">Um quadro em destaque, como o juramento do Jejum: um juramento, as regras da casa, uma frase que resume a crônica.</p>
-<label>Título do bloco <small class="cnt" data-cnt="destaque_titulo"></small><input type="text" name="destaque_titulo" maxlength="80" placeholder="Ex.: O juramento do Jejum." value="${esc(GM.destaque_titulo||'')}"></label>
+<label>Título do bloco <small class="cnt" data-cnt="destaque_titulo"></small><input type="text" name="destaque_titulo" maxlength="140" placeholder="Ex.: O juramento do Jejum." value="${esc(GM.destaque_titulo||'')}"></label>
 <label>Texto do bloco <small class="cnt" data-cnt="destaque_texto"></small><textarea name="destaque_texto" maxlength="1000" rows="4" placeholder="Ex.: 1. Não matamos humanos. 2. Não deixamos um de nós passar fome.">${esc(GM.destaque_texto||'')}</textarea></label></fieldset>
 <button class="btn pri">Salvar campanha</button></div>
 <div><h3>Como os jogadores veem</h3><div class="gprev" id="gprev">${boasVindas(GM)}</div></div></div></form>`}
