@@ -311,6 +311,8 @@ body.gm #excluir,body.home #excluir{display:none!important}
 @media(min-width:1100px){.jg{grid-template-columns:minmax(0,1fr) 320px}.jga{position:sticky;top:calc(var(--barh,60px) + 12px);align-self:start;max-height:calc(100vh - var(--barh,60px) - 24px);overflow:auto}}
 .jrol .rmh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.jrol .rmh h3{margin:0;flex:1;font-size:22px}.jrol .rx{display:none;min-height:40px;width:40px;padding:0;font-size:22px}
 .rmaj{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.rmaj summary{cursor:pointer;font-weight:700;color:var(--rose);min-height:36px;display:flex;align-items:center}.rmajb{max-height:40vh;overflow:auto;padding-right:6px;font-size:14px}.rmajb h3{font-size:18px;margin:8px 0 4px}
+.gpend:not(:empty){display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700}
+.gfr{align-items:center}.gfr>span{flex:1}.gfren{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 220px}.gfren input{flex:1 1 140px;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 10px}
 .jlog{list-style:none;margin:4px 0 0;padding:0;font-size:13px;line-height:1.35;max-height:260px;overflow:auto}.jlog li{padding:4px 0;border-bottom:1px solid rgba(74,42,48,.5)}.jlog .ok{color:var(--ok)}.jlog .bad{color:var(--rose)}
 .rmf{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-bottom:6px}.rmf label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:2px}.rmf .full{grid-column:1/-1}.rmf select.in{min-height:40px;width:100%;color:var(--ink)}
 .jrol .chk{font-size:14px;display:flex;gap:6px;align-items:center;margin:4px 0}.rmd{font-size:13px;color:var(--rose);margin:4px 0}
@@ -393,7 +395,7 @@ input[type=number]{width:100%;min-height:40px;font-size:16px;background:var(--bg
     <label class="rl" for="roster">Personagem</label>
     <select id="roster"></select>
     <button class="btn ghost" id="novo"><span aria-hidden="true">+</span> Novo</button>
-    <button class="btn ghost" id="excluir">Excluir</button>
+    <button class="btn ghost" id="gfichas">Fichas</button>
     <button class="btn" id="conta" hidden>Entrar</button>
     <button class="btn" id="camps" hidden>Campanhas</button>
     <button class="btn" id="gmsair">‹ Voltar às fichas</button>
@@ -916,7 +918,7 @@ async function salvarPdf(b){const m=document.getElementById('pdfmsg');const say=
   say('PDF salvo. Abra o arquivo e imprima.')}
  catch(e){say('Não deu para gerar o PDF. Confira a internet e tente de novo.')}
  finally{b.disabled=false}}
-function render(){
+function render(){requestAnimationFrame(()=>{try{arrows()}catch(e){}});
  document.body.classList.toggle('gm',!!GM);document.body.classList.toggle('home',!!HOME&&!GM);document.body.classList.toggle('anon',!USER);document.body.classList.toggle('jogo',!GM&&!HOME&&!!S.travada&&!NPCED);document.body.classList.toggle('npced',!!NPCED);if(!(S.travada&&!GM&&!HOME&&JG.tab==='ficha'))document.body.classList.remove('rol-open');document.body.classList.toggle('compacto',!HOME&&(!!GM||!!S.travada&&!NPCED||STEPS[S.step][0]!=='ini'));pedBar();if(GM)return renderGM();if(HOME)return renderHome();if(S.travada&&!NPCED)return renderJogo();
  htitle();{const sr=document.getElementById('srst'),t=`Passo ${S.step+1} de ${STEPS.length}: ${STEPS[S.step][1]}`;if(sr&&sr.textContent!==t)sr.textContent=t}
  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<button class="${S.step===i?'on':''}" data-go="${i}"${S.step===i?' aria-current="step"':''}><i class="${stepState(s[0])}"></i>${s[1]}</button>`).join('');
@@ -1042,7 +1044,7 @@ async function iniciarConta(){if(!remoto())return;
  if(HOME){HOME.pronto=true;render()}else if(cod)abrirCamp()}
 async function carregarPerfil(){const {data}=await SB.from('perfis').select('nome').eq('id',USER.id).maybeSingle();PERFIL=data||{nome:''};contaBtn()}
 function contaBtn(){const b=document.getElementById('conta'),c=document.getElementById('camps');if(!b)return;
- b.hidden=!remoto();c.hidden=!USER;const hi=document.getElementById('hinicio');if(hi)hi.hidden=!USER;
+ b.hidden=!remoto();c.hidden=true;const hi=document.getElementById('hinicio');if(hi)hi.hidden=!USER;
  b.innerHTML=USER?`<span class="av">${esc(((PERFIL&&PERFIL.nome)||USER.email||'?').slice(0,1).toUpperCase())}</span> ${esc((PERFIL&&PERFIL.nome)||'Minha conta')}`:'Entrar';
  const st=document.getElementById('syncst');if(st){st.textContent=USER?syncMsg:'';st.hidden=!USER}}
 /* --- fichas na conta --- */
@@ -1070,7 +1072,7 @@ const aviso=()=>`${CT.erro?`<p class="cerro" role="alert">${esc(CT.erro)}</p>`:'
 function abrirConta(){if(USER&&CT.tela!=='novasenha'){abrirModal('Minha conta',`${aviso()}<p>Conectado como <b>${esc(USER.email)}</b>.</p>
 <form id="f-perfil" class="cform"><label>Seu nome (aparece para o mestre)<input type="text" name="nome" maxlength="60" value="${esc((PERFIL&&PERFIL.nome)||'')}" autocomplete="nickname"></label><button class="btn pri">Salvar nome</button></form>
 <p class="mut">Suas fichas ficam salvas na conta e aparecem em qualquer aparelho em que você entrar.</p>
-<div class="nav" style="justify-content:flex-start"><button class="btn" id="c-camps">Campanhas</button><button class="btn" id="c-sair">Sair da conta</button></div>`);return}
+<div class="nav" style="justify-content:flex-start"><button class="btn" id="c-camps">Minhas campanhas</button><button class="btn" id="c-sair">Sair da conta</button></div>`);return}
  const t=CT.tela;const tabs=`<div class="seg" role="tablist"><button data-ctela="entrar" class="${t==='entrar'?'on':''}">Entrar</button><button data-ctela="criar" class="${t==='criar'?'on':''}">Criar conta</button></div>`;
  const html=t==='novasenha'?`${aviso()}<form id="f-novasenha" class="cform"><label>Nova senha (mínimo 8 caracteres)<input type="password" name="senha" minlength="8" required autocomplete="new-password"></label><button class="btn pri">Salvar nova senha</button></form>`
  :t==='esqueci'?`${aviso()}<p>Digite seu email. Mandamos um link para você criar uma senha nova.</p><form id="f-esqueci" class="cform"><label>Email<input type="email" name="email" required autocomplete="email"></label><button class="btn pri">Enviar link</button></form><button class="linkb" data-ctela="entrar">Voltar para entrar</button>`
@@ -1091,6 +1093,7 @@ async function enviarForm(f){const v=Object.fromEntries(new FormData(f));if(v.em
  if(f.id==='f-ccriar'||f.id==='f-centrar')abrirCamp();else abrirConta()}
 /* --- campanhas --- */
 async function abrirCamp(){if(!USER){CT.tela='entrar';CT.msg='Entre na sua conta para usar campanhas.';return abrirConta()}
+ {const m=CT.erro||CT.msg||'',er=CT.erro?1:0;CT.erro='';CT.msg='';if(GM){GM=null;clearInterval(painelT);sessionStorage.removeItem('gm')}fecharModal();HOME={pronto:true,msg:m,erro:er,papel:HOME&&HOME.papel};render();window.scrollTo({top:0});return}
  abrirModal('Campanhas','<p class="mut">Carregando…</p>');
  const {data:cs,error}=await SB.rpc('minhas_campanhas');if(error){CT.erro=traduz(error.message)}
  const lista=cs||[];const mestre=lista.filter(c=>c.papel==='mestre');let pend={};
@@ -1156,10 +1159,14 @@ async function abrirGM(id){fecharModal();await detectaV11();const {data,error}=a
  if(error||!data||data.mestre_id!==USER.id){sessionStorage.removeItem('gm');CT.erro='Não deu para abrir esta campanha. Ela pode ter sido excluída, ou você não é mais o mestre dela.';return abrirCamp()}
  HOME=null;sessionStorage.setItem('inicio','ok');GM=Object.assign(data,{tab:(GM&&GM.id===id&&GM.tab)||'camp',msg:''});sessionStorage.setItem('gm',id);document.body.classList.remove('sheet-open');render();window.scrollTo({top:0})}
 function sairGM(){GM=null;clearInterval(painelT);try{if(RTG)SB.removeChannel(RTG)}catch(e){}RTG=null;sessionStorage.removeItem('gm');render();window.scrollTo({top:0})}
+async function contaPend(){const id=GM&&GM.id;if(!id||!SB)return;let n=0;
+ try{const q=[SB.from('participantes').select('usuario_id',{count:'exact',head:true}).eq('campanha_id',id).eq('status','pendente')];if(V11)q.push(SB.from('fichas').select('id',{count:'exact',head:true}).eq('campanha_id',id).in('status',['pendente','exclusao_pendente']));
+  const rs=await Promise.all(q);rs.forEach(r=>{if(!r.error)n+=r.count||0})}catch(e){return}
+ if(!GM||GM.id!==id)return;const el=document.getElementById('gpend');if(el){el.textContent=n?String(n):'';el.setAttribute('aria-label',n?n+(n===1?' pedido esperando':' pedidos esperando'):'')}}
 function renderGM(){clearInterval(painelT);
  const h=document.getElementById('htitle');h.dataset.gm=1;h.innerHTML=`<span class="k">Mestre da campanha</span><em>${esc(GM.nome)}</em>`;document.body.classList.add('named');
  document.getElementById('hsub').textContent='Aqui você prepara a campanha, aprova jogadores e acompanha fichas e rolagens.';document.title=`${GM.nome} · Mestre · Criação de Vampiro`;
- document.getElementById('steps').innerHTML=GMT.map(t=>`<button class="${GM.tab===t[0]?'on':''}" data-gmtab="${t[0]}"${GM.tab===t[0]?' aria-current="page"':''}>${t[1]}</button>`).join('');
+ document.getElementById('steps').innerHTML=GMT.map(t=>`<button class="${GM.tab===t[0]?'on':''}" data-gmtab="${t[0]}"${GM.tab===t[0]?' aria-current="page"':''}>${t[1]}${t[0]==='jog'?'<span class="gpend" id="gpend"></span>':''}</button>`).join('');contaPend();
  document.getElementById('prog').textContent='';document.getElementById('pbar').style.width='0';document.getElementById('mbar').innerHTML='';
  document.getElementById('sheet').innerHTML='';const mn=document.querySelector('main');mn.classList.add('wide');mn.classList.toggle('narrow',GM.tab!=='camp');
  const st=document.getElementById('stage');
@@ -1197,13 +1204,15 @@ async function telaJog(){const {data:ps,error:e0}=await SB.from('participantes')
 ${rec.length?`<p class="mut">Recusados (dá para aceitar depois):</p>${rec.map(p=>`<div class="prow"><span class="mut">${nm(p)}</span><button class="btn" data-gapr="${p.usuario_id}">Aceitar</button></div>`).join('')}`:''}</div></div>`}
 async function acaoGM(d){if(!d.ok&&d.gnovo){return abrirModal('Gerar código novo',`<p>O código <b>${esc(GM.codigo||'')}</b> e o link de convite atual param de funcionar. Quem já entrou continua na campanha. Gerar um código novo?</p><div class="nav" style="justify-content:flex-start"><button class="btn pri" data-gnovo="1" data-ok="1">Gerar código novo</button><button class="btn" id="contax2">Manter o atual</button></div>`)}
  if(!d.ok&&d.grec){return abrirModal('Recusar pedido',`<p>Recusar o pedido de <b>${esc(d.n||'este jogador')}</b>? Ele não vê nada da campanha e não consegue pedir de novo com o código. Se mudar de ideia, aceite depois na lista de recusados.</p><div class="nav" style="justify-content:flex-start"><button class="btn pri" data-grec="${esc(d.grec)}" data-ok="1">Recusar</button><button class="btn" id="contax2">Cancelar</button></div>`)}
+ if(!d.ok&&d.grem){return abrirModal('Remover da campanha',`<p>Remover <b>${esc(d.n||'este jogador')}</b> da campanha? As fichas dele saem da mesa e os testes abertos são cancelados. Ele só volta se pedir de novo com o código e você aceitar.</p><div class="nav" style="justify-content:flex-start"><button class="btn pri" data-grem="${esc(d.grem)}" data-ok="1">Remover</button><button class="btn" id="contax2">Cancelar</button></div>`)}
  if(d.ok)fecharModal();GM.msg='';GM.erro=0;let r;
+ if(d.grem){r=await SB.rpc('remover_participante',{p_campanha:GM.id,p_usuario:d.grem});if(r.error){GM.erro=1;GM.msg=/remover_participante|function|schema cache/i.test(r.error.message)?'Remover jogador depende de uma atualização do servidor que ainda não foi aplicada.':traduz(r.error.message)}else GM.msg='Jogador removido da campanha.';return render()}
  if(d.gnovo){r=await SB.rpc('novo_codigo',{p_campanha:GM.id});if(!r.error){GM.codigo=r.data;GM.msg='Código trocado. O antigo não funciona mais.'}}
  else r=await SB.rpc('responder_participante',{p_campanha:GM.id,p_usuario:d.gapr||d.grec,p_aprovar:!!d.gapr});
  if(r&&r.error){GM.erro=1;GM.msg=traduz(r.error.message)}render()}
 function textoDe(d){const old=S;try{S=Object.assign(blank(),migraQ(d));return texto()}catch(e){return 'Não deu para mostrar esta ficha. Recarregue a página. Se continuar, a ficha pode ter sido excluída.'}finally{S=old}}
 document.getElementById('contam').addEventListener('click',e=>{if(e.target.id==='contam')fecharModal()});
-document.getElementById('contam').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='f-ajuste')return enviarAjuste(e.target);enviarForm(e.target)});
+document.getElementById('contam').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='f-ajuste')return enviarAjuste(e.target);if(e.target.id==='f-gfren')return renomearFicha(e.target);enviarForm(e.target)});
 document.getElementById('contam').addEventListener('input',e=>{if(e.target.closest('#f-ajuste'))custoCura()});
 document.getElementById('stage').addEventListener('submit',e=>{const f=e.target;e.preventDefault();if(f.id==='f-gcamp')return salvarGM(f);if(f.id==='f-mroll')return rolarMestre(f);if(f.dataset.gform)return gmForm(f,e.submitter);if(f.id==='f-npc')return salvarNpc(f);if(f.id==='f-hcod'||f.id==='f-hcriar')return enviarHome(f);if(/^f-(entrar|criar|esqueci|novasenha)$/.test(f.id))return enviarForm(f)});
 document.getElementById('stage').addEventListener('input',e=>{if(e.target.closest('#f-gcamp'))contadores();if(GM&&e.target.closest('#fgrid'))GM.sujo=true});
@@ -1220,6 +1229,9 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
   if(b.id==='travar')return travar(b);
   if(b.id==='destravar')return destravar();
   if(b.id==='excluir'){CT.erro='';CT.msg='';return pedirExcluir()}
+  if(b.id==='gfichas'){CT.erro='';CT.msg='';GF.ren=null;return gerFichas()}
+  if(d.gfr){GF.ren=d.gfr;gerFichas();const i=document.querySelector('#cbody input[name=nome]');if(i){i.focus();i.select()}return}
+  if(d.gfx&&db.list[d.gfx]){S=db.list[d.gfx];save();render();CT.erro='';CT.msg='';return pedirExcluir()}
   if(d.xok)return excluirFicha();
   if(d.xpedir||d.xcancel)return acaoExcluir(d);
   if(b.id==='contax2'){if(GM)GM.anu=null;return fecharModal()}
@@ -1262,7 +1274,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
  if(b.id==='gmsair')return sairGM();
  if(d.gmtab){GM.tab=d.gmtab;GM.msg='';return render()}
  if(d.retry){if(d.retry==='camp'){CT.erro='';return abrirCamp()}return render()}
- if(d.gapr||d.grec||d.gnovo)return acaoGM(d);
+ if(d.gapr||d.grec||d.gnovo||d.grem)return acaoGM(d);
  if(b.id==='d-roll')return doRoll();
  if(b.id==='rolx'){document.body.classList.remove('rol-open');return}
  if(d.qk!==undefined){const q=QUICK[+d.qk];DS.src=q[1];DS.sec=q[2];DS.dif=q[3];DS.mod=0;DS.pedido=null;DS.spec=!!(specOf());JG.aj=ajTopic();const a=document.querySelector('.jga:not(.jrol)');if(a)a.innerHTML=ajudaBox();return diceUI()}
@@ -1443,6 +1455,11 @@ async function travar(b){const is=issues();if(is.length)return;b&&(b.disabled=tr
  S.travada=true;S.estado={};EST();JG={tab:'ficha',aj:'rolar'};save();render();window.scrollTo({top:0})}
 async function destravar(){if(S.campanhaId)return;if(USER&&V11&&S.cloudId){const r=await SB.rpc('destravar_ficha',{p_ficha:S.cloudId});if(r.error){JG.msg=traduz(r.error.message);return render()}}S.travada=false;S.step=STEPS.length-1;save();render();window.scrollTo({top:0})}
 /* --- excluir ficha --- */
+const GF={ren:null};
+function gerFichas(){const l=Object.values(db.list).sort((a,b)=>(b.upd||0)-(a.upd||0));
+ abrirModal('Suas fichas',`${aviso()}<div class="gfl">${l.map(f=>{const cp=f.campanhaId&&CAMPS[f.campanhaId];const id=esc(f.id);return `<div class="prow gfr"><span><b>${esc(f.nome||'Sem nome')}</b>${f.id===S.id?' <small class="mut">(aberta)</small>':''}<br><small class="mut">${cp?esc(cp.nome):f.campanhaId?'Em campanha':'Sem campanha'}${f.travada?' · travada':''}</small></span>${GF.ren===f.id?`<form class="gfren" id="f-gfren" data-id="${id}"><input type="text" name="nome" maxlength="60" required value="${esc(f.nome||'')}" aria-label="Novo nome"><button class="btn pri">Salvar</button><button type="button" class="btn" data-gfr="-">Cancelar</button></form>`:`${f.travada?'':`<button class="btn" data-gfr="${id}">Renomear</button>`}<button class="btn" data-gfx="${id}">Excluir</button>`}</div>`}).join('')||'<p class="mut">Nenhuma ficha ainda.</p>'}</div>`)}
+function renomearFicha(f){const id=f.dataset.id,n=String(new FormData(f).get('nome')||'').trim().slice(0,60);const x=db.list[id];GF.ren=null;if(!x||!n)return gerFichas();
+ const old=S;S=x;S.nome=n;save();if(old.id!==x.id){S=old;save()}render();CT.msg='Nome trocado.';gerFichas()}
 function pedirExcluir(){const nm=esc(S.nome||'sem nome');const cp=S.campanhaId&&CAMPS[S.campanhaId];
  if(S.campanhaId&&S.status==='exclusao_pendente')return abrirModal('Excluir personagem',`${aviso()}<p>Você já pediu ao mestre para excluir "${nm}". A ficha continua até ele responder.</p><div class="nav" style="justify-content:flex-start"><button class="btn" data-xcancel="1">Desistir do pedido</button></div>`);
  if(S.campanhaId&&(S.status==='ativa'||!V11))return abrirModal('Excluir personagem',`${aviso()}<p>"${nm}" está na campanha${cp?' '+esc(cp.nome):''}. Para excluir, o mestre precisa aprovar.</p>${V11?'<div class="nav" style="justify-content:flex-start"><button class="btn pri" data-xpedir="1">Pedir exclusão ao mestre</button></div>':'<p class="mut">Esta função ainda não está ligada no servidor. Fale com o mestre.</p>'}`);
@@ -1578,7 +1595,7 @@ async function telaJog2(){const id=GM.id;const [{data:ps,error:e1},{data:fs}]=aw
 <p class="mut">Gerar um código novo invalida o antigo. Quem já entrou continua na campanha.</p>
 <h3>Fichas esperando você (${fp.length+fx.length})</h3>${fp.map(f=>`<div class="prow"><span>${esc(nomeU(f.dono_id))} quer usar a ficha <b>${fichaNome(f)}</b> nesta campanha.</span><button class="btn pri" data-gfap="${f.id}">Aprovar</button><button class="btn" data-gfrec="${f.id}">Recusar</button></div>`).join('')}${fx.map(f=>`<div class="prow"><span>${esc(nomeU(f.dono_id))} quer excluir a ficha <b>${fichaNome(f)}</b>.</span><button class="btn pri" data-gfap="${f.id}">Aprovar exclusão</button><button class="btn" data-gfrec="${f.id}">Recusar</button></div>`).join('')||'<p class="mut">Nenhum pedido de ficha.</p>'}</div>
 <div><h3>Pedidos para entrar (${pend.length})</h3>${pend.map(p=>`<div class="prow"><span>${nm(p)} quer entrar na campanha.</span><button class="btn pri" data-gapr="${p.usuario_id}">Aceitar</button><button class="btn" data-grec="${p.usuario_id}" data-n="${nm(p)}">Recusar</button></div>`).join('')||'<p class="mut">Nenhum pedido esperando.</p>'}
-<h3>Na campanha (${apr.length})</h3>${apr.map(p=>`<div class="prow"><span>${nm(p)} <small class="mut">${conta(p.usuario_id)===1?'1 ficha':conta(p.usuario_id)+' fichas'}${conta(p.usuario_id)>(p.max_fichas||1)?` · já tem ${conta(p.usuario_id)} fichas na campanha. O limite novo só vale para pedidos futuros.`:''}</small></span><label class="mut" style="display:flex;gap:6px;align-items:center;font-size:14px"><span title="Quantas fichas este jogador pode ter na campanha, de 1 a 5.">Fichas permitidas</span> <select class="in" style="width:auto;min-height:40px" data-gmax="${p.usuario_id}">${[1,2,3,4,5].map(n=>`<option${(p.max_fichas||1)===n?' selected':''}>${n}</option>`).join('')}</select></label></div>`).join('')||'<p class="mut">Ninguém aprovado ainda.</p>'}
+<h3>Na campanha (${apr.length})</h3>${apr.map(p=>`<div class="prow"><span>${nm(p)} <small class="mut">${conta(p.usuario_id)===1?'1 ficha':conta(p.usuario_id)+' fichas'}${conta(p.usuario_id)>(p.max_fichas||1)?` · já tem ${conta(p.usuario_id)} fichas na campanha. O limite novo só vale para pedidos futuros.`:''}</small></span><label class="mut" style="display:flex;gap:6px;align-items:center;font-size:14px"><span title="Quantas fichas este jogador pode ter na campanha, de 1 a 5.">Fichas permitidas</span> <select class="in" style="width:auto;min-height:40px" data-gmax="${p.usuario_id}">${[1,2,3,4,5].map(n=>`<option${(p.max_fichas||1)===n?' selected':''}>${n}</option>`).join('')}</select></label><button class="btn" data-grem="${p.usuario_id}" data-n="${nm(p)}">Remover</button></div>`).join('')||'<p class="mut">Ninguém aprovado ainda.</p>'}
 ${rec.length?`<p class="mut">Recusados (dá para aceitar depois):</p>${rec.map(p=>`<div class="prow"><span class="mut">${nm(p)}</span><button class="btn" data-gapr="${p.usuario_id}">Aceitar</button></div>`).join('')}`:''}</div></div>`}
 async function acaoJog2(d){GM.msg='';GM.erro=0;const r=await SB.rpc('responder_ficha',{p_ficha:d.gfap||d.gfrec,p_aprovar:!!d.gfap});if(r.error){GM.erro=1;GM.msg=traduz(r.error.message)}else GM.msg='Pronto.';render()}
 async function mudaMax(u,n){GM.msg='';GM.erro=0;const r=await SB.rpc('definir_max_fichas',{p_campanha:GM.id,p_usuario:u,p_max:+n});if(r.error){GM.erro=1;GM.msg=traduz(r.error.message)}else GM.msg='Limite de fichas atualizado.';render()}
