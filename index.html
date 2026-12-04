@@ -352,6 +352,10 @@ body.jogo main.wide{max-width:1320px}
 body.npced #roster,body.npced #novo,body.npced #excluir,body.npced .rl,body.npced #camps,body.npced #hinicio,body.npced #conta{display:none!important}
 input[type=number]{width:100%;min-height:40px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:inherit}
 .xpl{list-style:none;padding:0;margin:0;font-size:14px}.xpl li{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #2f1a1e;padding:5px 0}
+.cards.qzc .card{align-items:center;justify-content:center;text-align:center;min-height:56px}
+.tr .nm .tagl{display:inline-block;margin:3px 0 2px;vertical-align:0}
+.per3 .ex{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:12px 14px;margin:0 0 4px}
+@media(min-width:1100px){.g3.per3{grid-template-rows:auto 1fr auto auto auto}.g3.per3>div{display:grid;grid-row:span 5;grid-template-rows:subgrid;align-content:start}.g3.per3 h3{align-self:end}}
 </style>
 </head>
 <body>
@@ -614,7 +618,7 @@ hlei:['Direito penal','Polícia','Burocracia'],hlin:['Inglês','Espanhol','Libra
 hocu:['Rituais','Lendas urbanas','Fantasmas'],hpol:['Câmara municipal','Partidos','Corte vampírica'],hcie:['Química','Biologia','Física']};
 function espBox(cat,k,val){if(!(cat==='attr'||cat==='hab')||val<4)return '';const key=(cat==='attr'?'a':'h')+k;const ex=ESPX[key]||[];
  return `<div class="esp"><label for="e-${key}"><b>Especialização</b> <small>(chegou a 4 bolinhas)</small></label><input type="text" id="e-${key}" data-e="${key}" value="${esc(S.esp[key])}" placeholder="Ex.: ${esc(ex.join(', '))}"><div class="chips">${ex.map(x=>`<button class="chip ${S.esp[key]===x?'on':''}" data-espk="${key}" data-espv="${esc(x)}">${x}</button>`).join('')}</div><small>Escolha um uso específico em que ele é ainda melhor. Quando a rolagem usar a especialização, cada 10 conta como sucesso e você rola esse dado de novo.</small></div>`}
-function trait(cat,k,name,desc,m,val,base){return `<div class="tr"><div class="nm"><b>${esc(name)}${cat==='hab'&&rec().hb.includes(k)?' <span class="tag">combina com você</span>':''}</b>${desc?`<small>${desc}</small>`:''}${funTxt(cat,k,val)}</div>${ctl(cat,k,m,canDec(cat,k,m),canInc(cat,k,m),dots(val,base,cat==='hum'||cat==='fdv'?10:5))}${espBox(cat,k,val)}</div>`}
+function trait(cat,k,name,desc,m,val,base){return `<div class="tr"><div class="nm"><b>${esc(name)}</b>${cat==='hab'&&rec().hb.includes(k)?'<span class="tag tagl">combina com você</span>':''}${desc?`<small>${desc}</small>`:''}${funTxt(cat,k,val)}</div>${ctl(cat,k,m,canDec(cat,k,m),canInc(cat,k,m),dots(val,base,cat==='hum'||cat==='fdv'?10:5))}${espBox(cat,k,val)}</div>`}
 const pill=(txt,n)=>`<span class="pill ${n<0?'bad':n===0?'ok':''}">${txt}</span>`;
 const falta=n=>n>0?`Faltam ${n}`:n===0?'Tudo distribuído':`${-n} a mais`;
 function head(t,p){return `<div class="sh"><h2>${t}</h2>${p?`<div class="pills">${p}</div>`:''}</div>`}
@@ -634,7 +638,7 @@ R.qz=()=>{const r=rec();const q=S.qz||{};const nm={fis:'Físicos',soc:'Sociais',
 return `${head('Questionário',pill(r.n+' de '+QZ.length+' respondidas',r.n===QZ.length?0:1))}
 <p>Não sabe por onde começar? Responda como o seu personagem, não como você. Não existe resposta errada. No fim, a ferramenta sugere onde pôr mais pontos e qual clã combina com ele. São só sugestões: dá para mudar tudo nos próximos passos. Se preferir, pule esta etapa.</p>
 ${r.n===QZ.length?`<div class="qdone"><span class="pill ok">Tudo respondido</span><button class="btn" data-jump="qres">Ver o resultado ↓</button></div>`:''}
-${QZ.map((x,i)=>`<h3 class="qh" id="qh-${i}">${i+1}. ${x[0]}</h3><div class="cards">${x[1].map((o,j)=>`<button class="card ${q[i]===j?'on':''}" data-qq="${i}" data-qo="${j}"><b style="font-size:16px;font-weight:600">${o[0]}</b></button>`).join('')}</div>`).join('')}
+${QZ.map((x,i)=>`<h3 class="qh" id="qh-${i}">${i+1}. ${x[0]}</h3><div class="cards qzc">${x[1].map((o,j)=>`<button class="card ${q[i]===j?'on':''}" data-qq="${i}" data-qo="${j}"><b style="font-size:16px;font-weight:600">${o[0]}</b></button>`).join('')}</div>`).join('')}
 ${r.n?`<div class="tip" id="qres"><h3 style="margin-top:0">O que combina com seu personagem</h3>
 <p><b>Atributos:</b> ${r.pa.map((g,i)=>`${nm[g]} (${PA[i]})`).join(', ')}.</p>
 <p><b>Habilidades:</b> ${r.ph.map((g,i)=>`${nm[g]} (${PH[i]})`).join(', ')}.${r.hb.length?` Habilidades que combinam: ${r.hb.map(hn).join(', ')}.`:''}</p>
@@ -644,16 +648,16 @@ ${r.n<QZ.length?`<p class="mut">${QZ.length-r.n===1?'Falta 1 pergunta.':'Faltam 
 R.per=()=>{const N=arq(S.nat),C=arq(S.com);const opts=v=>`<option value="">Escolha…</option>`+ARQ.map(a=>`<option ${v===a[0]?'selected':''}>${a[0]}</option>`).join('');
 return `${head('Conceito e personalidade',S.conceito&&S.nat&&S.com?pill('Pronto',0):'')}
 <p>Antes dos números, decida <b>quem</b> é o seu personagem. São três coisas curtas, e você pode mudar depois.</p>
-<div class="g3"><div><h3>1. Conceito</h3>
-<p>Uma frase que resume quem ele era em vida: profissão, papel ou jeito de viver. Serve de bússola para os próximos passos: um motoboy faz sentido com Condução e Manha; uma pesquisadora, com Ciência e Investigação.</p>
+<div class="g3 per3"><div><h3>1. Conceito</h3>
+<p class="ex">Uma frase que resume quem ele era em vida: profissão, papel ou jeito de viver. Serve de bússola para os próximos passos: um motoboy faz sentido com Condução e Manha; uma pesquisadora, com Ciência e Investigação.</p>
 <label class="f" for="f-conceito">Conceito do personagem</label><input type="text" id="f-conceito" data-f="conceito" value="${esc(S.conceito)}" placeholder="Ex.: enfermeira de plantão que odeia hospital">
 <details><summary>Ideias de conceito (toque para usar)</summary>${CONC.map(g=>`<p style="margin:8px 0 4px"><b>${g[0]}</b></p><div class="chips">${g.slice(1).map(x=>`<button class="chip ${S.conceito===x?'on':''}" data-conc="${esc(x)}">${x}</button>`).join('')}</div>`).join('')}<p class="mut" style="margin-top:8px">Dica: junte uma profissão com um detalhe que a deixa única ("mecânico que coleciona discos").</p></details>
 </div><div><h3>2. Natureza</h3>
-<p>Quem ele <b>é por dentro</b>, o que realmente o move. Na mesa, é a regra mais importante dos três: <b>quando o personagem age de acordo com a Natureza de um jeito marcante, o mestre pode devolver 1 ponto de Força de Vontade</b>. Escolha algo que você tenha vontade de interpretar com frequência.</p>
+<p class="ex">Quem ele <b>é por dentro</b>, o que realmente o move. Na mesa, é a regra mais importante dos três: <b>quando o personagem age de acordo com a Natureza de um jeito marcante, o mestre pode devolver 1 ponto de Força de Vontade</b>. Escolha algo que você tenha vontade de interpretar com frequência.</p>
 <label class="f" for="s-nat">Natureza</label><div class="pick"><select class="in" id="s-nat" data-s="nat">${opts(S.nat)}</select><button class="btn" data-arq="nat">Consultar os 30</button></div>
 ${N?`<div class="tip"><b>${N[0]}:</b> ${N[1]}<br><b>Recupera Força de Vontade:</b> ${N[2]}</div>`:''}
 </div><div><h3>3. Comportamento</h3>
-<p>A <b>máscara</b>: como ele age na frente dos outros, o que as pessoas acham que ele é. Não muda nenhum número; serve para você interpretar. Pode ser igual à Natureza, mas fica mais interessante quando é diferente: um Manipulador que se mostra como Protetor, um Penitente que finge ser Bon Vivant.</p>
+<p class="ex">A <b>máscara</b>: como ele age na frente dos outros, o que as pessoas acham que ele é. Não muda nenhum número; serve para você interpretar. Pode ser igual à Natureza, mas fica mais interessante quando é diferente: um Manipulador que se mostra como Protetor, um Penitente que finge ser Bon Vivant.</p>
 <label class="f" for="s-com">Comportamento</label><div class="pick"><select class="in" id="s-com" data-s="com">${opts(S.com)}</select><button class="btn" data-arq="com">Consultar os 30</button></div>
 ${C?`<div class="tip"><b>${C[0]}:</b> ${C[1]}${S.com===S.nat?'<br>É igual à Natureza: ele é exatamente o que parece. Simples de jogar.':N?`<br>Por fora ${C[0]}, por dentro ${N[0]}. Pense em quando a máscara pode cair.`:''}</div>`:''}</div></div>
 <div class="tip"><b>O que isso muda no jogo.</b> O Conceito orienta suas escolhas e ajuda o mestre a criar cenas para você. A Natureza é o jeito de recuperar Força de Vontade, então ela recompensa você por interpretar. O Comportamento é o que os outros personagens veem; com Empatia ou poderes como Auspícios, alguém pode perceber que a máscara não combina com o que está por baixo.</div>
