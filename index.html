@@ -1546,8 +1546,9 @@ function gmAcoes(f){const an=anulaveis(f.id);return `<div class="gact">
 <form data-gform="estado" data-fid="${f.id}"><b>Ajustar contadores</b><label>O quê<select class="in" name="campo"><option value="sangue">Sangue</option><option value="fdv">Força de Vontade temporária</option><option value="c">Dano de contusão</option><option value="l">Dano letal</option><option value="a">Dano agravado</option></select></label><label>Quanto (use − para tirar)<input type="number" name="delta" min="-20" max="20" value="-1" required></label><label>Motivo<input type="text" name="motivo" maxlength="120" placeholder="Ex.: Despertar"></label><button class="btn pri">Aplicar</button></form>
 <form data-gform="teste" data-fid="${f.id}"><b>Pedir um teste</b><label>Atributo ou Virtude<select class="in" name="a">${OPTA('attr:per','src')}</select></label><label>Somar com<select class="in" name="h">${OPTH('')}</select></label><label>Dificuldade<select class="in" name="dif">${[3,4,5,6,7,8,9,10].map(x=>`<option${x===6?' selected':''}>${x}</option>`).join('')}</select></label><label>O que está acontecendo<input type="text" name="texto" maxlength="200" placeholder="Ex.: Você ouve passos atrás de você."></label><button class="btn pri">Enviar pedido</button></form></div>
 <h4 class="bh" style="margin-top:14px">Experiência</h4>${xpHist(MESA.xp.filter(x=>x.ficha_id===f.id),an)}`}
+let FCACHE={camp:null,f:{}};
 async function carregaMesa(){const id=GM.id;const sel='id,personagem,descricao,dados,extras,sucessos,resultado,rolado_em,dificuldade'+(V11?',autor,visivel_para,npc_id,pedido_id':'');
- const q=[SB.from('fichas').select('id,nome,dados,atualizado_em,dono_id'+(V11?',travada,status,estado':'')).eq('campanha_id',id).order('nome'),
+ const q=[SB.from('fichas').select('id,nome,atualizado_em,dono_id'+(V11?',travada,status,estado':'')).eq('campanha_id',id).order('nome'),
   SB.from('rolagens_sessao').select(sel).eq('campanha_id',id).order('rolado_em',{ascending:false}).limit(80),
   SB.from('participantes').select('usuario_id,status,papel,perfis(nome)').eq('campanha_id',id)];
  if(V11)q.push(SB.from('log_campanha').select('id,tipo,texto,favorito,criado_em').eq('campanha_id',id).order('criado_em',{ascending:false}).limit(200),
@@ -1555,7 +1556,10 @@ async function carregaMesa(){const id=GM.id;const sel='id,personagem,descricao,d
   SB.from('pedidos_teste').select('id,ficha_id,atributo,habilidade,dificuldade,texto,status,criado_em').eq('campanha_id',id).order('criado_em',{ascending:false}).limit(50),
   SB.from('npcs').select('id,nome,tipo').eq('campanha_id',id).order('nome'));
  const rs=await Promise.all(q);if(!GM||GM.id!==id)return false;if(rs[0].error||rs[1].error)return null;
- MESA={f:(rs[0].data||[]).filter(f=>!V11||f.status==='ativa'||f.status==='exclusao_pendente'),r:rs[1].data||[],ps:rs[2].data||[],log:V11?rs[3].data||[]:[],xp:V11?rs[4].data||[]:[],ped:V11?rs[5].data||[]:[],npcs:V11?rs[6].data||[]:[]};return true}
+ if(FCACHE.camp!==id)FCACHE={camp:id,f:{}};const fl=rs[0].data||[],falta=fl.filter(f=>!FCACHE.f[f.id]||FCACHE.f[f.id].t!==f.atualizado_em).map(f=>f.id);
+ if(falta.length){const r=await SB.from('fichas').select('id,dados,atualizado_em').in('id',falta);if(r.error)return null;(r.data||[]).forEach(x=>FCACHE.f[x.id]={t:x.atualizado_em,d:x.dados});if(!GM||GM.id!==id)return false}
+ fl.forEach(f=>f.dados=(FCACHE.f[f.id]||{}).d||{});
+ MESA={f:fl.filter(f=>!V11||f.status==='ativa'||f.status==='exclusao_pendente'||f.status==='trava_pendente'),r:rs[1].data||[],ps:rs[2].data||[],log:V11?rs[3].data||[]:[],xp:V11?rs[4].data||[]:[],ped:V11?rs[5].data||[]:[],npcs:V11?rs[6].data||[]:[]};return true}
 function mrollForm(){const ap=apro();return `<form id="f-mroll" class="dform" style="grid-template-columns:1fr 1fr">${V11?`<label class="full">NPC (opcional)<select class="in" name="npc"><option value="">Nenhum</option>${MESA.npcs.map(n=>`<option value="${n.id}"${GM.mnpc===n.id?' selected':''}>${esc(n.nome)}</option>`).join('')}</select></label>`:''}
 <label class="full">O que é a rolagem<input type="text" name="desc" maxlength="100" value="${esc(GM.mdesc||'')}" placeholder="Ex.: guarda percebe o intruso"></label>
 <label>Dados<input type="number" name="n" min="1" max="30" value="${GM.mn||5}" required></label><label>Dificuldade<select class="in" name="dif">${[3,4,5,6,7,8,9,10].map(x=>`<option${x===6?' selected':''}>${x}</option>`).join('')}</select></label>
@@ -1572,9 +1576,9 @@ async function telaMesa(){const ok=await carregaMesa();if(!GM||GM.tab!=='mesa')r
 async function atualizaMesa(){if(!GM||GM.tab!=='mesa')return;const ok=await carregaMesa();if(!ok||!GM||GM.tab!=='mesa')return;
  const fd=document.getElementById('mfeed');if(fd)fd.innerHTML=feedHTML();const lg=document.getElementById('mlog');if(lg)lg.innerHTML=logHTML();
  const g=document.getElementById('fgrid');if(g&&!g.contains(document.activeElement)&&!GM.sujo)g.innerHTML=MESA.f.map(cardFicha).join('')||'<p class="mut">Nenhuma ficha aprovada ainda. Quando um jogador ligar uma ficha e você aprovar, ela aparece aqui.</p>'}
-let rtT=null;function ligarMesaRT(){clearInterval(painelT);painelT=setInterval(()=>{if(GM&&GM.tab==='mesa')atualizaMesa();else clearInterval(painelT)},15000);
+let rtT=null;function ligarMesaRT(){clearInterval(painelT);painelT=setInterval(()=>{if(GM&&GM.tab==='mesa'&&!document.hidden)atualizaMesa();else if(!GM||GM.tab!=='mesa')clearInterval(painelT)},V11?60000:15000);
  if(!V11||!SB||RTG&&RTG.camp===GM.id)return;try{if(RTG)SB.removeChannel(RTG);const id=GM.id;const kick=()=>{clearTimeout(rtT);rtT=setTimeout(atualizaMesa,400)};
-  RTG=SB.channel('mesa-'+id).on('postgres_changes',{event:'*',schema:'public',table:'rolagens_sessao',filter:'campanha_id=eq.'+id},kick).on('postgres_changes',{event:'*',schema:'public',table:'pedidos_teste',filter:'campanha_id=eq.'+id},kick).subscribe();RTG.camp=id}catch(e){}}
+  RTG=SB.channel('mesa-'+id).on('postgres_changes',{event:'*',schema:'public',table:'rolagens_sessao',filter:'campanha_id=eq.'+id},kick).on('postgres_changes',{event:'*',schema:'public',table:'pedidos_teste',filter:'campanha_id=eq.'+id},kick).on('postgres_changes',{event:'INSERT',schema:'public',table:'log_campanha',filter:'campanha_id=eq.'+id},kick).subscribe();RTG.camp=id}catch(e){}}
 async function rolarMestre(f){const v=new FormData(f);const btn=f.querySelector('button.pri');btn.disabled=true;GM.mdesc=v.get('desc');GM.mn=+v.get('n');GM.mnpc=v.get('npc')||'';
  const us=v.getAll('u');const vis=v.get('vis')==='todos'?apro().map(p=>p.usuario_id):us.length?us:[];const npc=MESA.npcs.find(n=>n.id===v.get('npc'));
  const desc=(npc?npc.nome+': ':'')+(v.get('desc')||'Rolagem do mestre');let r;
