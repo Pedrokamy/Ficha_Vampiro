@@ -10,7 +10,7 @@ Portions of the materials are the copyrights and trademarks of Paradox Interacti
 
 O botão **Rolar** abre o rolador de d10 (Vampiro 3ª ed.: dificuldade, 1 cancela sucesso, falha crítica, especialização rola os 10 de novo, Força de Vontade dá +1 sucesso).
 
-**Com o Supabase configurado**, o site não sorteia nada: ele chama a função `rolar_dados` no banco, que sorteia os dados no servidor (pgcrypto, sem viés), aplica as regras, grava e devolve o resultado. O site não tem permissão para ler, gravar, alterar ou apagar a tabela. Cada rolagem fica marcada com a sessão e a data e expira em 24 horas.
+**Com o Supabase configurado**, o site não sorteia nada: ele chama a função `rolar_dados` no banco, que sorteia os dados no servidor (pgcrypto, sem viés), aplica as regras, grava e devolve o resultado. O site não tem permissão para ler, gravar, alterar ou apagar a tabela. Cada rolagem fica marcada com a sessão e a data e é apagada 6 horas depois de feita.
 
 **Sem o Supabase** (ou sem internet), os dados são sorteados no navegador com `crypto.getRandomValues` e aparecem como "não auditada".
 
