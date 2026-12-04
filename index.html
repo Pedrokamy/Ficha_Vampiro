@@ -384,6 +384,25 @@ input[type=number]{width:100%;min-height:40px;font-size:16px;background:var(--bg
  body.compacto .roster .btn{min-height:38px;padding:0 12px;font-size:15px;white-space:nowrap;flex:none}
  body.compacto .syncst{width:auto;font-size:12px;white-space:nowrap}
 }
+/* protótipo: Habilidades compactas, cabeçalho do grupo fixo, linhas de altura igual */
+.hintx{font-size:14px;color:var(--mut);margin:-4px 0 10px;max-width:none!important}.hintx b{color:var(--ink)}
+.habx .grp{position:sticky;top:calc(var(--barh,60px) + var(--shh,62px));z-index:2;background:var(--panel);margin:6px 0 4px;padding:8px 0;min-height:0!important;border-bottom:1px solid var(--line);flex-wrap:nowrap;gap:8px}
+.habx .grp h3{flex:1 1 auto!important;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.habx .grp h3 small{display:none}
+.habx .seg button{min-height:32px;min-width:36px;font-size:14px}
+.habx .grp .pill{font-size:13px;padding:3px 10px}
+.habx .tr{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1.4em;gap:0 8px;align-items:center;padding:7px 0}
+.habx .tr .nm{display:contents}
+.habx .tr .nm b{grid-column:1;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.habx .tr .nm .tagl{grid-column:1;grid-row:1;justify-self:end;display:none}
+.habx .tr .nm small{grid-column:1/-1;grid-row:2;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.habx .tr .fun{grid-column:1/-1;grid-row:3;align-self:start;margin:1px 0 0;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.habx .tr .ctl{grid-column:2;grid-row:1;gap:4px}
+.habx .tr .ctl button{width:30px;height:30px;font-size:17px}
+.habx .tr .dots i{width:11px;height:11px}
+.habx .tr .esp{grid-row:4}
+.habx .tr.rc .nm b::after{content:"combina";font:600 11px "Source Sans 3",sans-serif;color:var(--ok);border:1px solid var(--ok-line);border-radius:8px;padding:0 6px;flex:none}
+@media(max-width:600px){.habx .tr .ctl button{width:36px;height:36px}.habx .tr .dots i{width:12px;height:12px}}
 </style>
 </head>
 <body>
@@ -630,7 +649,7 @@ function canInc(cat,k,m){
  if(cat==='hum')return hum()<10&&L>=1;
  if(cat==='fdv')return fdv()<10&&L>=1;}
 function canDec(cat,k,m){if(cat==='hum'||cat==='fdv')return S.b[cat]>0;return v(m==='b'?S.b[cat]:S[cat],k)>0}
-function funTxt(cat,k,val){const key=cat==='attr'&&k==='man'?'mani':k;const a=FUN[key];if(!a||!['attr','hab','antec','virt'].includes(cat))return '';const t=a[Math.min(val,5)];return t?`<span class="fun">${val}: ${t}</span>`:''}
+function funTxt(cat,k,val){const key=cat==='attr'&&k==='man'?'mani':k;const a=FUN[key];if(!a||!['attr','hab','antec','virt'].includes(cat))return '';const t=a[Math.min(val,5)];return t?`<span class="fun" title="${esc(val+': '+t)}">${val}: ${t}</span>`:''}
 const ESPX={
 afor:['Pegada firme','Levantar peso','Golpe forte'],ades:['Reflexos rápidos','Mãos leves','Equilíbrio'],avig:['Aguentar dor','Fôlego','Resistir a venenos'],
 acar:['Conversa envolvente','Liderança natural','Charme'],aman:['Persuasão','Sedução','Chantagem'],aapa:['Olhar marcante','Elegância','Sorriso'],
@@ -646,7 +665,7 @@ hlei:['Direito penal','Polícia','Burocracia'],hlin:['Inglês','Espanhol','Libra
 hocu:['Rituais','Lendas urbanas','Fantasmas'],hpol:['Câmara municipal','Partidos','Corte vampírica'],hcie:['Química','Biologia','Física']};
 function espBox(cat,k,val){if(!(cat==='attr'||cat==='hab')||val<4)return '';const key=(cat==='attr'?'a':'h')+k;const ex=ESPX[key]||[];
  return `<div class="esp"><label for="e-${key}"><b>Especialização</b> <small>(chegou a 4 bolinhas)</small></label><input type="text" id="e-${key}" data-e="${key}" value="${esc(S.esp[key])}" placeholder="Ex.: ${esc(ex.join(', '))}"><div class="chips">${ex.map(x=>`<button class="chip ${S.esp[key]===x?'on':''}" data-espk="${key}" data-espv="${esc(x)}">${x}</button>`).join('')}</div><small>Escolha um uso específico em que ele é ainda melhor. Quando a rolagem usar a especialização, cada 10 conta como sucesso e você rola esse dado de novo.</small></div>`}
-function trait(cat,k,name,desc,m,val,base){return `<div class="tr"><div class="nm"><b>${esc(name)}</b>${cat==='hab'&&rec().hb.includes(k)?'<span class="tag tagl">combina com você</span>':''}${desc?`<small>${desc}</small>`:''}${funTxt(cat,k,val)}</div>${ctl(cat,k,m,canDec(cat,k,m),canInc(cat,k,m),dots(val,base,cat==='hum'||cat==='fdv'?10:5))}${espBox(cat,k,val)}</div>`}
+function trait(cat,k,name,desc,m,val,base){return `<div class="tr${cat==='hab'&&rec().hb.includes(k)?' rc':''}"><div class="nm"><b>${esc(name)}</b>${cat==='hab'&&rec().hb.includes(k)?'<span class="tag tagl">combina com você</span>':''}${desc?`<small title="${esc(desc)}">${desc}</small>`:''}${funTxt(cat,k,val)}</div>${ctl(cat,k,m,canDec(cat,k,m),canInc(cat,k,m),dots(val,base,cat==='hum'||cat==='fdv'?10:5))}${espBox(cat,k,val)}</div>`}
 const pill=(txt,n)=>`<span class="pill ${n<0?'bad':n===0?'ok':''}">${txt}</span>`;
 const falta=n=>n>0?`Faltam ${n}`:n===0?'Tudo distribuído':`${-n} a mais`;
 function head(t,p){return `<div class="sh"><h2>${t}</h2>${p?`<div class="pills">${p}</div>`:''}</div>`}
@@ -703,8 +722,8 @@ return `${head('Atributos',pill(falta(left.atr()),left.atr()))}
 ${ATTR[g].t.map(t=>trait('attr',t[0],t[1],t[2]+(t[0]==='apa'&&nos()?' <b>Nosferatu: fica em 0.</b>':''),'f',attrVal(t[0]),attrVal(t[0])-v(S.b.attr,t[0]))).join('')}</div>`}).join('')}</div>
 <div class="tip">Dica: pense em quem seu personagem era em vida. Um motoboy provavelmente é forte em Físicos; uma estudante de enfermagem, em Mentais. O máximo agora é 5.</div>${navBtns()}`};
 R.hab=()=>`${head('Habilidades',pill(falta(left.hab()),left.hab()))}
-<p>Habilidades são o que você aprendeu na vida. Começam em 0. Escolha o grupo principal (13 pontos), o secundário (9) e o terciário (5). Nesta etapa, no máximo 3 bolinhas em cada uma.</p>
-<div class="g3">${Object.keys(HAB).map(g=>{const a=allocH(g),u=usedH(g);return `<div><div class="grp"><h3>${HAB[g].n} <small class="mut" style="font:15px 'Source Sans 3',sans-serif">${HAB[g].d}</small></h3><div class="seg" role="group" aria-label="Prioridade ${HAB[g].n}">${PH.map(p=>`<button data-ph="${g}" data-v="${p}" class="${a===p?'on':''}">${p}</button>`).join('')}</div>${pill(falta(a-u),a-u)}</div>
+<p class="hintx">O que você aprendeu na vida. Escolha o grupo principal (<b>13</b>), o secundário (<b>9</b>) e o terciário (<b>5</b>). Todas começam em 0, com no máximo 3 bolinhas cada.</p>
+<div class="g3 habx">${Object.keys(HAB).map(g=>{const a=allocH(g),u=usedH(g);return `<div><div class="grp"><h3>${HAB[g].n} <small class="mut" style="font:15px 'Source Sans 3',sans-serif">${HAB[g].d}</small></h3><div class="seg" role="group" aria-label="Prioridade ${HAB[g].n}">${PH.map(p=>`<button data-ph="${g}" data-v="${p}" class="${a===p?'on':''}">${p}</button>`).join('')}</div>${pill(falta(a-u),a-u)}</div>
 ${HAB[g].t.map(t=>trait('hab',t[0],t[1],t[2],'f',habVal(t[0]),v(S.hab,t[0]))).join('')}</div>`}).join('')}</div>
 <div class="tip">Sem a Habilidade você ainda pode tentar: rola só o Atributo. Prontidão, Esquiva e Briga ajudam qualquer um a sobreviver.</div>${navBtns()}`;
 R.dis=()=>{const ds=discs();
@@ -920,7 +939,7 @@ async function salvarPdf(b){const m=document.getElementById('pdfmsg');const say=
   say('PDF salvo. Abra o arquivo e imprima.')}
  catch(e){say('Não deu para gerar o PDF. Confira a internet e tente de novo.')}
  finally{b.disabled=false}}
-function render(){requestAnimationFrame(()=>{try{arrows()}catch(e){}});
+function render(){requestAnimationFrame(()=>{try{arrows()}catch(e){}try{const h=document.querySelector('.stage .sh');if(h)document.documentElement.style.setProperty('--shh',h.offsetHeight+'px')}catch(e){}});
  document.body.classList.toggle('gm',!!GM);document.body.classList.toggle('home',!!HOME&&!GM);document.body.classList.toggle('anon',!USER);document.body.classList.toggle('jogo',!GM&&!HOME&&!!S.travada&&!NPCED);document.body.classList.toggle('npced',!!NPCED);if(!(S.travada&&!GM&&!HOME&&JG.tab==='ficha'))document.body.classList.remove('rol-open');document.body.classList.toggle('compacto',!HOME&&(!!GM||!!S.travada&&!NPCED||STEPS[S.step][0]!=='ini'));pedBar();if(GM)return renderGM();if(HOME)return renderHome();if(S.travada&&!NPCED)return renderJogo();
  htitle();{const sr=document.getElementById('srst'),t=`Passo ${S.step+1} de ${STEPS.length}: ${STEPS[S.step][1]}`;if(sr&&sr.textContent!==t)sr.textContent=t}
  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<button class="${S.step===i?'on':''}" data-go="${i}"${S.step===i?' aria-current="step"':''}><i class="${stepState(s[0])}"></i>${s[1]}</button>`).join('');
