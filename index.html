@@ -257,6 +257,7 @@ input[type=email],input[type=password]{width:100%;min-height:44px;font-size:16px
 body.home.anon .roster,body.home .semc{display:none!important}
 body.home .topbar,body.home #roster,body.home #novo,body.home .rl,body.home .fab,body.home #mbar,body.home #sheet,body.home #camps,body.home #hinicio{display:none!important}
 .hpap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 18px}.hpap button{display:grid;gap:4px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:inherit;cursor:pointer}.hpap button b{font-size:1.15rem}.hpap button small{color:var(--mut)}.hpap button.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset;background:#2c1219}
+.hcamp.hesp{cursor:default}.hcamp.hesp .btn{flex:none;margin-left:auto}.hcamp.hesp span{white-space:normal}
 .hcamp{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:inherit;margin:0 0 8px;cursor:pointer;font:inherit}.hcamp span{color:var(--rose);white-space:nowrap;font-size:14px}.hcamp.off{cursor:default;opacity:.75}.hcamp.off span{color:var(--mut)}.hform{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:18px 0 6px}.hform label{display:grid;gap:4px;font-weight:600;font-size:14px;flex:1 1 240px}.hform input{width:100%}.hsem{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.hfoot{margin-top:22px}
 #gmsair{display:none}body.gm #gmsair{display:inline-flex}body.gm #roster,body.gm #novo,body.gm .rl,body.gm .fab,body.gm #mbar,body.gm .tbx .ficha,body.gm .dicebtn,body.gm #sheet{display:none}@media(max-width:900px){body.gm .sarr{display:none}body.gm #steps{gap:6px}body.gm #steps button{padding:8px 12px;font-size:14px}}
 body.gm #steps button{padding-left:16px}.gcamp{margin:8px 0}.gcamp .gg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 36px;align-items:start}@media(max-width:820px){.gcamp .gg{grid-template-columns:1fr}}.gcamp label{display:grid;gap:4px;font-weight:600;font-size:14px;margin-bottom:12px;position:relative}.gcamp input,.gcamp textarea{width:100%}.cnt{position:absolute;right:0;top:0;font-weight:400;font-size:12px;opacity:.7}.gprev .sh h2{font-size:1.45rem}#gmsair{align-items:center}.gdest{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}.gdest legend{padding:0 6px;font-weight:600}.gprev{border:1px dashed var(--line);border-radius:14px;padding:4px 18px 10px}.cdesc p{margin:0 0 .8em}
@@ -601,7 +602,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let db={cur:'',list:{}};
 try{db=JSON.parse(localStorage.getItem('jejum-fichas-v1'))||db}catch(e){}
 let S;
-const save=()=>{if(NPCED){S.upd=Date.now();return}S.upd=Date.now();db.list[S.id]=S;db.cur=S.id;if(typeof agendarSync==='function')agendarSync();try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}};
+const save=()=>{if(NPCED){S.upd=Date.now();return}S.upd=Date.now();db.list[S.id]=S;db.cur=S.id;if(typeof agendarSync==='function')agendarSync();if(USER&&V11&&ESPERA.includes(S.status)&&!vigT)setTimeout(vigiaFichas,0);try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}};
 const v=(o,k)=>o[k]||0;
 const cronica=()=>{const c=S.campanhaId&&typeof CAMPS!=='undefined'&&CAMPS[S.campanhaId];return c?c.nome||'':''};
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
@@ -941,7 +942,7 @@ async function salvarPdf(b){const m=document.getElementById('pdfmsg');const say=
  catch(e){say('Não deu para gerar o PDF. Confira a internet e tente de novo.')}
  finally{b.disabled=false}}
 function render(){requestAnimationFrame(()=>{try{arrows()}catch(e){}try{const h=document.querySelector('.stage .sh');if(h)document.documentElement.style.setProperty('--shh',h.offsetHeight+'px')}catch(e){}});
- document.body.classList.toggle('gm',!!GM);document.body.classList.toggle('home',!!HOME&&!GM);document.body.classList.toggle('anon',!USER);document.body.classList.toggle('jogo',!GM&&!HOME&&!!S.travada&&!NPCED);document.body.classList.toggle('npced',!!NPCED);if(!(S.travada&&!GM&&!HOME&&JG.tab==='ficha'))document.body.classList.remove('rol-open');document.body.classList.toggle('compacto',!HOME&&(!!GM||!!S.travada&&!NPCED||STEPS[S.step][0]!=='ini'));pedBar();if(GM)return renderGM();if(HOME)return renderHome();if(S.travada&&!NPCED)return renderJogo();
+ document.body.classList.toggle('gm',!!GM);document.body.classList.toggle('home',!!HOME&&!GM);document.body.classList.toggle('anon',!USER);document.body.classList.toggle('jogo',!GM&&!HOME&&!!S.travada&&!NPCED);document.body.classList.toggle('npced',!!NPCED);if(!(S.travada&&!GM&&!HOME&&JG.tab==='ficha'))document.body.classList.remove('rol-open');document.body.classList.toggle('compacto',!HOME&&(!!GM||!!S.travada&&!NPCED||STEPS[S.step][0]!=='ini'));pedBar();if(!GM&&!HOME&&!NPCED&&USER&&!S.travada&&S.status==='trava_pendente')HOME={pronto:true,papel:'jogador'};if(GM)return renderGM();if(HOME)return renderHome();if(S.travada&&!NPCED)return renderJogo();
  htitle();{const sr=document.getElementById('srst'),t=`Passo ${S.step+1} de ${STEPS.length}: ${STEPS[S.step][1]}`;if(sr&&sr.textContent!==t)sr.textContent=t}
  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<button class="${S.step===i?'on':''}" data-go="${i}"${S.step===i?' aria-current="step"':''}><i class="${stepState(s[0])}"></i>${s[1]}</button>`).join('');
  document.getElementById('stage').innerHTML=(NPCED?npcBanner():'')+(BDEV?`<p class="cok" role="status">Com essa mudança, ${BDEV===1?'1 ponto de bônus voltou':BDEV+' pontos de bônus voltaram'} para você gastar de novo: o valor tinha passado do máximo.</p>`:'')+R[STEPS[S.step][0]]();BDEV=0;
@@ -1178,7 +1179,7 @@ async function importarFicha(file,camp){let f;try{f=await lerArquivoFicha(file)}
  if(HOME){HOME.erro=0;HOME.msg=`"${nm}" importada.${av}`;return render()}CT.erro='';CT.msg=`"${nm}" importada e aberta.${av}`;render();gerFichas()}
 function homeJog(c){const fs=Object.values(db.list).filter(f=>f.campanhaId===c.campanha_id);const mx=(HOME.max||{})[c.campanha_id]||1;
  if(!fs.length)return `<button class="hcamp" data-hjog="${c.campanha_id}"><b>${esc(c.nome)}</b><span>${V11?'Criar minha ficha (o mestre aprova) ›':'Criar minha ficha ›'}</span></button>${V11?impCamp(c.campanha_id):''}`;
- return `<div class="ccard"><div class="ch"><b>${esc(c.nome)}</b><small class="mut">${fs.length} de ${mx} ficha${mx>1?'s':''}</small></div>${fs.map(f=>`<button class="hcamp" data-hfic="${f.id}"><b>${esc(f.nome||'Sem nome')}</b><span>${f.status&&f.status!=='ativa'?STF[f.status]:f.travada?'Jogar ›':'Continuar a ficha ›'}</span></button>`).join('')}${V11&&fs.length<mx?`<button class="linkb" data-hjog="${c.campanha_id}" data-nova="1">+ Pedir uma nova ficha ao mestre</button>${impCamp(c.campanha_id)}`:''}</div>`}
+ return `<div class="ccard"><div class="ch"><b>${esc(c.nome)}</b><small class="mut">${fs.length} de ${mx} ficha${mx>1?'s':''}</small></div>${fs.map(f=>f.status==='trava_pendente'&&!f.travada?`<div class="hcamp hesp"><b>${esc(f.nome||'Sem nome')}</b><span class="mut">Esperando o mestre aprovar</span><button class="btn" data-hedit="${f.id}">Editar</button></div>`:`<button class="hcamp" data-hfic="${f.id}"><b>${esc(f.nome||'Sem nome')}</b><span>${f.status&&f.status!=='ativa'?STF[f.status]:f.travada?'Jogar ›':'Continuar a ficha ›'}</span></button>`).join('')}${V11&&fs.length<mx?`<button class="linkb" data-hjog="${c.campanha_id}" data-nova="1">+ Pedir uma nova ficha ao mestre</button>${impCamp(c.campanha_id)}`:''}</div>`}
 async function abrirComoJogador(id,nova){let f=nova?null:Object.values(db.list).filter(x=>x.campanhaId===id).sort((a,b)=>(b.upd||0)-(a.upd||0))[0];
  if(!f){S=blank();S.campanhaId=id;if(V11)S.status='pendente';save();try{await subirFicha(S);if(S.cloudId){if(V11){const r=await SB.rpc('pedir_vinculo',{p_ficha:S.cloudId,p_campanha:id});if(r.error){S.campanhaId=null;S.status=null;save();HOME.erro=1;HOME.msg=traduz(r.error.message);return render()}}else await SB.from('fichas').update({campanha_id:id}).eq('id',S.cloudId)}}catch(e){}}else S=f;
  HOME=null;sessionStorage.setItem('inicio','ok');S.step=0;save();render();carregarCamps();window.scrollTo({top:0})}
@@ -1280,6 +1281,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
   if(b.id==='npcsalvar')return salvarNpcCriador(true);
   if(b.id==='npcsalvar2')return salvarNpcCriador(false);
   if(b.id==='npcsair'&&NPCED){const c=NPCED.camp;S=NPCED.voltar;NPCED=null;return abrirGM(c).then(()=>{if(GM){GM.tab='npc';render()}})}
+  if(d.hedit)return editarPedido(d.hedit,b);
   if(d.hfic){const f=db.list[d.hfic];if(f){S=f;HOME=null;sessionStorage.setItem('inicio','ok');save();render();window.scrollTo({top:0})}return}
  if(d.go!==undefined)return go(d.go);
  if(d.qq!==undefined){const first=!(S.qz&&S.qz[d.qq]!==undefined);change(()=>{S.qz=S.qz||{};S.qz[d.qq]=+d.qo;S.qzOk=false});
@@ -1490,7 +1492,7 @@ function prepRoll(x,pedido){const[t,k]=x.split(':');DS.mod=0;DS.fv=false;DS.pedi
  DS.dif=t==='vir'&&k==='cons'?8:6;DS.spec=!!specOf();DS.err='';if(JG.tab==='ficha'&&document.getElementById('dmini')){diceUI();document.body.classList.add('rol-open');const r=document.getElementById('d-roll');if(r)r.focus({preventScroll:true});return}JG.tab='dados';JG.aj=ajTopic();render();window.scrollTo({top:0})}
 /* --- travar e destravar --- */
 async function travar(b){const is=issues();if(is.length)return;b&&(b.disabled=true);
- if(USER&&V11){clearTimeout(syncT);await subirFicha();if(S.cloudId&&S.campanhaId&&S.status==='ativa'){const r=await SB.rpc('pedir_trava',{p_ficha:S.cloudId});if(!r.error){S.status='trava_pendente';save();return render()}if(r.error.code!=='PGRST202'){b&&(b.disabled=false);const m=document.getElementById('travmsg');if(m)m.textContent=traduz(r.error.message);return}}
+ if(USER&&V11){clearTimeout(syncT);await subirFicha();if(S.cloudId&&S.campanhaId&&S.status==='ativa'){const r=await SB.rpc('pedir_trava',{p_ficha:S.cloudId});if(!r.error){S.status='trava_pendente';save();sessionStorage.setItem('inicio','ok');HOME={pronto:true,papel:'jogador',msg:`Pedido enviado. "${S.nome||'Sua ficha'}" entra em jogo quando o mestre aprovar. Se quiser mudar algo antes, use Editar.`};render();vigiaFichas();return window.scrollTo({top:0})}if(r.error.code!=='PGRST202'){b&&(b.disabled=false);const m=document.getElementById('travmsg');if(m)m.textContent=traduz(r.error.message);return}}
   if(S.cloudId){const r=await SB.rpc('travar_ficha',{p_ficha:S.cloudId});if(r.error){b&&(b.disabled=false);const m=document.getElementById('travmsg');if(m)m.textContent=traduz(r.error.message);return}}}
  S.travada=true;S.estado={};EST();JG={tab:'ficha',aj:'rolar'};save();render();window.scrollTo({top:0})}
 async function cancelarTrava(){const r=await SB.rpc('cancelar_trava',{p_ficha:S.cloudId});if(r.error){const m=document.getElementById('travmsg');if(m)m.textContent=traduz(r.error.message);return}S.status='ativa';save();render()}
@@ -1515,9 +1517,27 @@ async function acaoExcluir(d){CT.erro='';CT.msg='';const fn=d.xpedir?'pedir_excl
 /* --- pedidos de teste (jogador) e realtime --- */
 let PED=[],RTJ=null,RTG=null,pedT=null;
 async function carregarPedidos(){if(!USER||!V11){PED=[];return pedBar()}const {data}=await SB.from('pedidos_teste').select('id,ficha_id,campanha_id,atributo,habilidade,dificuldade,texto,status,criado_em').eq('jogador_id',USER.id).eq('status','aberto').gte('criado_em',new Date(Date.now()-6*36e5).toISOString()).order('criado_em');PED=data||[];pedBar();if(S.travada&&!GM&&!HOME&&JG.tab!=='dados')render()}
-function ligarPedidos(){if(!SB||!USER||!V11||RTJ)return;try{RTJ=SB.channel('pedidos-'+USER.id).on('postgres_changes',{event:'*',schema:'public',table:'pedidos_teste',filter:'jogador_id=eq.'+USER.id},()=>carregarPedidos()).subscribe()}catch(e){}
+function ligarPedidos(){if(!SB||!USER||!V11||RTJ)return;try{RTJ=SB.channel('pedidos-'+USER.id).on('postgres_changes',{event:'*',schema:'public',table:'pedidos_teste',filter:'jogador_id=eq.'+USER.id},()=>carregarPedidos()).subscribe()}catch(e){}vigiaFichas();
  clearInterval(pedT);pedT=setInterval(carregarPedidos,30000);carregarPedidos()}
-function desligarRT(){try{if(RTJ)SB.removeChannel(RTJ);if(RTG)SB.removeChannel(RTG)}catch(e){}RTJ=RTG=null;clearInterval(pedT)}
+function desligarRT(){try{if(RTJ)SB.removeChannel(RTJ);if(RTG)SB.removeChannel(RTG)}catch(e){}RTJ=RTG=null;clearInterval(pedT);clearInterval(vigT);vigT=null}
+/* --- acompanha pedidos de ficha (aprovação, trava, exclusão) --- */
+let vigT=null;const ESPERA=['pendente','trava_pendente','exclusao_pendente'];
+const pendentes=()=>Object.values(db.list).filter(f=>f.cloudId&&f.campanhaId&&ESPERA.includes(f.status));
+function vigiaFichas(){if(!SB||!USER||!V11)return;if(!pendentes().length){clearInterval(vigT);vigT=null;return}if(!vigT)vigT=setInterval(checaFichas,15000)}
+async function checaFichas(){if(document.hidden)return;const l=pendentes();if(!l.length)return vigiaFichas();const {data,error}=await SB.from('fichas').select('id,status,travada,campanha_id,estado').in('id',l.map(f=>f.cloudId));if(error||!data)return;
+ if(data.length<l.length){await baixarFichas();if(HOME||GM)render();else render()}aplicaServ(data)}
+function aplicaServ(rows){let muda=0,aprov=null,abertaMudou=0;
+ for(const r of rows){const f=Object.values(db.list).find(x=>x.cloudId===r.id);if(!f)continue;let m=0;
+  if(r.travada!==undefined&&!!r.travada!==!!f.travada){f.travada=!!r.travada;m=1;if(f.travada){f.estado=r.estado||{};aprov=f}}
+  if(r.status!==undefined&&(r.status||null)!==(f.status||null)){f.status=r.status;m=1}
+  if(r.campanha_id!==undefined&&(r.campanha_id||null)!==(f.campanhaId||null)){f.campanhaId=r.campanha_id||null;m=1}
+  if(m){muda=1;if(f.id===S.id){S=f;abertaMudou=1}}}
+ if(!muda)return;try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}
+ if(aprov){if(aprov.id===S.id)JG={tab:'ficha',aj:'rolar'};if(HOME){HOME.erro=0;HOME.msg=`O mestre aprovou "${aprov.nome||'sua ficha'}". Ela já está em jogo: toque nela para jogar.`}}
+ if(HOME||abertaMudou)render();vigiaFichas()}
+async function editarPedido(id,b){const f=db.list[id];if(!f)return;b&&(b.disabled=true);let r={error:null};try{r=await SB.rpc('cancelar_trava',{p_ficha:f.cloudId})}catch(e){r={error:{message:'Sem conexão. Tente de novo.'}}}
+ if(r.error){b&&(b.disabled=false);if(/pedido de trava/.test(r.error.message||'')){const q=await SB.from('fichas').select('id,status,travada,campanha_id,estado').eq('id',f.cloudId);if(q.data&&q.data.length){aplicaServ(q.data);if(f.travada){HOME.erro=0;HOME.msg=`O mestre já aprovou "${f.nome||'sua ficha'}". Para mudar algo agora, só com XP ou pelo mestre.`;return render()}}}HOME.erro=1;HOME.msg=traduz(r.error.message);return render()}
+ f.status='ativa';S=f;HOME=null;S.step=STEPS.length-1;save();render();window.scrollTo({top:0})}
 const descTeste=p=>`${srcName(p.atributo)}${p.habilidade?' + '+srcName(p.habilidade):''}, dificuldade ${p.dificuldade}`;
 function pedBar(){const el=document.getElementById('pedbar');if(!el)return;const l=GM?[]:PED;if(!l.length){el.hidden=true;el.innerHTML='';return}
  el.hidden=false;el.innerHTML=l.slice(0,3).map(p=>{const f=Object.values(db.list).find(x=>x.cloudId===p.ficha_id);return `<span><b>O mestre pediu um teste</b>${f?' ('+esc(f.nome||'sua ficha')+')':''} de ${esc(descTeste(p))}.${p.texto?' “'+esc(p.texto)+'”':''}</span><button class="btn pri" data-ped="${p.id}">Rolar agora</button>`}).join('')}
