@@ -1018,7 +1018,7 @@ function contadores(){const f=document.getElementById('f-gcamp');if(!f)return;co
  f.querySelectorAll('[data-cnt]').forEach(el=>{const k=el.dataset.cnt,mx=+f.elements[k].maxLength;el.textContent=`${(v[k]||'').length} de ${mx}`});
  document.getElementById('gprev').innerHTML=boasVindas({nome:v.nome,descricao:v.descricao,destaque_titulo:v.destaque_titulo,destaque_texto:v.destaque_texto})}
 async function salvarGM(f){const v=Object.fromEntries(new FormData(f));const btn=f.querySelector('button.pri');btn.disabled=true;
- const r=await SB.rpc('atualizar_campanha',{p_campanha:GM.id,p_nome:v.nome,p_descricao:v.descricao,p_destaque_titulo:v.destaque_titulo,p_destaque_texto:v.destaque_texto}).catch(()=>({error:{message:'Sem conexão. Tente de novo.'}}));
+ let r;try{r=await SB.rpc('atualizar_campanha',{p_campanha:GM.id,p_nome:v.nome,p_descricao:v.descricao,p_destaque_titulo:v.destaque_titulo,p_destaque_texto:v.destaque_texto})}catch(e){r={error:{message:'Sem conexão. Tente de novo.'}}}
  btn.disabled=false;if(r.error){GM.erro=1;GM.msg=traduz(r.error.message)}else{Object.assign(GM,r.data);GM.erro=0;GM.msg='Campanha salva. Os jogadores já veem a versão nova.';CAMPS[GM.id]=r.data;try{localStorage.setItem('jejum-camps',JSON.stringify(CAMPS))}catch(e){}}
  render()}
 async function telaJog(){const {data:ps}=await SB.from('participantes').select('usuario_id,status,papel,perfis(nome)').eq('campanha_id',GM.id);if(!GM||GM.tab!=='jog')return;
