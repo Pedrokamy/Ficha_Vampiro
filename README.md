@@ -19,3 +19,21 @@ Para ligar:
 1. No Supabase, rode `supabase/migrations/20261204000000_rolagens_sessao.sql` no **SQL Editor**.
 2. Ative a extensão **pg_cron** (Database > Extensions) e rode o comando de limpeza que está comentado no fim do arquivo.
 3. Copie a **Project URL** e a chave **anon public** (Project Settings > API) para `config.js`. Nunca use a chave `service_role` no site.
+
+## Contas, fichas na conta e campanhas
+
+A migração `supabase/migrations/20261204010000_contas_campanhas.sql` cria perfis, campanhas
+(com código de convite como `NOITE-7K2Q`), participantes (pendente, aprovado ou recusado),
+fichas na conta e liga cada rolagem ao usuário, à ficha e à campanha. As regras de acesso
+ficam no banco (RLS): o jogador vê e edita só o que é dele; o mestre lê as fichas e as rolagens
+da campanha sem poder alterar; quem está pendente não vê nada.
+
+Para ligar no Supabase:
+
+1. Rode as duas migrações, em ordem, no SQL Editor.
+2. Em Authentication > URL Configuration, use `https://pedrokamy.github.io/Ficha_Vampiro/`
+   como Site URL e como Redirect URL.
+3. Deixe ligada a confirmação de email (Authentication > Sign In / Providers > Email).
+4. Coloque a URL do projeto e a chave **anon public** em `config.js`.
+
+Sem `config.js` preenchido, o site continua funcionando só no aparelho, sem botão de entrar.

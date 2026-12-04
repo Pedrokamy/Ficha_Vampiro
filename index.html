@@ -240,6 +240,19 @@ body.modal-open{overflow:hidden}
 .sync{font-size:13px;color:var(--mut)}.sync.on{color:var(--ok)}
 @media(max-width:900px){.fab{bottom:calc(98px + env(safe-area-inset-bottom));right:12px;min-height:48px;padding:0 14px 0 12px}.dgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.dform{grid-template-columns:minmax(0,1fr)}}
+.cform{display:grid;gap:10px;max-width:440px;margin:8px 0 12px}
+.cform label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input[type=email],input[type=password]{width:100%;min-height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:inherit}
+.cerro{background:#3a1219;border:1px solid var(--red);border-radius:8px;padding:8px 12px;color:#ffc2c9}
+.cok{background:#1b3022;border:1px solid #3f6e48;border-radius:8px;padding:8px 12px;color:#cfeed5}
+.linkb{background:none;border:0;color:var(--rose);text-decoration:underline;min-height:40px;padding:0}
+.clist{display:grid;gap:10px}.ccard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px}
+.ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cod{font-family:ui-monospace,monospace;letter-spacing:.08em;color:var(--rose)}
+.prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.prow span{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}
+.rlist{list-style:none;padding:0;margin:0;display:grid;gap:6px;max-height:60vh;overflow:auto}.rlist li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}.rlist small{color:var(--mut)}
+.av{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;background:var(--red2);color:#fff;font-size:13px;font-weight:700;margin-right:4px}
+.syncst{font-size:13px;color:var(--ok);width:100%}
 .m-only,.mbar{display:none}
 @media(max-width:900px){
  .d-only{display:none}.m-only{display:revert}
@@ -286,6 +299,9 @@ body.modal-open{overflow:hidden}
     <label class="rl" for="roster">Personagem</label>
     <select id="roster"></select>
     <button class="btn ghost" id="novo"><span aria-hidden="true">+</span> Novo</button>
+    <button class="btn" id="conta" hidden>Entrar</button>
+    <button class="btn" id="camps" hidden>Campanhas</button>
+    <span id="syncst" class="syncst" hidden role="status"></span>
   </div>
 </header>
 <div class="topbar" id="topbar"><div class="stepsw"><button class="sarr l" id="sl" aria-label="Ver passos anteriores" tabindex="-1"><span>‹</span></button><nav class="steps" id="steps" aria-label="Passos"></nav><button class="sarr r" id="sr" aria-label="Ver próximos passos" tabindex="-1"><span>›</span></button></div><div class="tbx"><span class="prog" id="prog"></span><button class="btn ficha" data-ficha="1">Ver sua ficha</button></div><div class="pbar"><i id="pbar"></i></div></div>
@@ -294,6 +310,7 @@ body.modal-open{overflow:hidden}
   <aside class="sheet" id="sheet" aria-label="Sua ficha"></aside>
 </main>
 <button class="fab" data-dice="1" aria-label="Rolar dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2v20M3 7l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/></svg><span>Rolar</span></button>
+<div class="modal" id="contam" role="dialog" aria-modal="true" aria-labelledby="contat" hidden><div class="mbox dbox"><div class="mhead"><h2 id="contat">Sua conta</h2><button class="btn" id="contax">Fechar</button></div><div class="dbody" id="cbody"></div></div></div>
 <div class="modal" id="dicem" role="dialog" aria-modal="true" aria-labelledby="dicet" hidden><div class="mbox dbox"><div class="mhead"><h2 id="dicet">Rolar dados</h2><button class="btn" id="dicex">Fechar</button></div><div class="dbody" id="dbody"></div></div></div>
 <div class="modal" id="arqm" role="dialog" aria-modal="true" aria-labelledby="arqt" hidden><div class="mbox"><div class="mhead"><h2 id="arqt">Arquétipos</h2><button class="btn" id="arqx">Fechar</button><input type="text" id="arqf" placeholder="Procurar (ex.: protege, poder, sozinho)" aria-label="Procurar arquétipo"><div class="seg" role="group" aria-label="Escolher para"><button data-arqt="nat">Natureza</button><button data-arqt="com">Comportamento</button></div></div><div id="arql" class="alist"></div></div></div>
 <div class="mbar" id="mbar" aria-label="Navegação"></div>
@@ -460,7 +477,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let db={cur:'',list:{}};
 try{db=JSON.parse(localStorage.getItem('jejum-fichas-v1'))||db}catch(e){}
 let S;
-const save=()=>{db.list[S.id]=S;db.cur=S.id;try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}};
+const save=()=>{S.upd=Date.now();db.list[S.id]=S;db.cur=S.id;if(typeof agendarSync==='function')agendarSync();try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}};
 const v=(o,k)=>o[k]||0;
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const P=id=>'passo '+(STEPS.findIndex(x=>x[0]===id)+1);
@@ -837,8 +854,8 @@ let HIST=[];try{HIST=JSON.parse(sessionStorage.getItem('rolagens-hist'))||[]}cat
 const remoto=()=>!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
 async function rolarServidor(a){if(!remoto())return null;
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
- try{const res=await fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/rpc/rolar_dados',{method:'POST',signal:ctl.signal,headers:{'apikey':CFG.supabaseAnonKey,'Authorization':'Bearer '+CFG.supabaseAnonKey,'Content-Type':'application/json'},
-  body:JSON.stringify({p_sessao:SID,p_descricao:a.desc.slice(0,120),p_parada:a.n,p_dificuldade:a.dif,p_especializacao:a.spec,p_forca_vontade:a.fv,p_personagem:(S.nome||'').slice(0,80)||null,p_jogador:(S.jogador||'').slice(0,80)||null})});
+ try{const res=await fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/rpc/rolar_dados',{method:'POST',signal:ctl.signal,headers:{'apikey':CFG.supabaseAnonKey,'Authorization':'Bearer '+((SESSAO&&SESSAO.access_token)||CFG.supabaseAnonKey),'Content-Type':'application/json'},
+  body:JSON.stringify({p_sessao:SID,p_descricao:a.desc.slice(0,120),p_parada:a.n,p_dificuldade:a.dif,p_especializacao:a.spec,p_forca_vontade:a.fv,p_personagem:(S.nome||'').slice(0,80)||null,p_jogador:(S.jogador||'').slice(0,80)||null,p_ficha:(USER&&S.cloudId)||null})});
   const j=await res.json().catch(()=>null);if(!res.ok)return{erro:(j&&j.message)||('erro '+res.status)};return j}catch(e){return{erro:'sem conexão'}}finally{clearTimeout(to)}}
 let DS={src:'attr:des',sec:'hab:bri',dif:6,mod:0,fer:0,spec:false,fv:false,last:null};
 const QUICK=[['Soco ou mordida','attr:des','hab:bri',6],['Faca, taco','attr:des','hab:bra',6],['Tiro','attr:des','hab:fog',6],['Desviar','attr:des','hab:esq',6],['Notar perigo','attr:per','hab:pro',6],['Andar sem ser visto','attr:des','hab:fur',6],['Investigar','attr:per','hab:inv',6],['Enganar','attr:man','hab:lab',6],['Perceber mentira','attr:per','hab:emp',6],['Caçar','attr:per','',6],['Absorver dano','attr:vig','disc:for',6],['Resistir ao frenesi','vir:auto','',6],['Encarar fogo ou sol','vir:cor','',6],['Depois de um pecado','vir:cons','',8]];
@@ -881,6 +898,100 @@ async function doRoll(){const n=poolN();const sp=DS.spec&&specOf();const fv=!!DS
  DS.last=rec;DS.fv=false;HIST.push(rec);if(HIST.length>200)HIST.shift();sessionStorage.setItem('rolagens-hist',JSON.stringify(HIST));diceUI()}
 document.getElementById('dicem').addEventListener('click',e=>{if(e.target.id==='dicem')closeDice()});
 document.getElementById('dicem').addEventListener('change',e=>{const t=e.target;const m={'d-src':'src','d-sec':'sec','d-dif':'dif','d-mod':'mod','d-fer':'fer'};if(m[t.id]){DS[m[t.id]]=t.value;diceUI()}if(t.id==='d-spec'){DS.spec=t.checked;diceUI()}if(t.id==='d-fv'){DS.fv=t.checked;diceUI()}});
+/* ===== Conta, fichas na conta e campanhas (Supabase Auth) ===== */
+let SB=null,USER=null,SESSAO=null,PERFIL=null,syncT=null,syncMsg='';
+const BASE=location.origin+location.pathname;
+function libSB(){return window.supabase?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function iniciarConta(){if(!remoto())return;
+ try{await libSB()}catch(e){return}
+ SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+ SB.auth.onAuthStateChange((ev,ses)=>{SESSAO=ses;const u=ses?ses.user:null;const mudou=(u&&u.id)!==(USER&&USER.id);USER=u;
+  if(ev==='PASSWORD_RECOVERY'){CT.tela='novasenha';abrirConta()}
+  if(mudou){if(USER){carregarPerfil();baixarFichas()}else{PERFIL=null}contaBtn()}});
+ const {data}=await SB.auth.getSession();SESSAO=data.session;USER=SESSAO?SESSAO.user:null;contaBtn();
+ if(USER){carregarPerfil();baixarFichas()}
+ const cod=new URLSearchParams(location.search).get('entrar');if(cod){CT.codigo=cod.toUpperCase();history.replaceState(null,'',BASE);abrirCamp()}}
+async function carregarPerfil(){const {data}=await SB.from('perfis').select('nome').eq('id',USER.id).maybeSingle();PERFIL=data||{nome:''};contaBtn()}
+function contaBtn(){const b=document.getElementById('conta'),c=document.getElementById('camps');if(!b)return;
+ b.hidden=!remoto();c.hidden=!USER;
+ b.innerHTML=USER?`<span class="av">${esc(((PERFIL&&PERFIL.nome)||USER.email||'?').slice(0,1).toUpperCase())}</span> ${esc((PERFIL&&PERFIL.nome)||'Minha conta')}`:'Entrar';
+ const st=document.getElementById('syncst');if(st){st.textContent=USER?syncMsg:'';st.hidden=!USER}}
+/* --- fichas na conta --- */
+function agendarSync(){if(!USER)return;clearTimeout(syncT);syncMsg='Salvando…';contaBtn();syncT=setTimeout(subirFicha,1500)}
+async function subirFicha(f){f=f||S;if(!USER)return;const dados=JSON.parse(JSON.stringify(f));delete dados.cloudId;
+ const row={nome:(f.nome||'').slice(0,80),dados};
+ let r;if(f.cloudId)r=await SB.from('fichas').update(row).eq('id',f.cloudId).select('id').maybeSingle();
+ if(!f.cloudId||(r&&!r.error&&!r.data))r=await SB.from('fichas').insert(row).select('id').single();
+ if(r.error){syncMsg='Não salvou na conta';contaBtn();return}
+ if(!f.cloudId){f.cloudId=r.data.id;try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}}
+ syncMsg='Salvo na conta';contaBtn()}
+async function baixarFichas(){const {data,error}=await SB.from('fichas').select('id,dados,atualizado_em,campanha_id').eq('dono_id',USER.id);if(error)return;
+ for(const r of data){const d=r.dados||{};if(!d.id)continue;d.cloudId=r.id;d.campanhaId=r.campanha_id;const loc=db.list[d.id];
+  if(!loc||!(loc.upd>Date.parse(r.atualizado_em)))db.list[d.id]=Object.assign(blank(),d)}
+ const sobe=Object.values(db.list).filter(x=>!x.cloudId&&(x.nome||x.cla));for(const f of sobe)await subirFicha(f);
+ if(db.list[S.id])S=db.list[S.id];try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}render();syncMsg='Salvo na conta';contaBtn()}
+/* --- janela de conta --- */
+const CT={tela:'entrar',msg:'',erro:'',codigo:'',email:''};
+function abrirModal(t,html){document.getElementById('contat').textContent=t;document.getElementById('cbody').innerHTML=html;const m=document.getElementById('contam');m.hidden=false;document.body.classList.add('modal-open');document.getElementById('contax').focus()}
+function fecharModal(){document.getElementById('contam').hidden=true;document.body.classList.remove('modal-open');clearInterval(painelT)}
+const aviso=()=>`${CT.erro?`<p class="cerro" role="alert">${esc(CT.erro)}</p>`:''}${CT.msg?`<p class="cok" role="status">${esc(CT.msg)}</p>`:''}`;
+function abrirConta(){if(USER&&CT.tela!=='novasenha'){abrirModal('Minha conta',`${aviso()}<p>Conectado como <b>${esc(USER.email)}</b>.</p>
+<form id="f-perfil" class="cform"><label>Seu nome (aparece para o mestre)<input type="text" name="nome" maxlength="60" value="${esc((PERFIL&&PERFIL.nome)||'')}" autocomplete="nickname"></label><button class="btn pri">Salvar nome</button></form>
+<p class="mut">Suas fichas ficam salvas na conta e aparecem em qualquer aparelho em que você entrar.</p>
+<div class="nav" style="justify-content:flex-start"><button class="btn" id="c-camps">Campanhas</button><button class="btn" id="c-sair">Sair da conta</button></div>`);return}
+ const t=CT.tela;const tabs=`<div class="seg" role="tablist"><button data-ctela="entrar" class="${t==='entrar'?'on':''}">Entrar</button><button data-ctela="criar" class="${t==='criar'?'on':''}">Criar conta</button></div>`;
+ const html=t==='novasenha'?`${aviso()}<form id="f-novasenha" class="cform"><label>Nova senha (mínimo 8 caracteres)<input type="password" name="senha" minlength="8" required autocomplete="new-password"></label><button class="btn pri">Salvar nova senha</button></form>`
+ :t==='esqueci'?`${aviso()}<p>Digite seu email. Mandamos um link para você criar uma senha nova.</p><form id="f-esqueci" class="cform"><label>Email<input type="email" name="email" required autocomplete="email"></label><button class="btn pri">Enviar link</button></form><button class="linkb" data-ctela="entrar">Voltar para entrar</button>`
+ :t==='criar'?`${tabs}${aviso()}<form id="f-criar" class="cform"><label>Seu nome<input type="text" name="nome" maxlength="60" required autocomplete="nickname"></label><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Senha (mínimo 8 caracteres)<input type="password" name="senha" minlength="8" required autocomplete="new-password"></label><button class="btn pri">Criar conta</button></form><p class="mut">Vamos mandar um email para confirmar que ele é seu. A conta só funciona depois de clicar no link.</p>`
+ :`${tabs}${aviso()}<form id="f-entrar" class="cform"><label>Email<input type="email" name="email" required autocomplete="email" value="${esc(CT.email||'')}"></label><label>Senha<input type="password" name="senha" required autocomplete="current-password"></label><button class="btn pri">Entrar</button></form><button class="linkb" data-ctela="esqueci">Esqueci a senha</button><p class="mut">Sem conta, a ferramenta continua funcionando: as fichas ficam só neste aparelho.</p>`;
+ abrirModal(t==='novasenha'?'Criar senha nova':'Sua conta',html)}
+const traduz=m=>/Invalid login/i.test(m)?'Email ou senha errados.':/Email not confirmed/i.test(m)?'Confirme seu email antes de entrar: procure o link na sua caixa de entrada.':/already registered/i.test(m)?'Já existe uma conta com esse email.':/rate limit|security purposes/i.test(m)?'Muitas tentativas. Espere um minuto e tente de novo.':/Password should/i.test(m)?'Senha fraca: use pelo menos 8 caracteres.':m;
+async function enviarForm(f){const v=Object.fromEntries(new FormData(f));if(v.email)CT.email=v.email;CT.erro='';CT.msg='';const btn=f.querySelector('button');btn.disabled=true;let r;
+ try{if(f.id==='f-entrar'){r=await SB.auth.signInWithPassword({email:v.email,password:v.senha});if(!r.error){CT.tela='entrar';fecharModal();return}}
+ else if(f.id==='f-criar'){r=await SB.auth.signUp({email:v.email,password:v.senha,options:{data:{nome:v.nome},emailRedirectTo:BASE}});if(!r.error){CT.tela='entrar';CT.msg='Conta criada. Abra o email que mandamos e clique no link para confirmar. Depois é só entrar.'}}
+ else if(f.id==='f-esqueci'){r=await SB.auth.resetPasswordForEmail(v.email,{redirectTo:BASE});if(!r.error)CT.msg='Se esse email tiver conta, o link chega em instantes.'}
+ else if(f.id==='f-novasenha'){r=await SB.auth.updateUser({password:v.senha});if(!r.error){CT.tela='entrar';CT.msg='Senha trocada. Você já está conectado.'}}
+ else if(f.id==='f-perfil'){r=await SB.from('perfis').update({nome:v.nome.trim().slice(0,60)}).eq('id',USER.id);if(!r.error){PERFIL={nome:v.nome.trim()};CT.msg='Nome salvo.';contaBtn()}}
+ else if(f.id==='f-ccriar'){r=await SB.rpc('criar_campanha',{p_nome:v.nome});if(!r.error)CT.msg=`Campanha criada. Código de convite: ${r.data.codigo}`;return abrirCamp()}
+ else if(f.id==='f-centrar'){r=await SB.rpc('entrar_campanha',{p_codigo:v.codigo});if(!r.error){CT.codigo='';CT.msg=r.data.status==='aprovado'?`Você já participa de ${r.data.nome}.`:`Pedido enviado para ${r.data.nome}. Agora é esperar o mestre aprovar.`}return abrirCamp()}
+ if(r&&r.error)CT.erro=traduz(r.error.message)}catch(e){CT.erro='Sem conexão. Tente de novo.'}
+ finally{btn.disabled=false}
+ if(f.id.startsWith('f-c'))abrirCamp();else abrirConta()}
+/* --- campanhas --- */
+async function abrirCamp(){if(!USER){CT.tela='entrar';CT.msg='Entre na sua conta para usar campanhas.';return abrirConta()}
+ abrirModal('Campanhas','<p class="mut">Carregando…</p>');
+ const {data:cs,error}=await SB.rpc('minhas_campanhas');if(error){CT.erro=traduz(error.message)}
+ const lista=cs||[];const mestre=lista.filter(c=>c.papel==='mestre');let pend={};
+ if(mestre.length){const {data:ps}=await SB.from('participantes').select('campanha_id,usuario_id,status,perfis(nome)').in('campanha_id',mestre.map(c=>c.campanha_id)).eq('status','pendente');(ps||[]).forEach(p=>(pend[p.campanha_id]=pend[p.campanha_id]||[]).push(p))}
+ const st={pendente:'Esperando o mestre aprovar',aprovado:'Participando',recusado:'Pedido recusado'};
+ const atual=S.campanhaId;
+ abrirModal('Campanhas',`${aviso()}<div class="g2"><div><h3>Entrar numa campanha</h3><form id="f-centrar" class="cform"><label>Código que o mestre passou<input type="text" name="codigo" required placeholder="NOITE-7K2Q" value="${esc(CT.codigo)}" autocapitalize="characters" style="text-transform:uppercase"></label><button class="btn pri">Pedir para entrar</button></form></div>
+<div><h3>Criar uma campanha (mestre)</h3><form id="f-ccriar" class="cform"><label>Nome da campanha<input type="text" name="nome" maxlength="80" required placeholder="Ex.: Sangue Sem Vítima"></label><button class="btn">Criar campanha</button></form></div></div>
+<h3>Minhas campanhas</h3>${lista.length?`<div class="clist">${lista.map(c=>`<div class="ccard"><div class="ch"><b>${esc(c.nome)}</b><span class="pill ${c.status==='aprovado'?'ok':c.status==='recusado'?'bad':''}">${c.papel==='mestre'?'Você é o mestre':st[c.status]}</span></div>
+${c.papel==='mestre'?`<p>Código de convite: <b class="cod">${esc(c.codigo)}</b></p><div class="chips"><button class="chip" data-ccopiar="${esc(c.codigo)}">Copiar link de convite</button><button class="chip" data-cnovo="${c.campanha_id}">Gerar código novo</button><button class="btn pri" data-cpainel="${c.campanha_id}" data-cnome="${esc(c.nome)}">Abrir painel do mestre</button></div>
+${(pend[c.campanha_id]||[]).length?`<p style="margin-top:10px"><b>Pedidos para entrar</b></p>${pend[c.campanha_id].map(p=>`<div class="prow"><span>${esc((p.perfis&&p.perfis.nome)||'Jogador sem nome')}</span><button class="btn pri" data-capr="${c.campanha_id}" data-cu="${p.usuario_id}">Aprovar</button><button class="btn" data-crec="${c.campanha_id}" data-cu="${p.usuario_id}">Recusar</button></div>`).join('')}`:'<p class="mut">Nenhum pedido esperando.</p>'}`
+ :c.status==='aprovado'?(atual===c.campanha_id?`<p class="cok">A ficha "${esc(S.nome||'sem nome')}" está nesta campanha. O mestre vê a ficha e as rolagens dela.</p><button class="chip" data-cdesv="1">Tirar a ficha desta campanha</button>`:`<button class="btn" data-cvinc="${c.campanha_id}">Usar a ficha "${esc(S.nome||'sem nome')}" nesta campanha</button>`):''}</div>`).join('')}</div>`:'<p class="mut">Você ainda não está em nenhuma campanha.</p>'}`)}
+async function acaoCamp(d){CT.erro='';CT.msg='';let r;
+ if(d.capr||d.crec)r=await SB.rpc('responder_participante',{p_campanha:d.capr||d.crec,p_usuario:d.cu,p_aprovar:!!d.capr});
+ if(d.cnovo){r=await SB.rpc('novo_codigo',{p_campanha:d.cnovo});if(!r.error)CT.msg='Código trocado. O antigo não funciona mais.'}
+ if(d.cvinc||d.cdesv){if(!S.cloudId)await subirFicha();S.campanhaId=d.cvinc||null;r=await SB.from('fichas').update({campanha_id:S.campanhaId}).eq('id',S.cloudId);save()}
+ if(r&&r.error)CT.erro=traduz(r.error.message);abrirCamp()}
+/* --- painel do mestre --- */
+let painelT=null;
+async function abrirPainel(id,nome){clearInterval(painelT);const desenha=async()=>{
+ const [{data:fs},{data:rs},{data:ps}]=await Promise.all([SB.from('fichas').select('id,nome,dados,atualizado_em,dono_id').eq('campanha_id',id).order('nome'),
+  SB.from('rolagens_sessao').select('personagem,descricao,dados,extras,sucessos,resultado,rolado_em,dificuldade').eq('campanha_id',id).order('rolado_em',{ascending:false}).limit(100),
+  SB.from('participantes').select('usuario_id,status,papel,perfis(nome)').eq('campanha_id',id)]);
+ const nomeDe=u=>{const p=(ps||[]).find(x=>x.usuario_id===u);return p&&p.perfis&&p.perfis.nome||'jogador'};
+ if(document.getElementById('contam').hidden)return clearInterval(painelT);
+ abrirModal('Painel do mestre: '+nome,`<p class="mut">Você vê as fichas e as rolagens desta campanha, mas não pode alterá-las. Atualiza sozinho a cada 15 segundos.</p><div class="g2"><div><h3>Fichas (${(fs||[]).length})</h3>${(fs||[]).map(f=>`<details class="ccard"><summary><b>${esc(f.nome||'Sem nome')}</b>&nbsp;<small class="mut">de ${esc(nomeDe(f.dono_id))}</small></summary><pre class="out">${esc(textoDe(f.dados))}</pre></details>`).join('')||'<p class="mut">Nenhum jogador ligou uma ficha ainda.</p>'}
+<p class="mut">Jogadores aprovados: ${(ps||[]).filter(p=>p.status==='aprovado'&&p.papel==='jogador').map(p=>esc(p.perfis&&p.perfis.nome||'sem nome')).join(', ')||'nenhum'}.</p></div>
+<div><h3>Rolagens</h3><ol class="rlist">${(rs||[]).map(r=>`<li><b>${r.resultado==='sucesso'?r.sucessos+' suc.':r.resultado}</b> · ${esc(r.personagem||'?')}: ${esc(r.descricao)} <small>[${r.dados.join(' ')}${r.extras.length?' + '+r.extras.join(' '):''}] · ${new Date(r.rolado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></li>`).join('')||'<li class="mut">Nenhuma rolagem ainda.</li>'}</ol><p class="mut" style="font-size:13px">Todas foram sorteadas no servidor: ninguém consegue escolher o resultado.</p></div></div>
+<button class="btn" data-cvoltar="1">Voltar para campanhas</button>`)};
+ await desenha();painelT=setInterval(desenha,15000)}
+function textoDe(d){const old=S;try{S=Object.assign(blank(),d);return texto()}catch(e){return 'Não deu para mostrar esta ficha.'}finally{S=old}}
+document.getElementById('contam').addEventListener('click',e=>{if(e.target.id==='contam')fecharModal()});
+document.getElementById('contam').addEventListener('submit',e=>{e.preventDefault();enviarForm(e.target)});
 function setClan(id){S.cla=id;const ok=discs();for(const k of Object.keys(S.disc))if(!ok.includes(k))delete S.disc[k];for(const k of Object.keys(S.b.disc))if(!ok.includes(k))delete S.b.disc[k];if(nos()){delete S.attr.apa;delete S.b.attr.apa}}
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.go!==undefined)return go(d.go);
@@ -897,6 +1008,15 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
   return change(()=>{if(c==='hum'||c==='fdv'){S.b[c]+=dl;return}const o=m==='b'?S.b[c]:S[c];o[k]=(o[k]||0)+dl;if(!o[k])delete o[k];
    if(c==='hab'&&m==='f'&&dl<0&&habVal(k)>5)S.b.hab[k]--})}
  if(b.id==='rolar')return change(()=>S.sangue=1+Math.floor(Math.random()*10));
+ if(b.id==='conta'){CT.erro='';CT.msg='';return abrirConta()}
+ if(b.id==='camps'||b.id==='c-camps'){CT.erro='';CT.msg='';return abrirCamp()}
+ if(b.id==='contax')return fecharModal();
+ if(b.id==='c-sair'){SB.auth.signOut();return fecharModal()}
+ if(d.ctela){CT.tela=d.ctela;CT.erro='';CT.msg='';return abrirConta()}
+ if(d.ccopiar){const l=BASE+'?entrar='+d.ccopiar;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>{b.textContent='Link copiado'},()=>{b.textContent=l});return}
+ if(d.capr||d.crec||d.cnovo||d.cvinc||d.cdesv)return acaoCamp(d);
+ if(d.cpainel)return abrirPainel(d.cpainel,d.cnome);
+ if(d.cvoltar){clearInterval(painelT);return abrirCamp()}
  if(d.dice)return openDice();
  if(b.id==='dicex')return closeDice();
  if(b.id==='d-roll')return doRoll();
@@ -931,10 +1051,10 @@ document.getElementById('sr').addEventListener('click',e=>{e.stopPropagation();c
 const setBar=()=>{document.documentElement.style.setProperty('--barh',document.getElementById('topbar').offsetHeight+'px');arrows()};
 addEventListener('resize',setBar);new ResizeObserver(setBar).observe(document.getElementById('topbar'));
 const mq=matchMedia('(max-width:900px)');mq.addEventListener?.('change',e=>{if(!e.matches)document.body.classList.remove('sheet-open')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();if(!document.getElementById('dicem').hidden)return closeDice();document.body.classList.remove('sheet-open')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('arqm').hidden)return closeArq();if(!document.getElementById('dicem').hidden)return closeDice();if(!document.getElementById('contam').hidden)return fecharModal();document.body.classList.remove('sheet-open')}});
 document.documentElement.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);
 Object.values(db.list).forEach(x=>{if(!x.v2){if(x.step>=2)x.step++;x.v2=1}if(!x.v3){if(x.step>=2)x.step++;x.v3=1}});
-S=db.list[db.cur]||blank();if(S.step>=STEPS.length)S.step=STEPS.length-1;save();render();
+S=db.list[db.cur]||blank();if(S.step>=STEPS.length)S.step=STEPS.length-1;save();render();iniciarConta();
 }
 </script>
 </body>
