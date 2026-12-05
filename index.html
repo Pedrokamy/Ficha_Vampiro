@@ -350,7 +350,7 @@ body.jogo main.wide{max-width:1320px}
 .fvp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0;font-size:14px}.fvp>span:first-child{width:92px;color:var(--mut)}.fvp small{color:var(--mut)}.box.sqk i{width:14px;height:14px;border:1.5px solid var(--dot);display:inline-block;margin-right:2px}.box.sqk i.f{background:var(--rose);border-color:var(--rose)}
 .hb i.a{background:var(--red2);border-color:var(--red)}.hb i.l{background:#3a1d23}
 .pedbar{position:sticky;top:0;z-index:55;background:var(--err-bg);border-bottom:2px solid var(--red);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.pedbar[hidden]{display:none}
+.pedbar[hidden]{display:none}.pedr{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.pedr .chk{display:inline-flex;gap:6px;align-items:center;font-size:14px}
 .mesa{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
 @media(min-width:1000px){.mesa{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}.mesa>aside{position:sticky;top:calc(var(--barh,60px) + 12px)}}
 .mesa>aside h3:first-child{margin-top:0}
@@ -1267,7 +1267,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
   if(d.aju)return abrirAjuste(d.aju);
   if(d.xpc)return confirmaXP(d.xpc,d.xpk);
   if(d.xpok)return comprarXP(d.xpok,d.xpk);
-  if(d.ped)return abrirPedido(d.ped);
+  if(d.ped){const c=document.querySelector(`[data-pedfv="${CSS.escape(d.ped)}"]`);return abrirPedido(d.ped,!!(c&&c.checked))}
   if(b.id==='d-pedx'){DS.pedido=null;DS.err='';return diceUI()}
   if(b.id==='travar')return travar(b);if(b.id==='travcanc')return cancelarTrava();
   if(b.id==='destravar')return destravar();
@@ -1548,9 +1548,9 @@ async function editarPedido(id,b){const f=db.list[id];if(!f)return;b&&(b.disable
  f.status='ativa';S=f;HOME=null;S.step=STEPS.length-1;save();render();window.scrollTo({top:0})}
 const descTeste=p=>`${srcName(p.atributo)}${p.habilidade?' + '+srcName(p.habilidade):''}, dificuldade ${p.dificuldade}`;
 function pedBar(){const el=document.getElementById('pedbar');if(!el)return;const l=GM?[]:PED;if(!l.length){el.hidden=true;el.innerHTML='';return}
- el.hidden=false;el.innerHTML=l.slice(0,3).map(p=>{const f=Object.values(db.list).find(x=>x.cloudId===p.ficha_id);return `<span><b>O mestre pediu um teste</b>${f?' ('+esc(f.nome||'sua ficha')+')':''} de ${esc(descTeste(p))}.${p.texto?' “'+esc(p.texto)+'”':''}</span><button class="btn pri" data-ped="${p.id}">Rolar agora</button>`}).join('')}
-function abrirPedido(id){const p=PED.find(x=>x.id===id);if(!p)return;const f=Object.values(db.list).find(x=>x.cloudId===p.ficha_id);if(f&&f.id!==S.id){S=f;save()}HOME=null;if(GM)sairGM();
- DS.src=p.atributo;DS.sec=p.habilidade||'';DS.dif=p.dificuldade;DS.mod=0;DS.fv=false;DS.pedido=p;DS.spec=!!specOf();JG.tab='dados';JG.aj='pedido';render();window.scrollTo({top:0})}
+ el.hidden=false;el.innerHTML=l.slice(0,3).map(p=>{const f=Object.values(db.list).find(x=>x.cloudId===p.ficha_id);return `<span><b>O mestre pediu um teste</b>${f?' ('+esc(f.nome||'sua ficha')+')':''} de ${esc(descTeste(p))}.${p.texto?' “'+esc(p.texto)+'”':''}</span><span class="pedr"><label class="chk"><input type="checkbox" data-pedfv="${p.id}"> +1 sucesso (gasta 1 Força de Vontade)</label><button class="btn pri" data-ped="${p.id}">Rolar agora</button></span>`}).join('')}
+function abrirPedido(id,fv){const p=PED.find(x=>x.id===id);if(!p)return;const f=Object.values(db.list).find(x=>x.cloudId===p.ficha_id);if(f&&f.id!==S.id){S=f;save()}HOME=null;if(GM)sairGM();
+ DS.src=p.atributo;DS.sec=p.habilidade||'';DS.dif=p.dificuldade;DS.mod=0;DS.fv=false;DS.pedido=p;DS.fv=!!fv&&EST().fdv>0;DS.spec=!!specOf();DS.err='';JG.aj='pedido';if(S.travada){JG.tab='ficha';render();document.body.classList.add('rol-open');return doRoll()}JG.tab='dados';render();window.scrollTo({top:0})}
 /* --- histórico do jogador (servidor, 6 h) --- */
 let HSV={ficha:null,l:[]};
 async function carregarHist(){if(!USER||!V11||!S.cloudId)return;const id=S.cloudId;const {data}=await SB.from('rolagens_sessao').select('descricao,dados,extras,sucessos,resultado,rolado_em,dificuldade').eq('ficha_id',id).order('rolado_em',{ascending:false}).limit(30);
