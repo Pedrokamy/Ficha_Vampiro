@@ -1,0 +1,30 @@
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  banco:
+    name: Banco (Postgres local, migrações + asserções)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres 16 do runner no PATH
+        run: echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - run: tests/db/run.sh
+
+  navegador:
+    name: Navegador (Playwright + Supabase falso)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/e2e/run.js
