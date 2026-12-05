@@ -6,7 +6,7 @@ Não é material oficial do World of Darkness. Publicada sob o [acordo Dark Pack
 
 Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.
 
-## Rolagem de dados e registro para o Narrador
+## Rolagem de dados e registro para o mestre
 
 O botão **Rolar** abre o rolador de d10 (Vampiro 3ª ed.: dificuldade, 1 cancela sucesso, falha crítica, especialização rola os 10 de novo, Força de Vontade dá +1 sucesso).
 
