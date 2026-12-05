@@ -648,7 +648,7 @@ function stepState(id){
  if(id==='his')return S.nome&&HQ.filter(x=>S.q[x[0]]).length>=3?'ok':'';
  if(id==='toq')return S.sangue?'ok':'';
  return '';}
-function dots(n,base,max=5,zero){let h='';for(let i=1;i<=max;i++)h+=`<i class="${i<=base?'f':i<=n?'b':''}${zero&&!n?' z':''}"></i>`;return `<span class="dots" aria-label="${n} de ${max}">${h}</span>`}
+function dots(n,base,max=5,zero){let h='';for(let i=1;i<=max;i++)h+=`<i class="${i<=base?'f':i<=n?'b':''}${zero&&!n?' z':''}"></i>`;return `<span class="dots" aria-label="${+n||0} de ${max}">${h}</span>`}
 function ctl(cat,k,mode,canDec,canInc,label){return `<div class="ctl"><button data-a="dec" data-c="${cat}" data-k="${k}" data-m="${mode}" ${canDec?'':'disabled'} aria-label="Tirar ponto">−</button>${label}<button data-a="inc" data-c="${cat}" data-k="${k}" data-m="${mode}" ${canInc?'':'disabled'} aria-label="Pôr ponto">+</button></div>`}
 function canInc(cat,k,m){
  const L=15-bonusUsed();
@@ -862,7 +862,8 @@ ${c?`<h4>Fraqueza</h4><p style="font-size:14px;margin:0">${c[4]}${S.presa?' Pres
 
 function paradas(){const A=attrVal,Hb=habVal,par=(a,h)=>A(a)+Hb(h);const fort=discVal('for'),pot=discVal('pot'),rap=discVal('rap');const dd=n=>n===1?'1 dado':n+' dados';
  const r=[['Iniciativa','1d10 + '+(A('des')+A('rac')),'Destreza + Raciocínio, soma ao dado'],
- ['Soco ou mordida',dd(par('des','bri')),'Destreza + Briga. Dano: '+dd(A('for'))+(pot?` + ${pot} ${pot===1?'sucesso':'sucessos'} de Potência`:'')],
+ ['Soco',dd(par('des','bri')),'Destreza + Briga. Dano contusivo: '+dd(A('for'))+(pot?` + ${pot} ${pot===1?'sucesso':'sucessos'} de Potência`:'')],
+ ['Mordida',dd(par('des','bri')),'Destreza + Briga, só depois de agarrar. Dano agravado: '+dd(A('for')+1)+(pot?` + ${pot} ${pot===1?'sucesso':'sucessos'} de Potência`:'')],
  ['Faca, taco',dd(par('des','bra')),'Destreza + Armas Brancas. Dano: Força + arma'],
  ['Tiro',dd(par('des','fog')),'Destreza + Armas de Fogo'],
  ['Desviar',dd(par('des','esq')),'Destreza + Esquiva'],
@@ -873,9 +874,9 @@ function paradas(){const A=attrVal,Hb=habVal,par=(a,h)=>A(a)+Hb(h);const fort=di
  ['Perceber mentira',dd(par('per','emp')),'Percepção + Empatia'],
  ['Andar sem ser visto',dd(par('des','fur')),'Destreza + Furtividade'],
  ['Investigar',dd(par('per','inv')),'Percepção + Investigação'],
- ['Resistir ao frenesi',dd(virVal('auto')),'Autocontrole (nunca mais dados que o sangue atual); 5 sucessos somados'+(S.cla==='bru'?'; Brujah: +2 na dificuldade':'')],
- ['Encarar fogo ou sol',dd(virVal('cor')),'Coragem; 5 sucessos somados'],
- ['Depois de um pecado',dd(virVal('cons')),'Consciência, dificuldade 8']];
+ ['Resistir ao frenesi',dd(Math.min(virVal('auto'),hum())),'Autocontrole (nunca mais dados que a Humanidade); 5 sucessos somados'+(S.cla==='bru'?'; Brujah: +2 na dificuldade':'')],
+ ['Encarar fogo ou sol',dd(Math.min(virVal('cor'),hum())),'Coragem (nunca mais dados que a Humanidade); 5 sucessos somados'],
+ ['Depois de um pecado',dd(Math.min(virVal('cons'),hum())),'Consciência, dificuldade 8 (nunca mais dados que a Humanidade)']];
  if(rap)r.push(['Rapidez','+'+dd(rap),'Em testes de Destreza; gaste sangue para ações extras']);
  return r}
 function buildPdf(J){const doc=new J({unit:'mm',format:'a4'});const W=210,M=12,CW=W-2*M;
@@ -1257,7 +1258,7 @@ async function acaoGM(d){if(!d.ok&&d.gnovo){return abrirModal('Gerar código nov
  if(d.gnovo){r=await SB.rpc('novo_codigo',{p_campanha:GM.id});if(!r.error){GM.codigo=r.data;GM.msg='Código trocado. O antigo não funciona mais.'}}
  else r=await SB.rpc('responder_participante',{p_campanha:GM.id,p_usuario:d.gapr||d.grec,p_aprovar:!!d.gapr});
  if(r&&r.error){GM.erro=1;GM.msg=traduz(r.error.message)}render()}
-function textoDe(d){const old=S;try{S=Object.assign(blank(),migraQ(d));return texto()}catch(e){return 'Não deu para mostrar esta ficha. Recarregue a página. Se continuar, a ficha pode ter sido excluída.'}finally{S=old}}
+function textoDe(d){const old=S;try{S=fichaSegura(d);return texto()}catch(e){return 'Não deu para mostrar esta ficha. Recarregue a página. Se continuar, a ficha pode ter sido excluída.'}finally{S=old}}
 document.getElementById('contam').addEventListener('click',e=>{if(e.target.id==='contam')fecharModal()});
 document.getElementById('contam').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='f-ajuste')return enviarAjuste(e.target);if(e.target.id==='f-gfren')return renomearFicha(e.target);enviarForm(e.target)});
 document.getElementById('contam').addEventListener('input',e=>{if(e.target.closest('#f-ajuste'))custoCura()});
@@ -1374,10 +1375,10 @@ const HABA={pro:'per',esp:'des',bri:'des',esq:'des',emp:'per',exp:'car',inti:'ma
 const ATTRL=Object.values(ATTR).flatMap(g=>g.t),HABL=Object.values(HAB).flatMap(g=>g.t);
 const PEN=[0,0,1,1,2,2,5,99];
 const VITN=['Escoriado','Machucado','Ferido','Ferido gravemente','Espancado','Aleijado','Incapacitado'];
-function EST(){const e=S.estado=S.estado||{};if(e.sangue==null)e.sangue=S.sangue||0;if(e.fdv==null)e.fdv=fdv();if(!e.dano||typeof e.dano!=='object')e.dano={};for(const k of['c','l','a'])e.dano[k]=Math.max(0,+e.dano[k]||0);return e}
+function EST(){const e=S.estado=S.estado||{};if(e.sangue==null)e.sangue=S.sangue||0;if(e.fdv==null)e.fdv=fdv();e.sangue=Math.max(0,Math.floor(+e.sangue)||0);e.fdv=Math.max(0,Math.floor(+e.fdv)||0);if(!e.dano||typeof e.dano!=='object')e.dano={};for(const k of['c','l','a'])e.dano[k]=Math.max(0,+e.dano[k]||0);return e}
 const danoN=()=>{const d=EST().dano;return Math.min(7,d.c+d.l+d.a)};
 const penal=()=>PEN[danoN()];
-const comFicha=(d,fn)=>{const old=S;try{S=Object.assign(blank(),migraQ(d));return fn()}finally{S=old}};
+const comFicha=(d,fn)=>{const old=S;try{S=fichaSegura(d);return fn()}finally{S=old}};
 const fichaNome=f=>esc((f&&(f.nome||(f.dados&&f.dados.nome)))||'Sem nome');
 const STF={pendente:'Esperando o mestre',ativa:'Na campanha',exclusao_pendente:'Exclusão pendente',trava_pendente:'Esperando o mestre colocar em jogo'};
 let JG={tab:'ficha',aj:'rolar'};
@@ -1451,7 +1452,7 @@ function fichaJogo(ro){const c=clan(),g=geracao(),e=EST();
  const hb=`<div class="hb" aria-label="Vitalidade: ${n} de 7 níveis de dano">${VITN.map((v,i)=>`<i class="${cx[i]||''}" title="${v}">${cx[i]==='a'?'✱':cx[i]==='l'?'X':cx[i]==='c'?'/':''}</i>`).join('')}</div>`;
  const pen=n?`${VITN[n-1]}${n===7?': não pode agir':PEN[n]?`: −${PEN[n]} dado${PEN[n]>1?'s':''}`:': sem penalidade'}`:'Sem dano';
  const ds=discs().filter(k=>discVal(k));
- const cntl=`<div class="cntl"><span><b>Sangue</b> ${e.sangue}<small>/${GEN[g][0]}</small></span><span><b>FV</b> ${e.fdv}<small>/${fdv()}</small></span><span><b>Vitalidade</b> ${hb}<small>${pen}</small></span></div>`;
+ const cntl=`<div class="cntl"><span><b>Sangue</b> ${+e.sangue||0}<small>/${GEN[g][0]}</small></span><span><b>FV</b> ${+e.fdv||0}<small>/${fdv()}</small></span><span><b>Vitalidade</b> ${hb}<small>${pen}</small></span></div>`;
  return `<div class="who jw"><span><u>Clã</u>${c?c[1]:'—'}</span><span><u>Geração</u>${g}ª</span><span><u>Natureza</u>${esc(S.nat)||'—'}</span><span><u>Comportamento</u>${esc(S.com)||'—'}</span><span><u>Conceito</u>${esc(S.conceito)||'—'}</span><span><u>Jogador</u>${esc(S.jogador)||'—'}</span></div>
 ${ro?cntl:`<div class="cnts"><div class="cnt3"><b>Sangue</b> <small class="mut">reserva atual</small><div class="pm"><b class="v">${e.sangue}</b><small>de ${GEN[g][0]} (máximo pela Geração) · gasta até ${GEN[g][1]} por turno</small></div><div class="pm pmb">${bt('sangue-','Gastar')}${bt('sangue+','Ganhar')}</div></div>
 <div class="cnt3"><b>Força de Vontade</b><div class="fvp"><span>Permanente</span>${dots(fdv(),fdv(),10)}<small>${fdv()}: o máximo</small></div><div class="fvp"><span>Temporária</span><span class="box sqk">${Array.from({length:fdv()},(_,i)=>`<i class="${i<e.fdv?'f':''}"></i>`).join('')}</span><small>${e.fdv} para gastar</small></div><div class="pm pmb">${bt('fdv-','Gastar')}${bt('fdv+','Recuperar')}</div></div>
@@ -1613,6 +1614,11 @@ function limpaFicha(o){if(!o||typeof o!=='object'||Array.isArray(o))throw new Er
  const esp=own(o,'esp');if(esp&&typeof esp==='object')[...KS.attr.map(k=>'a'+k),...KS.hab.map(k=>'h'+k)].forEach(k=>{const t=T(own(esp,k),60);if(t)f.esp[k]=t});
  const q=own(o,'q');if(q&&typeof q==='object'){const m={};Object.keys(q).slice(0,40).forEach(k=>{if(typeof q[k]==='string')m[k]=q[k]});migraQ({q:m});HQ.forEach(([id])=>{const t=T(m[id],1000);if(t)f.q[id]=t})}
  f.step=STEPS.length-1;return f}
+/* ficha vinda de outra conta (mestre vendo jogador): só números, textos e escolhas válidas chegam ao HTML */
+function limpaEstado(e){e=e&&typeof e==='object'&&!Array.isArray(e)?e:{};const N=(x,max)=>{x=Math.floor(+x);return x>=0?Math.min(max,x):0},d=e.dano&&typeof e.dano==='object'?e.dano:{},r={dano:{c:N(d.c,7),l:N(d.l,7),a:N(d.a,7)},torpor:e.torpor===true,morte:e.morte===true};if(e.sangue!=null)r.sangue=N(e.sangue,50);if(e.fdv!=null)r.fdv=N(e.fdv,10);return r}
+function fichaSegura(d){d=d&&typeof d==='object'&&!Array.isArray(d)?d:{};const L=limpaFicha(d),T=x=>typeof x==='string'?x:'',txt=o=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const[k,x]of Object.entries(o))if(typeof x==='string')r[k]=x;return r};
+ const f=Object.assign(blank(),migraQ(d));for(const k of['nat','com','cla','attr','hab','disc','antec','virt','b','x','sangue','pa','ph'])f[k]=L[k];
+ for(const k of['nome','jogador','conceito','presa'])f[k]=T(d[k]);f.esp=txt(d.esp);f.q=txt(d.q);f.estado=limpaEstado(d.estado);return f}
 window.vtmLerFicha=f=>lerArquivoFicha(f);
 async function lerArquivoFicha(file){if(!file)throw new Error('nenhum arquivo');if(file.size>3e6)throw new Error('arquivo grande demais');
  const buf=await file.arrayBuffer();const txt=new TextDecoder('latin1').decode(buf);
@@ -1634,7 +1640,7 @@ function feedHTML(){const lim=Date.now()-6*36e5,ab=MESA.ped.filter(p=>p.status==
 const trChaves=t=>String(t||'').replace(/\b(attr|hab|disc|virt|vir|antec|hum|fdv):([a-z_]*)/g,(m,c,k)=>{try{return nomeCat(c==='vir'?'virt':c,k)}catch(e){return m}}).replace(/\(dif\. (\d+)\)/g,'(dificuldade $1)');
 function logHTML(){const l=MESA.log.filter(x=>GM.logf!=='fav'||x.favorito);return `<div class="chips" style="margin-bottom:6px"><button class="chip ${GM.logf!=='fav'?'on':''}" data-glogf="todos">Todos</button><button class="chip ${GM.logf==='fav'?'on':''}" data-glogf="fav">Favoritos (${MESA.log.filter(x=>x.favorito).length} de 100)</button></div><ul class="loglist">${l.map(x=>`<li><button class="star ${x.favorito?'on':''}" data-gfav="${x.id}" data-v="${x.favorito?0:1}" aria-label="${x.favorito?'Tirar dos favoritos':'Favoritar'}" aria-pressed="${!!x.favorito}">★</button><span>${esc(trChaves(x.texto))} <small class="mut">${quando(x.criado_em)}</small></span></li>`).join('')||'<li class="mut">Nada por aqui.</li>'}</ul><p class="mut" style="font-size:12px">Guarda os 100 eventos mais recentes. Os favoritados ficam até a campanha ser excluída (até 100).</p>`}
 function cardFicha(f){const d=Object.assign({},f.dados||{},{estado:f.estado||{}});const dest=GM.dest===f.id;
- const mini=comFicha(d,()=>{const e=EST();return `<span><u>Clã</u> ${clan()?clan()[1]:'Sem clã'}</span><span><u>Sangue</u> ${e.sangue} de ${GEN[geracao()][0]}</span><span><u>Força de Vontade</u> ${e.fdv} de ${fdv()}</span><span><u>Vitalidade</u> ${danoN()?VITN[danoN()-1]:'Sem dano'}</span>`});
+ const mini=comFicha(d,()=>{const e=EST();return `<span><u>Clã</u> ${clan()?clan()[1]:'Sem clã'}</span><span><u>Sangue</u> ${+e.sangue||0} de ${GEN[geracao()][0]}</span><span><u>Força de Vontade</u> ${+e.fdv||0} de ${fdv()}</span><span><u>Vitalidade</u> ${danoN()?VITN[danoN()-1]:'Sem dano'}</span>`});
  const xs=V11?saldoF(f.id):0;
  return `<div class="fcard${dest?' dest':''}" id="fc-${f.id}"><button class="fh" data-gdest="${f.id}" aria-expanded="${dest}"><span><b>${esc(nomeU(f.dono_id))}</b> · ${fichaNome(f)}</span><span class="mut">${f.status==='exclusao_pendente'?'<span class="pill bad">Exclusão pendente</span> ':''}${V11?xs+' XP':''} ${dest?'▲':'▼'}</span></button>
 <div class="fmini">${mini}</div>${dest?`<div class="fbody">${f.travada===false?'<p class="mut">Esta ficha ainda está em criação.</p>':''}${comFicha(d,()=>fichaJogo(true))}${V11?`<h4 class="bh" style="margin-top:14px">Experiência</h4>${xpHist(MESA.xp.filter(x=>x.ficha_id===f.id),anulaveis(f.id))}`:''}</div>`:''}</div>`}
