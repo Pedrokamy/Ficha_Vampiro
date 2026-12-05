@@ -1028,9 +1028,9 @@ function telaApr(){if(XPD.ficha!==S.cloudId){carregarXP();return `${head('Aprimo
  const outras=Object.keys(DISC).filter(k=>!discs().includes(k)||S.cla==='cai');
  return `${head('Aprimorar',pill('Você tem '+sd+' XP.',sd>0?0:1))}${XPD.erro?`<p class="cerro">${XPD.erro}</p>`:''}${JG.msg?`<p class="${JG.erro?'cerro':'cok'}" role="status">${esc(JG.msg)}</p>`:''}
 <p>Gaste XP para subir as características do personagem. O custo de cada ponto aparece ao lado da característica. Para subir dois pontos, compre um de cada vez. O mestre vê cada compra e pode anular uma delas.</p><p class="mut">Antecedentes não se compram com XP. Só o mestre concede. <button class="linkb" data-jtab="ajuda">Como funciona o custo</button></p>
-<h3>Atributos</h3><div class="g3 jg3">${Object.values(ATTR).map(g=>`<div>${g.t.map(t=>it('attr',t[0],t[1])).join('')}</div>`).join('')}</div>
-<h3>Habilidades</h3><div class="g3 jg3">${Object.values(HAB).map(g=>`<div>${g.t.map(t=>it('hab',t[0],t[1])).join('')}</div>`).join('')}</div>
-<div class="g3 jg3"><div><h3>Disciplinas${S.cla==='cai'?'':' do clã'}</h3>${(S.cla==='cai'?[]:discs()).map(k=>it('disc',k,DISC[k][0])).join('')}${S.cla==='cai'?outras.map(k=>it('disc',k,DISC[k][0])).join(''):`<details><summary>Fora do clã (custo maior)</summary>${outras.map(k=>it('disc',k,DISC[k][0])).join('')}</details>`}</div>
+<h3>Atributos</h3><div class="g3 jg3 jxp">${Object.values(ATTR).map(g=>`<div>${g.t.map(t=>it('attr',t[0],t[1])).join('')}</div>`).join('')}</div>
+<h3>Habilidades</h3><div class="g3 jg3 jxp">${Object.values(HAB).map(g=>`<div>${g.t.map(t=>it('hab',t[0],t[1])).join('')}</div>`).join('')}</div>
+<div class="g3 jg3 jxp"><div><h3>Disciplinas${S.cla==='cai'?'':' do clã'}</h3>${(S.cla==='cai'?[]:discs()).map(k=>it('disc',k,DISC[k][0])).join('')}${S.cla==='cai'?outras.map(k=>it('disc',k,DISC[k][0])).join(''):`<details><summary>Fora do clã (custo maior)</summary>${outras.map(k=>it('disc',k,DISC[k][0])).join('')}</details>`}</div>
 <div><h3>Virtudes</h3>${VIR.map(x=>it('virt',x[0],x[1])).join('')}<p class="mut" style="font-size:13px">Comprar Virtude não muda Humanidade nem Força de Vontade.</p></div>
 <div><h3>Humanidade e Força de Vontade</h3>${it('hum','x','Humanidade')}${it('fdv','x','Força de Vontade')}</div></div>
 <h3>Histórico de experiência</h3>${xpHist(XPD.l)}`}
@@ -1192,7 +1192,7 @@ function cardFicha(f){const d=Object.assign({},f.dados||{},{estado:f.estado||{}}
 <div class="fmini">${mini}</div>${dest?`<div class="fbody">${f.travada===false?'<p class="mut">Esta ficha ainda está em criação.</p>':''}${comFicha(d,()=>{ENX=true;try{return fichaJogo(true)}finally{ENX=false}})}${V11?`<h4 class="bh" style="margin-top:14px">Experiência</h4>${xpHist(MESA.xp.filter(x=>x.ficha_id===f.id),anulaveis(f.id))}`:''}</div>`:''}</div>`}
 const GPA=[['xp','XP'],['bonus','Bônus'],['estado','Contadores'],['teste','Pedir teste']];
 function gmPainel(fs){if(!V11||!fs.length)return '';const a=GM.pa||'xp';if(!fs.some(f=>f.id===GM.pf))GM.pf=a==='xp'?'*':fs[0].id;if(a!=='xp'&&GM.pf==='*')GM.pf=fs[0].id;
- const para=`<label class="gpp">Para<select class="in" name="fid">${a==='xp'?`<option value="*"${GM.pf==='*'?' selected':''}>Mesa toda</option>`:''}${fs.map(f=>`<option value="${f.id}"${GM.pf===f.id?' selected':''}>${esc(nomeU(f.dono_id))} · ${fichaNome(f)}</option>`).join('')}</select></label>`;
+ const para=`<label class="gpp">Para<select class="in" name="fid">${a==='xp'?`<option value="*"${GM.pf==='*'?' selected':''}>Mesa toda</option>`:''}${fs.map(f=>`<option value="${f.id}"${GM.pf===f.id?' selected':''}>${fichaNome(f)} · ${esc(nomeU(f.dono_id))}</option>`).join('')}</select></label>`;
  const mot=(ph,mx)=>`<label class="gpm">Motivo<input type="text" name="motivo" maxlength="${mx||200}" placeholder="${ph}"></label>`;
  const corpo={xp:`${para}<label class="gpn">XP<input type="number" name="valor" min="1" max="50" value="1" required></label>${mot('Ex.: Sessão 3')}<button class="btn pri">Enviar XP</button>`,
   bonus:`${para}<label>Característica<select class="in" name="alvo">${OPTB()}</select></label>${mot('Ex.: treino com o mentor')}<span class="gpb"><button class="btn pri" name="d" value="1">+1</button><button class="btn" name="d" value="-1">−1</button></span>`,

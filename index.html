@@ -417,6 +417,19 @@ input[type=number]{width:100%;min-height:40px;font-size:16px;background:var(--bg
 .habx .tr.rc .nm b::after{content:"combina";font:600 11px "Source Sans 3",sans-serif;color:var(--ok);border:1px solid var(--ok-line);border-radius:8px;padding:0 6px;flex:none}
 .habx.d2 .tr .nm small{white-space:normal}
 @media(max-width:600px){.habx .tr .ctl button{width:36px;height:36px}.habx .tr .dots i{width:12px;height:12px}}
+/* sem texto cortado (auditoria 05/12) */
+.jr{flex-wrap:wrap;row-gap:2px}
+.jr>span:first-child{flex:1 0 auto;max-width:100%;overflow:visible;text-overflow:clip}
+.jxp{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.cntl b{flex:none}.cntl span{flex-wrap:wrap}
+.habx .tr{grid-template-rows:auto auto auto}
+.habx .tr .nm small,.habx .tr .fun{white-space:normal;overflow:visible;text-overflow:clip}
+@media(max-width:420px){.habx .grp h3{font-size:18px;overflow:visible;text-overflow:clip}}
+.of-f span{white-space:normal;overflow:visible;text-overflow:clip}
+body.compacto header.hero h1{white-space:normal}
+body.compacto header.hero h1 .k{display:block;margin:0 0 2px;vertical-align:0}
+body.compacto header.hero h1 em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpp select{min-width:14em}
 </style>
 </head>
 <body>
