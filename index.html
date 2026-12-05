@@ -430,6 +430,15 @@ body.compacto header.hero h1{white-space:normal}
 body.compacto header.hero h1 .k{display:block;margin:0 0 2px;vertical-align:0}
 body.compacto header.hero h1 em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gpp select{min-width:14em}
+/* botões que abrem/fecham com cara de botão e estado visível (auditoria 05/12) */
+details:not(.dica):not(.rmaj)>summary{display:inline-flex;width:auto;gap:8px;padding:0 16px;min-height:40px;border:1px solid var(--line);border-radius:20px;background:var(--panel2);font-weight:600;list-style:none;margin:6px 0}
+details:not(.dica)>summary::-webkit-details-marker{display:none}
+details:not(.dica):not(.rmaj)>summary:hover,details:not(.dica):not(.rmaj)>summary:focus-visible{border-color:var(--rose)}
+details[open]:not(.dica):not(.rmaj)>summary{background:var(--panel);border-color:var(--rose)}
+details:not(.dica)>summary::after{content:"▾";font-size:.9em;transition:transform .15s}
+.rmaj>summary{list-style:none;gap:8px}
+details[open]:not(.dica)>summary::after{transform:rotate(180deg)}
+summary .sf,details[open]>summary .sa{display:none}details[open]>summary .sf{display:inline}
 </style>
 </head>
 <body>
