@@ -344,6 +344,7 @@ body.jogo main.wide{max-width:1320px}
 .cnts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:8px 0 16px}
 .cnt3{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
 .cnt3 .pmb{margin-top:auto;padding-top:10px;justify-content:center;gap:10px;flex-wrap:nowrap}.cnt3 .pmb button{flex:1 1 0;max-width:130px;padding:0 6px}
+.tmb{display:flex;gap:14px;margin-top:6px;font-size:13px}.tmb .chk{display:inline-flex;gap:5px;align-items:center}
 .hbv{display:flex;flex-direction:column;gap:1px;margin:6px 0 0}.hbl{display:grid;grid-template-columns:13px minmax(0,1fr) auto;align-items:center;gap:6px;font-size:12.5px;line-height:1.25}.hbl small{color:var(--mut);font-size:11px}.hbl.on span{color:var(--ink);font-weight:600}.hbl:not(.on) span{color:var(--mut)}
 .hbv i{width:13px;height:13px;border:1px solid var(--dot);border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:var(--ink);font-size:9px;line-height:1}.hbv i.a{background:var(--red2);border-color:var(--red)}.hbv i.l{background:#3a1d23}
 .cnt3 b.v{font:700 28px/1 "Cormorant Garamond",serif;color:var(--rose)}
@@ -1348,6 +1349,7 @@ function render0(){const o=document.querySelector(`#roster option[value="${S.id}
 function htitle(){const n=(S.nome||'').trim();const h=document.getElementById('htitle');if(h.dataset.gm){h.innerHTML='';delete h.dataset.gm}const em=h.querySelector('em');if(n&&em)em.textContent=n;else h.innerHTML=n?`<span class="k">Criando</span><em>${esc(n)}</em>`:'Criação de personagem';document.body.classList.toggle('named',!!n);document.getElementById('hsub').textContent=n?'Volte a qualquer passo quando quiser. A ficha se preenche sozinha.':'Um passo de cada vez, sem precisar saber as regras. Sua ficha se preenche sozinha.';document.title=n?`Criando ${n} · Criação de Vampiro`:'Criação de Vampiro'}
 document.body.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.gmax)return mudaMax(t.dataset.gmax,t.value);
+  if(t.dataset.tm){const k=t.dataset.tm,on=t.checked;return aplicarAjuste({[k]:on?1:0},(k==='torpor'?(on?'Entrou em torpor':'Saiu do torpor'):(on?'Morte Final':'Morte Final desmarcada'))).then(ok=>{if(!ok){t.checked=!on;const m=/chave inválida/i.test(CT.erro)?'Torpor e Morte Final dependem de uma atualização do servidor que ainda não foi aplicada.':CT.erro;abrirModal('Vitalidade',`<p class="cerro">${esc(m)}</p><button class="btn" id="contax2">Fechar</button>`)}render()})}
   if(t.name==='fid'&&t.closest('#f-gpanel'))GM.pf=t.value;
   if(t.id==='npcfile'&&t.files&&t.files[0])return importarNpc(t.files[0]);
   if(t.dataset.impf!==undefined&&t.files&&t.files[0])return importarFicha(t.files[0],t.dataset.impf||null);
@@ -1398,25 +1400,38 @@ function abrirAjuste(a){const e=EST(),g=geracao();JG.aj=a.startsWith('sangue')?'
  const qt=(max,v=1)=>`<label>Quantos pontos<input type="number" name="n" min="1" max="${Math.max(1,max)}" value="${Math.min(v,Math.max(1,max))}" required></label>`;
  const tit={'sangue-':'Gastar sangue','sangue+':'Ganhar sangue','fdv-':'Gastar Força de Vontade','fdv+':'Recuperar Força de Vontade',dano:'Tomar dano',cura:'Curar dano'}[a];
  let h='';
- if(a==='sangue-')h=e.sangue<1?'<p>Sua reserva de sangue está vazia.</p>':qt(e.sangue)+mot(MOTA[a]);
+ if(a==='sangue-')h=e.sangue<1?'<p>Sua reserva de sangue está vazia.</p>':qt(Math.min(e.sangue,GEN[g][1]))+`<p class="mut">Pela sua Geração (${g}ª), você gasta até ${GEN[g][1]} ponto${GEN[g][1]>1?'s':''} de sangue por turno.</p>`+mot(MOTA[a]);
  if(a==='sangue+')h=e.sangue>=GEN[g][0]?'<p>Sua reserva já está cheia.</p>':qt(GEN[g][0]-e.sangue)+mot(MOTA[a]);
  if(a==='fdv-')h=e.fdv<1?'<p>Você não tem Força de Vontade temporária para gastar.</p>':qt(e.fdv)+mot(MOTA[a])+'<p class="mut">Para usar na rolagem, marque a opção no rolador: o ponto sai sozinho.</p>';
  if(a==='fdv+')h=e.fdv>=fdv()?'<p>A Força de Vontade temporária já está no máximo (igual à permanente).</p>':qt(fdv()-e.fdv)+mot(MOTA[a]);
- if(a==='dano')h=danoN()>=7?'<p>O personagem já está Incapacitado.</p>':`<label>Tipo<select class="in" name="tipo"><option value="c">Contusão (soco, queda)</option><option value="l">Letal (faca, tiro)</option><option value="a">Agravado (fogo, sol, garras, presas)</option></select></label>${qt(7-danoN())}<label>O que aconteceu (opcional)<input type="text" name="det" maxlength="80"></label>`;
+ if(a==='dano')h=`${danoN()>=7?'<p class="cerro">O personagem já está Incapacitado. Mais dano de contusão ou letal leva ao torpor; dano agravado leva à Morte Final.</p>':''}<label>Tipo<select class="in" name="tipo"><option value="c">Contusão (soco, queda)</option><option value="l">Letal (faca, tiro)</option><option value="a">Agravado (fogo, sol, garras, presas)</option></select></label><label>Dano do ataque (níveis, antes da absorção)<input type="number" name="n" min="1" max="30" value="1" required></label><label class="chk"><input type="checkbox" name="abs" checked> <span id="cabs"></span></label><p class="mut" id="cdano"></p><label>O que aconteceu (opcional)<input type="text" name="det" maxlength="80"></label>`;
  if(a==='cura'){const d=e.dano;h=!danoN()?'<p>Não há dano para curar.</p>':`<label>Tipo<select class="in" name="tipo">${d.c?'<option value="c">Contusão</option>':''}${d.l?'<option value="l">Letal</option>':''}${d.a?'<option value="a">Agravado</option>':''}</select></label>${qt(7)}<label class="chk"><input type="checkbox" name="sangue" checked> Pagar com sangue</label><p id="ccura" class="mut"></p>`}
  abrirModal(tit,`${aviso()}<form id="f-ajuste" class="cform" data-a="${a}">${h}<div class="nav" style="justify-content:flex-start;margin-top:4px">${/<label/.test(h)?'<button class="btn pri">Confirmar</button>':''}<button class="btn" type="button" id="contax2">${/<label/.test(h)?'Cancelar':'Fechar'}</button></div></form>`);custoCura()}
-function custoCura(){const f=document.getElementById('f-ajuste');if(!f||f.dataset.a!=='cura')return;const el=document.getElementById('ccura');const t=f.tipo&&f.tipo.value,n=Math.max(1,Math.min(+f.n.value||1,EST().dano[t]||0)),c=t==='a'?5*n:n;
+const absN=t=>t==='a'?discVal('for'):attrVal('vig')+discVal('for');
+function dicaDano(f){const t=f.tipo.value,k=absN(t),el=document.getElementById('cabs'),d=document.getElementById('cdano');if(!el)return;
+ el.textContent=t==='a'?(k?`Rolar absorção: Fortitude, ${k} dado${k>1?'s':''}, dif. 6`:'Sem Fortitude: dano agravado não pode ser absorvido'):`Rolar absorção: Vigor + Fortitude, ${k} dado${k>1?'s':''}, dif. 6`;
+ f.abs.disabled=!k;if(!k)f.abs.checked=false;d.textContent=t==='c'?'Contusão contra vampiro: depois da absorção, o dano cai pela metade (arredonda para baixo).':t==='a'?'Agravado: só Fortitude absorve.':'Letal: Vigor + Fortitude absorvem.'}
+function custoCura(){const f=document.getElementById('f-ajuste');if(f&&f.dataset.a==='dano')return dicaDano(f);if(!f||f.dataset.a!=='cura')return;const el=document.getElementById('ccura');const t=f.tipo&&f.tipo.value,n=Math.max(1,Math.min(+f.n.value||1,EST().dano[t]||0)),c=t==='a'?5*n:n;
  el.textContent=f.sangue.checked?`Custa ${c} ponto${c>1?'s':''} de sangue${t==='a'?' e um dia inteiro de descanso por nível':''}. Você tem ${EST().sangue}.`:'Sem gastar sangue (descanso ou decisão do mestre).'}
 async function enviarAjuste(f){const a=f.dataset.a,v=new FormData(f),n=Math.max(1,+v.get('n')||1),det=String(v.get('det')||'').trim();let mud={},mot='';const e=EST();CT.erro='';
- if(a==='sangue-'){mud.sangue=-Math.min(n,e.sangue);mot=v.get('motivo')}
+ if(a==='sangue-'){const lim=GEN[geracao()][1];if(n>lim){CT.erro=`Pela sua Geração, o limite é ${lim} ponto${lim>1?'s':''} de sangue por turno.`;return abrirAjuste(a)}mud.sangue=-Math.min(n,e.sangue);mot=v.get('motivo')}
  if(a==='sangue+'){mud.sangue=n;mot=v.get('motivo')}
  if(a==='fdv-'){mud.fdv=-Math.min(n,e.fdv);mot=v.get('motivo')}
  if(a==='fdv+'){mud.fdv=n;mot=v.get('motivo')}
- if(a==='dano'){const t=v.get('tipo');mud[t]=Math.min(n,7-danoN());mot='Dano '+{c:'de contusão',l:'letal',a:'agravado'}[t]}
- if(a==='cura'){const t=v.get('tipo'),k=Math.min(n,e.dano[t]||0);mud[t]=-k;mot='Curar dano';if(v.get('sangue')){const c=t==='a'?5*k:k;if(c>e.sangue){CT.erro=`Falta sangue: curar custa ${c} e você tem ${e.sangue}.`;return abrirAjuste(a)}mud.sangue=-c;mot='Curar dano com sangue'}}
+ if(a==='dano'){const t=v.get('tipo'),k=absN(t);let suc=0,dd='';
+  if(v.get('abs')&&k>0){const sv=await rolarServidor({n:k,dif:6,spec:false,fv:false,desc:'Absorção de dano '+{c:'de contusão',l:'letal',a:'agravado'}[t],src:t==='a'?'disc:for':'attr:vig',sec:t==='a'?'':'disc:for',mod:0});
+   if(sv&&!sv.erro){suc=Math.max(0,sv.acertos||0);dd=(sv.dados||[]).join(' ')}else{const r=rollPool(k,6,false);suc=r.suc;dd=r.dados.join(' ')}}
+  let dano=Math.max(0,n-suc);const antes=dano;if(t==='c')dano=Math.floor(dano/2);
+  const cabe=7-danoN(),marca=Math.min(dano,cabe),sobra=dano-marca;mud[t]=marca;
+  if(sobra>0){if(t==='a')mud.morte=1;else mud.torpor=1}
+  mot=('Dano '+{c:'de contusão',l:'letal',a:'agravado'}[t]+` ${n}`+(v.get('abs')&&k?`, absorveu ${suc}`:'')+(t==='c'?', metade':'')+` = ${dano}`).slice(0,80);
+  DANO={n,suc,dd,antes,dano,t,sobra,k:v.get('abs')&&k?k:0};if(!marca&&!sobra){const motivo=(mot+(det?': '+det:'')).slice(0,120);fecharModal();return mostraDano()}}
+ if(a==='cura'){const t=v.get('tipo'),k=Math.min(n,e.dano[t]||0);mud[t]=-k;mot='Curar dano';if(v.get('sangue')){const c=t==='a'?5*k:k;if(c>e.sangue){CT.erro=`Falta sangue: curar custa ${c} e você tem ${e.sangue}.`;return abrirAjuste(a)}const lim=GEN[geracao()][1];if(t!=='a'&&c>lim){CT.erro=`Pela sua Geração, você gasta até ${lim} ponto${lim>1?'s':''} de sangue por turno: cure ${lim} ${lim>1?'níveis':'nível'} agora e o resto nos próximos turnos.`;return abrirAjuste(a)}mud.sangue=-c;mot='Curar dano com sangue'}}
  if(mot==='Outro'&&!det){CT.erro='Diga o motivo no campo Detalhe.';return abrirAjuste(a)}
  const motivo=(mot==='Outro'?det:mot+(det?': '+det:'')).slice(0,120);
- const ok=await aplicarAjuste(mud,motivo);if(!ok)return abrirAjuste(a);fecharModal();render()}
+ const ok=await aplicarAjuste(mud,motivo);if(!ok)return abrirAjuste(a);fecharModal();render();if(a==='dano')mostraDano()}
+let DANO=null;function mostraDano(){const d=DANO;if(!d)return;const tp={c:'contusão',l:'letal',a:'agravado'}[d.t];
+ abrirModal('Dano recebido',`<p>Ataque: <b>${d.n}</b> de ${tp}.</p>${d.k?`<p>Absorção (${d.k} dado${d.k>1?'s':''}, dif. 6): ${d.dd?`<span class="mut">[${esc(d.dd)}]</span> `:''}<b>${d.suc}</b> sucesso${d.suc===1?'':'s'}.</p>`:''}${d.t==='c'?`<p>Contusão pela metade: ${d.antes} → <b>${d.dano}</b>.</p>`:''}<p class="${d.dano?'cerro':'cok'}">${d.dano?`${d.dano} ${d.dano>1?'níveis':'nível'} de dano marcado${d.dano>1?'s':''}.`:'Nenhum dano: o ataque foi absorvido.'}${d.sobra?` O dano passou de Incapacitado: ${d.t==='a'?'<b>Morte Final</b>.':'<b>torpor</b>.'}`:''}</p><div class="nav" style="justify-content:flex-start"><button class="btn" id="contax2">Fechar</button></div>`);DANO=null}
 async function aplicarAjuste(mud,motivo,fid){
  if(USER&&V11&&(fid||S.cloudId)){let r;try{r=await SB.rpc('ajustar_estado',{p_ficha:fid||S.cloudId,p_mudancas:mud,p_motivo:motivo})}catch(e){r={error:{message:'Sem conexão. Nada foi alterado.'}}}
   if(!r.error){if(!fid&&r.data){S.estado=r.data;EST();db.list[S.id]=S;try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}}return true}
@@ -1424,6 +1439,7 @@ async function aplicarAjuste(mud,motivo,fid){
  if(fid)return false;const e=EST(),g=geracao();
  if(mud.sangue)e.sangue=Math.max(0,Math.min(GEN[g][0],e.sangue+mud.sangue));if(mud.fdv)e.fdv=Math.max(0,Math.min(fdv(),e.fdv+mud.fdv));
  for(const k of['c','l','a'])if(mud[k]){e.dano[k]=Math.max(0,e.dano[k]+mud[k]);while(danoN()>7&&e.dano[k]>0)e.dano[k]--}
+ for(const k of['torpor','morte'])if(k in mud)e[k]=!!mud[k];
  save();return true}
 /* --- ficha de jogo --- */
 function fichaJogo(ro){const c=clan(),g=geracao(),e=EST();
@@ -1439,7 +1455,7 @@ function fichaJogo(ro){const c=clan(),g=geracao(),e=EST();
  return `<div class="who jw"><span><u>Clã</u>${c?c[1]:'—'}</span><span><u>Geração</u>${g}ª</span><span><u>Natureza</u>${esc(S.nat)||'—'}</span><span><u>Comportamento</u>${esc(S.com)||'—'}</span><span><u>Conceito</u>${esc(S.conceito)||'—'}</span><span><u>Jogador</u>${esc(S.jogador)||'—'}</span></div>
 ${ro?cntl:`<div class="cnts"><div class="cnt3"><b>Sangue</b> <small class="mut">reserva atual</small><div class="pm"><b class="v">${e.sangue}</b><small>de ${GEN[g][0]} (máximo pela Geração) · gasta até ${GEN[g][1]} por turno</small></div><div class="pm pmb">${bt('sangue-','Gastar')}${bt('sangue+','Ganhar')}</div></div>
 <div class="cnt3"><b>Força de Vontade</b><div class="fvp"><span>Permanente</span>${dots(fdv(),fdv(),10)}<small>${fdv()}: o máximo</small></div><div class="fvp"><span>Temporária</span><span class="box sqk">${Array.from({length:fdv()},(_,i)=>`<i class="${i<e.fdv?'f':''}"></i>`).join('')}</span><small>${e.fdv} para gastar</small></div><div class="pm pmb">${bt('fdv-','Gastar')}${bt('fdv+','Recuperar')}</div></div>
-<div class="cnt3"><b>Vitalidade</b> <small class="mut">${pen}</small>${ro?hb:`<div class="hbv" aria-label="Vitalidade: ${n} de 7 níveis de dano">${VITN.map((v,i)=>`<div class="hbl${i<n?' on':''}"><i class="${cx[i]||''}">${cx[i]==='a'?'✱':cx[i]==='l'?'X':cx[i]==='c'?'/':''}</i><span>${v}</span><small>${PEN[i+1]>=99?'não age':PEN[i+1]?'−'+PEN[i+1]:'0'}</small></div>`).join('')}</div>`}<div class="pm pmb">${bt('dano','Tomar dano')}${bt('cura','Curar')}</div></div></div>`}
+<div class="cnt3"><b>Vitalidade</b> <small class="mut">${pen}</small>${ro?hb:`<div class="hbv" aria-label="Vitalidade: ${n} de 7 níveis de dano">${VITN.map((v,i)=>`<div class="hbl${i<n?' on':''}"><i class="${cx[i]||''}">${cx[i]==='a'?'✱':cx[i]==='l'?'X':cx[i]==='c'?'/':''}</i><span>${v}</span><small>${PEN[i+1]>=99?'não age':PEN[i+1]?'−'+PEN[i+1]:'0'}</small></div>`).join('')}</div>`}${ro?(e.torpor||e.morte?`<p class="cerro" style="margin:4px 0 0">${e.morte?'Morte Final':'Em torpor'}</p>`:''):`<div class="tmb"><label class="chk"><input type="checkbox" data-tm="torpor"${e.torpor?' checked':''}> Torpor</label><label class="chk"><input type="checkbox" data-tm="morte"${e.morte?' checked':''}> Morte Final</label></div>`}<div class="pm pmb">${bt('dano','Tomar dano')}${bt('cura','Curar')}</div></div></div>`}
 <h3>Atributos</h3><div class="g3 jg3">${Object.values(ATTR).map(x=>`<div><h5 class="bh">${x.n}</h5>${x.t.map(t=>row('attr:'+t[0],t[1],attrVal(t[0]),5,'a'+t[0])).join('')}</div>`).join('')}</div>
 <h3>Habilidades</h3><div class="g3 jg3">${Object.values(HAB).map(x=>`<div><h5 class="bh">${x.n}</h5>${x.t.map(t=>row('hab:'+t[0],t[1],habVal(t[0]),5,'h'+t[0])).join('')}</div>`).join('')}</div>
 <div class="g3 jg3"><div><h3>Disciplinas</h3>${ds.map(k=>`<div class="jr"><span>${DISC[k][0]}</span>${dots(discVal(k),discVal(k))}${ro?'':`<button class="rb" data-aj="disc:${k}" aria-label="O que faz ${DISC[k][0]}" title="O que faz">?</button>`}</div>`).join('')||'<p class="mut">Nenhuma.</p>'}</div>
