@@ -259,6 +259,7 @@ body.home .topbar,body.home #roster,body.home #novo,body.home .rl,body.home .fab
 .hpap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 18px}.hpap button{display:grid;gap:4px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:inherit;cursor:pointer}.hpap button b{font-size:1.15rem}.hpap button small{color:var(--mut)}.hpap button.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset;background:#2c1219}
 .hcamp.hesp{cursor:default}.hcamp.hesp .btn{flex:none;margin-left:auto}.hcamp.hesp span{white-space:normal}
 .hcamp{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:inherit;margin:0 0 8px;cursor:pointer;font:inherit}.hcamp span{color:var(--rose);white-space:nowrap;font-size:14px}.hcamp.off{cursor:default;opacity:.75}.hcamp.off span{color:var(--mut)}.hform{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:18px 0 6px}.hform label{display:grid;gap:4px;font-weight:600;font-size:14px;flex:1 1 240px}.hform input{width:100%}.hsem{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.hfoot{margin-top:22px}
+input[type=text],input[type=number],input[type=email],input[type=password],textarea,select.in{border-color:#9a6068}body.gm #gfichas{display:none}
 #gmsair{display:none}body.gm #gmsair{display:inline-flex}body.gm #roster,body.gm #novo,body.gm .rl,body.gm .fab,body.gm #mbar,body.gm .tbx .ficha,body.gm .dicebtn,body.gm #sheet{display:none}@media(max-width:900px){body.gm .sarr{display:none}body.gm #steps{gap:6px}body.gm #steps button{padding:8px 12px;font-size:14px}}
 body.gm #steps button{padding-left:16px}.gcamp{margin:8px 0}.gcamp .gg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 36px;align-items:start}@media(max-width:820px){.gcamp .gg{grid-template-columns:1fr}}.gcamp label{display:grid;gap:4px;font-weight:600;font-size:14px;margin-bottom:12px;position:relative}.gcamp input,.gcamp textarea{width:100%}.cnt{position:absolute;right:0;top:0;font-weight:400;font-size:12px;opacity:.7}.gprev .sh h2{font-size:1.45rem}#gmsair{align-items:center}.gdest{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}.gdest legend{padding:0 6px;font-weight:600}.gprev{border:1px dashed var(--line);border-radius:14px;padding:4px 18px 10px}.cdesc p{margin:0 0 .8em}
 .prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.prow span{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}
@@ -1284,10 +1285,10 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
   if(d.xpedir||d.xcancel)return acaoExcluir(d);
   if(b.id==='contax2'){if(GM)GM.anu=null;return fecharModal()}
   if(b.id==='exportar')return baixarJSON();
-  if(d.gdest||d.glogf||d.gfav||d.ganular||d.gcteste)return acaoMesa(d);
+  if(d.gdest||d.glogf||d.gfav||d.ganular||d.gcteste||d.gmv)return acaoMesa(d);
   if(d.gver)return verFicha(d.gver);
   if(d.gfap||d.gfrec)return acaoJog2(d);
-  if(d.gnnovo||d.gnedit||d.gnpcx||d.gncopiar||d.gndel||d.gndelok||d.gnselm||d.gnsel||d.gnseldel||d.gnseldelok||d.gncop||d.gncomp||d.gncriador||d.gnroll)return acaoNpc(d,b);
+  if(d.gnnovo||d.gnedit||d.gnpcx||d.gncopiar||d.gndel||d.gndelok||d.gnselm||d.gnsel||d.gnseldel||d.gnseldelok||d.gncop||d.gncomp||d.gncriador||d.gnroll||d.gnativo||d.gnvis||d.gnrl)return acaoNpc(d,b);
   if(b.id==='npcsalvar')return salvarNpcCriador(true);
   if(b.id==='npcsalvar2')return salvarNpcCriador(false);
   if(b.id==='npcsair'&&NPCED){const c=NPCED.camp;S=NPCED.voltar;NPCED=null;return abrirGM(c).then(()=>{if(GM){GM.tab='npc';render()}})}
@@ -1444,7 +1445,7 @@ async function aplicarAjuste(mud,motivo,fid){
  save();return true}
 /* --- ficha de jogo --- */
 function fichaJogo(ro){const c=clan(),g=geracao(),e=EST();
- const rb=(x,lab)=>ro?'':`<button class="rb" data-rl="${x}" aria-label="Rolar ${esc(lab)}" title="Rolar ${esc(lab)}">🎲</button>`;
+ const rb=(x,lab)=>NPCRB?`<button class="rb" data-gnrl="${x}" data-gnid="${NPCRB}" aria-label="Rolar ${esc(lab)}" title="Rolar ${esc(lab)}">🎲</button>`:ro?'':`<button class="rb" data-rl="${x}" aria-label="Rolar ${esc(lab)}" title="Rolar ${esc(lab)}">🎲</button>`;
  const sp=k=>S.esp[k]?`<em>${esc(S.esp[k])}</em>`:'';
  const row=(x,n,val,max,spk)=>`<div class="jr"><span>${esc(n)}${spk&&val>=4?sp(spk):''}</span>${dots(val,val,max||5)}${rb(x,n)}</div>`;
  const bt=(a,t)=>ro?'':`<button data-aju="${a}">${t}</button>`;
@@ -1458,7 +1459,7 @@ ${ro?cntl:`<div class="cnts"><div class="cnt3"><b>Sangue</b> <small class="mut">
 <div class="cnt3"><b>Força de Vontade</b><div class="fvp"><span>Permanente</span>${dots(fdv(),fdv(),10)}<small>${fdv()}: o máximo</small></div><div class="fvp"><span>Temporária</span><span class="box sqk">${Array.from({length:fdv()},(_,i)=>`<i class="${i<e.fdv?'f':''}"></i>`).join('')}</span><small>${e.fdv} para gastar</small></div><div class="pm pmb">${bt('fdv-','Gastar')}${bt('fdv+','Recuperar')}</div></div>
 <div class="cnt3"><b>Vitalidade</b> <small class="mut">${pen}</small>${ro?hb:`<div class="hbv" aria-label="Vitalidade: ${n} de 7 níveis de dano">${VITN.map((v,i)=>`<div class="hbl${i<n?' on':''}"><i class="${cx[i]||''}">${cx[i]==='a'?'✱':cx[i]==='l'?'X':cx[i]==='c'?'/':''}</i><span>${v}</span><small>${PEN[i+1]>=99?'não age':PEN[i+1]?'−'+PEN[i+1]:'0'}</small></div>`).join('')}</div>`}${ro?(e.torpor||e.morte?`<p class="cerro" style="margin:4px 0 0">${e.morte?'Morte Final':'Em torpor'}</p>`:''):`<div class="tmb"><label class="chk"><input type="checkbox" data-tm="torpor"${e.torpor?' checked':''}${S.campanhaId&&e.torpor?' disabled title="Só o mestre tira do torpor"':''}> Torpor</label><label class="chk"><input type="checkbox" data-tm="morte"${e.morte?' checked':''}${S.campanhaId&&e.morte?' disabled title="Só o mestre desfaz a Morte Final"':''}> Morte Final</label></div>`}<div class="pm pmb">${bt('dano','Tomar dano')}${bt('cura','Curar')}</div></div></div>`}
 <h3>Atributos</h3><div class="g3 jg3">${Object.values(ATTR).map(x=>`<div><h5 class="bh">${x.n}</h5>${x.t.map(t=>row('attr:'+t[0],t[1],attrVal(t[0]),5,'a'+t[0])).join('')}</div>`).join('')}</div>
-<h3>Habilidades</h3><div class="g3 jg3">${Object.values(HAB).map(x=>`<div><h5 class="bh">${x.n}</h5>${x.t.map(t=>row('hab:'+t[0],t[1],habVal(t[0]),5,'h'+t[0])).join('')}</div>`).join('')}</div>
+<h3>Habilidades</h3><div class="g3 jg3">${Object.values(HAB).map(x=>`<div><h5 class="bh">${x.n}</h5>${x.t.filter(t=>!ENX||habVal(t[0])).map(t=>row('hab:'+t[0],t[1],habVal(t[0]),5,'h'+t[0])).join('')||'<p class="mut">Nenhuma.</p>'}</div>`).join('')}</div>${ENX?'<p class="mut" style="font-size:14px">Habilidades zeradas ficam ocultas na Mesa.</p>':''}
 <div class="g3 jg3"><div><h3>Disciplinas</h3>${ds.map(k=>`<div class="jr"><span>${DISC[k][0]}</span>${dots(discVal(k),discVal(k))}${ro?'':`<button class="rb" data-aj="disc:${k}" aria-label="O que faz ${DISC[k][0]}" title="O que faz">?</button>`}</div>`).join('')||'<p class="mut">Nenhuma.</p>'}</div>
 <div><h3>Antecedentes</h3>${ANT.filter(a=>antVal(a[0])).map(a=>`<div class="jr"><span>${a[1]}</span>${dots(antVal(a[0]),antVal(a[0]))}</div>`).join('')||'<p class="mut">Nenhum.</p>'}</div>
 <div><h3>Virtudes</h3>${VIR.map(x=>row('vir:'+x[0],x[1],virVal(x[0]))).join('')}${row('hum:x','Humanidade',hum(),10)}${row('fdv:x','Força de Vontade',fdv(),10)}</div></div>
@@ -1625,7 +1626,7 @@ async function lerArquivoFicha(file){if(!file)throw new Error('nenhum arquivo');
  if(/^%PDF/.test(txt)){const m=txt.match(/VTMJSON:([A-Za-z0-9+/=]{20,200000})/);if(!m)throw new Error('este PDF não foi gerado por este site, ou é de uma versão antiga');return limpaFicha(JSON.parse(unb64(m[1])))}
  const t=new TextDecoder('utf-8').decode(buf);if(t.length>200000)throw new Error('arquivo grande demais');return limpaFicha(JSON.parse(t))}
 /* ===== área do mestre ===== */
-let MESA={f:[],r:[],ps:[],log:[],xp:[],ped:[],npcs:[]};
+let MESA={f:[],r:[],ps:[],log:[],xp:[],ped:[],npcs:[],npcA:[]};let NPCRB=null,ENX=false;
 const apro=()=>MESA.ps.filter(p=>p.papel==='jogador'&&p.status==='aprovado');
 const nomeU=u=>{const p=MESA.ps.find(x=>x.usuario_id===u);return p&&p.perfis&&p.perfis.nome||'jogador'};
 const saldoF=id=>MESA.xp.filter(x=>x.ficha_id===id).reduce((a,x)=>a+(x.valor||0),0);
@@ -1643,7 +1644,7 @@ function cardFicha(f){const d=Object.assign({},f.dados||{},{estado:f.estado||{}}
  const mini=comFicha(d,()=>{const e=EST();return `<span><u>Clã</u> ${clan()?clan()[1]:'Sem clã'}</span><span><u>Sangue</u> ${+e.sangue||0} de ${GEN[geracao()][0]}</span><span><u>Força de Vontade</u> ${+e.fdv||0} de ${fdv()}</span><span><u>Vitalidade</u> ${danoN()?VITN[danoN()-1]:'Sem dano'}</span>`});
  const xs=V11?saldoF(f.id):0;
  return `<div class="fcard${dest?' dest':''}" id="fc-${f.id}"><button class="fh" data-gdest="${f.id}" aria-expanded="${dest}"><span><b>${esc(nomeU(f.dono_id))}</b> · ${fichaNome(f)}</span><span class="mut">${f.status==='exclusao_pendente'?'<span class="pill bad">Exclusão pendente</span> ':''}${V11?xs+' XP':''} ${dest?'▲':'▼'}</span></button>
-<div class="fmini">${mini}</div>${dest?`<div class="fbody">${f.travada===false?'<p class="mut">Esta ficha ainda está em criação.</p>':''}${comFicha(d,()=>fichaJogo(true))}${V11?`<h4 class="bh" style="margin-top:14px">Experiência</h4>${xpHist(MESA.xp.filter(x=>x.ficha_id===f.id),anulaveis(f.id))}`:''}</div>`:''}</div>`}
+<div class="fmini">${mini}</div>${dest?`<div class="fbody">${f.travada===false?'<p class="mut">Esta ficha ainda está em criação.</p>':''}${comFicha(d,()=>{ENX=true;try{return fichaJogo(true)}finally{ENX=false}})}${V11?`<h4 class="bh" style="margin-top:14px">Experiência</h4>${xpHist(MESA.xp.filter(x=>x.ficha_id===f.id),anulaveis(f.id))}`:''}</div>`:''}</div>`}
 const GPA=[['xp','XP'],['bonus','Bônus'],['estado','Contadores'],['teste','Pedir teste']];
 function gmPainel(fs){if(!V11||!fs.length)return '';const a=GM.pa||'xp';if(!fs.some(f=>f.id===GM.pf))GM.pf=a==='xp'?'*':fs[0].id;if(a!=='xp'&&GM.pf==='*')GM.pf=fs[0].id;
  const para=`<label class="gpp">Para<select class="in" name="fid">${a==='xp'?`<option value="*"${GM.pf==='*'?' selected':''}>Mesa toda</option>`:''}${fs.map(f=>`<option value="${f.id}"${GM.pf===f.id?' selected':''}>${esc(nomeU(f.dono_id))} · ${fichaNome(f)}</option>`).join('')}</select></label>`;
@@ -1667,23 +1668,27 @@ async function carregaMesa(){const id=GM.id;const sel='id,personagem,descricao,d
  if(V11)q.push(SB.from('log_campanha').select('id,tipo,texto,favorito,criado_em').eq('campanha_id',id).order('criado_em',{ascending:false}).limit(200),
   SB.from('xp_lancamentos').select('id,ficha_id,tipo,valor,cat,chave,de,para,motivo,anulado,criado_em').eq('campanha_id',id).order('criado_em',{ascending:false}).limit(1000),
   SB.from('pedidos_teste').select('id,ficha_id,atributo,habilidade,dificuldade,texto,status,criado_em').eq('campanha_id',id).order('criado_em',{ascending:false}).limit(50),
-  SB.from('npcs').select('id,nome,tipo').eq('campanha_id',id).order('nome'));
+  SB.from('npcs').select('id,nome,tipo').eq('campanha_id',id).order('nome'),
+  SB.from('npcs').select('id,nome,tipo,dados,ativo').eq('campanha_id',id).eq('ativo',true).order('nome'));
  const rs=await Promise.all(q);if(!GM||GM.id!==id)return false;if(rs[0].error||rs[1].error)return null;
  if(FCACHE.camp!==id)FCACHE={camp:id,f:{}};const fl=rs[0].data||[],falta=fl.filter(f=>!FCACHE.f[f.id]||FCACHE.f[f.id].t!==f.atualizado_em).map(f=>f.id);
  if(falta.length){const r=await SB.from('fichas').select('id,dados,atualizado_em').in('id',falta);if(r.error)return null;(r.data||[]).forEach(x=>FCACHE.f[x.id]={t:x.atualizado_em,d:x.dados});if(!GM||GM.id!==id)return false}
  fl.forEach(f=>f.dados=(FCACHE.f[f.id]||{}).d||{});
- MESA={f:fl.filter(f=>!V11||f.status==='ativa'||f.status==='exclusao_pendente'||f.status==='trava_pendente'),r:rs[1].data||[],ps:rs[2].data||[],log:V11?rs[3].data||[]:[],xp:V11?rs[4].data||[]:[],ped:V11?rs[5].data||[]:[],npcs:V11?rs[6].data||[]:[]};return true}
+ MESA={f:fl.filter(f=>!V11||f.status==='ativa'||f.status==='exclusao_pendente'||f.status==='trava_pendente'),r:rs[1].data||[],ps:rs[2].data||[],log:V11?rs[3].data||[]:[],xp:V11?rs[4].data||[]:[],ped:V11?rs[5].data||[]:[],npcs:V11?rs[6].data||[]:[],npcA:V11&&rs[7]&&!rs[7].error?rs[7].data||[]:[]};return true}
 function mrollForm(){const ap=apro();return `<form id="f-mroll" class="dform" style="grid-template-columns:1fr 1fr">${V11?`<label class="full">NPC (opcional)<select class="in" name="npc"><option value="">Nenhum</option>${MESA.npcs.map(n=>`<option value="${n.id}"${GM.mnpc===n.id?' selected':''}>${esc(n.nome)}</option>`).join('')}</select></label>`:''}
 <label class="full">O que é a rolagem<input type="text" name="desc" maxlength="100" value="${esc(GM.mdesc||'')}" placeholder="Ex.: guarda percebe o intruso"></label>
 <label>Dados<input type="number" name="n" min="1" max="30" value="${GM.mn||5}" required></label><label>Dificuldade<select class="in" name="dif">${[3,4,5,6,7,8,9,10].map(x=>`<option${x===6?' selected':''}>${x}</option>`).join('')}</select></label>
 <label class="chk full"><input type="checkbox" name="spec"> Especialização (10 rola de novo)</label><label class="chk full"><input type="checkbox" name="fv"> Força de Vontade (+1 sucesso)</label>
 <fieldset class="full gdest" style="margin:0"><legend>Quem vê esta rolagem</legend><label class="chk"><input type="radio" name="vis" value="secreta" checked> Só eu (secreta)</label><small class="mut">Secreta: só você vê o resultado. Use quando o jogador não deve saber se acertou, como ao procurar uma pista escondida.</small><label class="chk"><input type="radio" name="vis" value="todos"> A mesa toda</label>${ap.map(p=>`<label class="chk"><input type="checkbox" name="u" value="${p.usuario_id}"> ${esc(nomeU(p.usuario_id))}</label>`).join('')}<small class="mut">Jogadores escolhidos: marque quem vê.</small></fieldset>
 <button class="btn pri full">Rolar como mestre</button>${GM.mres?`<div class="full dres">${GM.mres}</div>`:''}</form>`}
+function mesaFichas(fs){const mv=V11&&GM.mv==='npc'?'npc':'jog',na=MESA.npcA||[];
+ const tog=V11?`<div class="chips" role="group" aria-label="Fichas na Mesa" style="margin:0"><button class="chip${mv==='jog'?' on':''}" data-gmv="jog" aria-pressed="${mv==='jog'}">Jogadores (${fs.length})</button><button class="chip${mv==='npc'?' on':''}" data-gmv="npc" aria-pressed="${mv==='npc'}">NPCs ativos (${na.length})</button></div>`:`<h3 style="margin:0">Fichas dos jogadores (${fs.length})</h3>`;
+ if(mv==='npc')return `<div class="grp">${tog}</div><div class="fgrid" id="ngrid">${na.map(npcMesaCard).join('')||'<p class="mut">Nenhum NPC ativo. Na aba NPCs, toque em "Inativo" para pôr o NPC na aventura.</p>'}</div>`;
+ return `<div class="grp">${tog}</div>${gmPainel(fs)}<div class="fgrid" id="fgrid">${fs.map(cardFicha).join('')||'<p class="mut">Nenhuma ficha aprovada ainda. Quando um jogador ligar uma ficha e você aprovar, ela aparece aqui.</p>'}</div>`}
 async function telaMesa(){const ok=await carregaMesa();if(!GM||GM.tab!=='mesa')return;if(ok===null){document.getElementById('stage').innerHTML=erroCarga('Mesa','Não deu para carregar a mesa.');return}if(!ok)return;
  const st=document.getElementById('stage');const fs=MESA.f;
  st.innerHTML=`${head('Mesa')}${gmAviso()}${V11?'':'<p class="cerro">O servidor ainda não tem a atualização v1.1: XP, NPCs, log e pedidos de teste ficam desligados.</p>'}
-<div class="mesa"><section><div class="grp"><h3 style="margin:0">Fichas dos jogadores (${fs.length})</h3></div>${gmPainel(fs)}
-<div class="fgrid" id="fgrid">${fs.map(cardFicha).join('')||'<p class="mut">Nenhuma ficha aprovada ainda. Quando um jogador ligar uma ficha e você aprovar, ela aparece aqui.</p>'}</div></section>
+<div class="mesa"><section>${mesaFichas(fs)}</section>
 <aside><h3>Rolagens</h3><div id="mfeed">${feedHTML()}</div><h3>Rolar como mestre</h3>${mrollForm()}${V11?`<h3>Log da campanha</h3><div id="mlog">${logHTML()}</div>`:''}</aside></div>`;
  ligarMesaRT()}
 async function atualizaMesa(){if(!GM||GM.tab!=='mesa')return;const ok=await carregaMesa();if(!ok||!GM||GM.tab!=='mesa')return;
@@ -1708,6 +1713,7 @@ async function gmForm(f,sub){const v=new FormData(f);let k=f.dataset.gform,fid=f
  GM.sujo=false;telaMesa()}
 async function acaoMesa(d){GM.msg='';GM.erro=0;let r;
  if(d.gdest){GM.dest=GM.dest===d.gdest?null:d.gdest;GM.sujo=false;const g=document.getElementById('fgrid');if(g)g.innerHTML=MESA.f.map(cardFicha).join('');const el=document.getElementById('fc-'+d.gdest);el&&el.scrollIntoView({block:'nearest'});return}
+ if(d.gmv){GM.mv=d.gmv;return telaMesa()}
  if(d.glogf){GM.logf=d.glogf;const lg=document.getElementById('mlog');if(lg)lg.innerHTML=logHTML();return}
  if(d.gfav)r=await SB.rpc('favoritar_log',{p_id:d.gfav,p_favorito:d.v==='1'});
  if(d.ganular&&GM.anu!==d.ganular){GM.anu=d.ganular;const f=MESA.f.find(x=>MESA.xp.some(l=>l.id===d.ganular&&l.ficha_id===x.id));abrirModal('Anular compra',`<p>Anular esta compra? ${esc(d.c)} volta para ${esc(d.a)} e ${esc(f?nomeU(f.dono_id):'o jogador')} recebe ${esc(d.n)} XP de volta.</p><div class="nav" style="justify-content:flex-start"><button class="btn pri" data-ganular="${d.ganular}">Anular</button><button class="btn" id="contax2">Manter</button></div>`);return}
@@ -1743,13 +1749,16 @@ function npcSimplesForm(n){const d=n&&n.dados||{};return `<form id="f-npc" class
 <label>Paradas prontas (uma por linha: nome = dados)<textarea name="paradas" rows="6" maxlength="1200" placeholder="Soco = 6&#10;Perceber mentira = 5&#10;Dominação = 7">${esc((d.paradas||[]).map(p=>p[0]+' = '+p[1]).join('\n'))}</textarea></label></div>
 <div><label>Sangue máximo<input type="number" name="sangue" min="0" max="50" value="${d.sangue||10}"></label><label>Força de Vontade<input type="number" name="fdv" min="0" max="10" value="${d.fdv||5}"></label><label>Notas<textarea name="notas" rows="5" maxlength="1500">${esc(d.notas||'')}</textarea></label></div></div>
 <div class="nav" style="justify-content:flex-start"><button class="btn pri">Salvar NPC</button><button class="btn" type="button" data-gnpcx="1">Cancelar</button></div></form>`}
+function npcCorpo(n){const d=n.dados||{};if(n.tipo==='simples')return `${d.quem?`<p class="mut" style="margin:0 0 6px">${esc(d.quem)}</p>`:''}<p style="font-size:14px;margin:0 0 6px">Sangue ${+d.sangue||0} · FV ${+d.fdv||0}</p>${(d.paradas||[]).map((p,i)=>`<div class="jr"><span>${esc(p[0])}</span><b>${+p[1]||0}</b><button class="rb" data-gnroll="${n.id}" data-i="${i}" aria-label="Rolar ${esc(p[0])}">🎲</button></div>`).join('')||'<p class="mut">Sem rolagens definidas. Edite o NPC na aba NPCs.</p>'}${d.notas?`<p class="mut" style="font-size:14px;white-space:pre-wrap">${esc(d.notas)}</p>`:''}`;
+ const vis=(GM.nvis||{})[n.id]||'txt';
+ return `<div class="chips" role="group" aria-label="Como ver ${esc(n.nome)}" style="margin:0 0 8px"><button class="chip${vis==='txt'?' on':''}" data-gnvis="${n.id}" data-v="txt" aria-pressed="${vis==='txt'}">Texto</button><button class="chip${vis==='ficha'?' on':''}" data-gnvis="${n.id}" data-v="ficha" aria-pressed="${vis==='ficha'}">Ficha aberta</button></div>${vis==='txt'?`<pre class="out">${esc(textoDe(d))}</pre>`:`<div class="vfic">${comFicha(d,()=>{NPCRB=n.id;ENX=true;try{return fichaJogo(true)}finally{NPCRB=null;ENX=false}})}</div>`}`}
+function npcMesaCard(n){return `<div class="ccard" id="nc-${n.id}"><div class="ch"><b>${esc(n.nome)}</b><span class="pill">${n.tipo==='simples'?'Simplificada':'Completa'}</span></div>${npcCorpo(n)}</div>`}
 function npcCard(n){const d=n.dados||{};const simp=n.tipo==='simples';
  const sel=GM.nsel&&GM.nsel.has(n.id);
- return `<div class="ccard${sel?' sel':''}"><div class="ch">${GM.nsel?`<button class="chip ${sel?'on':''}" data-gnsel="${n.id}" aria-pressed="${!!sel}" aria-label="Selecionar ${esc(n.nome)}">${sel?'☑':'☐'}</button>`:''}<b>${esc(n.nome)}</b><span class="pill">${simp?'Simplificada':'Completa'}</span></div>${simp?`${d.quem?`<p class="mut" style="margin:0 0 6px">${esc(d.quem)}</p>`:''}<p style="font-size:14px;margin:0 0 6px">Sangue ${+d.sangue||0} · FV ${+d.fdv||0}</p>${(d.paradas||[]).map((p,i)=>`<div class="jr"><span>${esc(p[0])}</span><b>${+p[1]||0}</b><button class="rb" data-gnroll="${n.id}" data-i="${i}" aria-label="Rolar ${esc(p[0])}">🎲</button></div>`).join('')}${d.notas?`<p class="mut" style="font-size:14px;white-space:pre-wrap">${esc(d.notas)}</p>`:''}`
-  :`<details><summary>Ver ficha</summary><pre class="out">${esc(textoDe(d))}</pre></details>`}
+ return `<div class="ccard${sel?' sel':''}"><div class="ch">${GM.nsel?`<button class="chip ${sel?'on':''}" data-gnsel="${n.id}" aria-pressed="${!!sel}" aria-label="Selecionar ${esc(n.nome)}">${sel?'☑':'☐'}</button>`:''}<b>${esc(n.nome)}</b><span class="pill">${simp?'Simplificada':'Completa'}</span><button class="chip${n.ativo?' on':''}" data-gnativo="${n.id}" aria-pressed="${!!n.ativo}" title="Ativos aparecem na Mesa">${n.ativo?'✓ Ativo na aventura':'Inativo'}</button></div>${simp?npcCorpo(n):`<details${(GM.nvis||{})[n.id]?' open':''}><summary>Ver ficha</summary>${npcCorpo(n)}</details>`}
 <div class="chips" style="margin-top:8px">${simp?`<button class="chip" data-gnedit="${n.id}">Editar</button><button class="chip" data-gncomp="${n.id}">Tornar completa</button>`:`<button class="chip" data-gncriador="${n.id}">Editar no criador</button>`}<button class="chip" data-gndel="${n.id}">Apagar</button></div>${GM.ndel===n.id?`<p class="cerro" style="margin-top:8px">Apagar ${esc(n.nome)}? Não dá para desfazer. <button class="btn pri" data-gndelok="${n.id}">Apagar</button></p>`:''}</div>`}
 async function telaNpc(){const st=document.getElementById('stage');if(!V11){st.innerHTML=`${head('NPCs')}<p class="cerro">Os NPCs dependem da atualização v1.1 do servidor, que ainda não foi aplicada.</p>`;return}
- const [{data,error},{data:cs}]=await Promise.all([SB.from('npcs').select('id,nome,tipo,dados,campanha_id').eq('campanha_id',GM.id).order('nome'),SB.rpc('minhas_campanhas')]);if(!GM||GM.tab!=='npc')return;
+ const [{data,error},{data:cs}]=await Promise.all([SB.from('npcs').select('id,nome,tipo,dados,campanha_id,ativo').eq('campanha_id',GM.id).order('nome'),SB.rpc('minhas_campanhas')]);if(!GM||GM.tab!=='npc')return;
  if(error){st.innerHTML=erroCarga('NPCs','Não deu para carregar os NPCs.');return}
  GM.npcs=data||[];const outras=(cs||[]).filter(c=>c.papel==='mestre'&&c.campanha_id!==GM.id);const cheio=GM.npcs.length>=50;
  st.innerHTML=`${head('NPCs',pill(GM.npcs.length+' de 50 NPCs',cheio?-1:1))}${gmAviso()}<p>Só você vê os NPCs. A ficha simplificada tem só o que você usa na mesa; a completa segue as regras de criação.</p>
@@ -1773,7 +1782,12 @@ async function acaoNpc(d,b){GM.msg='';GM.erro=0;let r;
  if(d.gncop){r=await SB.rpc('copiar_npc',{p_npc:d.gncop,p_campanha:GM.id});if(!r.error){GM.msg='NPC copiado.';GM.ncop=false}}
  if(d.gncomp){const n=GM.npcs.find(x=>x.id===d.gncomp);const f=blank();f.nome=n.nome;f.conceito=(n.dados&&n.dados.quem||'').slice(0,80);r=await SB.from('npcs').update({tipo:'completa',dados:exportavel(f)}).eq('id',n.id);if(!r.error)return editarNpc(Object.assign({},n,{tipo:'completa',dados:exportavel(f)}))}
  if(d.gncriador){return editarNpc(GM.npcs.find(x=>x.id===d.gncriador))}
- if(d.gnroll){const n=GM.npcs.find(x=>x.id===d.gnroll);const p=n.dados.paradas[+d.i];GM.tab='mesa';GM.mnpc=n.id;GM.mdesc=p[0];GM.mn=p[1];GM.mres='';render();setTimeout(()=>{const f=document.getElementById('f-mroll');f&&f.scrollIntoView({block:'center'})},600);return}
+ const achaN=id=>(GM.npcs||[]).concat(MESA.npcA||[]).find(x=>x.id===id);
+ const paraRoller=(n,desc,qt)=>{GM.mnpc=n.id;GM.mdesc=String(desc).slice(0,100);GM.mn=Math.max(1,Math.min(30,+qt||1));GM.mres='';const f=document.getElementById('f-mroll');if(GM.tab==='mesa'&&f){f.outerHTML=mrollForm();const g=document.getElementById('f-mroll');g&&g.scrollIntoView({block:'center'});return}GM.tab='mesa';render();setTimeout(()=>{const g=document.getElementById('f-mroll');g&&g.scrollIntoView({block:'center'})},600)};
+ if(d.gnroll){const n=achaN(d.gnroll);const p=n&&n.dados&&(n.dados.paradas||[])[+d.i];if(p)paraRoller(n,p[0],p[1]);return}
+ if(d.gnrl){const n=achaN(d.gnid);if(!n)return;const[q,nm]=comFicha(n.dados||{},()=>[srcVal(d.gnrl),srcName(d.gnrl)]);paraRoller(n,nm,q);return}
+ if(d.gnvis){GM.nvis=GM.nvis||{};GM.nvis[d.gnvis]=d.v;if(GM.tab==='mesa'){const n=achaN(d.gnvis),el=document.getElementById('nc-'+d.gnvis);if(n&&el)el.outerHTML=npcMesaCard(n);return}return telaNpc()}
+ if(d.gnativo){const n=achaN(d.gnativo);r=await SB.from('npcs').update({ativo:!(n&&n.ativo)}).eq('id',d.gnativo);if(!r.error)GM.msg=n&&n.ativo?`${n.nome} saiu da Mesa.`:`${n?n.nome:'NPC'} está ativo na aventura e aparece na Mesa.`}
  if(r&&r.error){GM.erro=1;GM.msg=traduz(r.error.message)}telaNpc()}
 async function importarNpc(file){GM.msg='';GM.erro=0;try{const f=await lerArquivoFicha(file);const r=await SB.rpc('criar_npc',{p_campanha:GM.id,p_nome:(f.nome||'NPC importado').slice(0,80),p_tipo:'completa',p_dados:exportavel(f)});if(r.error)throw new Error(traduz(r.error.message));GM.msg=`NPC "${f.nome||'sem nome'}" importado.`}catch(e){GM.erro=1;GM.msg='Não deu para importar: '+(e.message||'arquivo inválido')+'.'}telaNpc()}
 function editarNpc(n){NPCED={id:n.id,camp:GM.id,nome:n.nome,voltar:S};S=Object.assign(blank(),migraQ(limpaFicha(n.dados||{})));S.id='npc-'+n.id;S.step=Math.min(S.step,STEPS.length-1);GM=null;clearInterval(painelT);sessionStorage.removeItem('gm');render();window.scrollTo({top:0})}
