@@ -8,7 +8,7 @@ const RAIZ=path.resolve(__dirname,'../..');
 const CFG="window.ROLAGENS_CONFIG={supabaseUrl:'https://x.supabase.co',supabaseAnonKey:'k'}";
 
 async function pagina(b,fake){const p=await b.newPage({viewport:{width:1366,height:900}});const erros=[];
- p.on('pageerror',e=>erros.push(e.message));
+ p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>{if(/Content Security Policy/i.test(m.text()))erros.push('CSP: '+m.text())});
  await p.route(/^https?:\/\/(?!site\.test)/,r=>r.abort());
  await p.route('http://site.test/**',r=>{const u=new URL(r.request().url());
   if(u.pathname.includes('vendor/supabase'))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(path.join(__dirname,fake))});
@@ -52,6 +52,13 @@ const CASOS={
   await p.selectOption('[data-gform="estado"] select[name="campo"]','torpor:1');await p.click('[data-gform="estado"] button.pri');await p.waitForTimeout(500);
   const c=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='ajustar_estado').pop());
   assert.deepEqual(c&&c[2].p_mudancas,{torpor:1});
+  assert.deepEqual(erros,[])},
+ async 'CSP sem script inline e PDF da ficha gerado'(b){const {p,erros}=await pagina(b,'fake-sb.js');
+  const csp=await p.getAttribute('meta[http-equiv="Content-Security-Policy"]','content');assert.doesNotMatch(csp.match(/script-src[^;]*/)[0],/unsafe-inline/);
+  assert.equal(await p.$$eval('script:not([src])',x=>x.length),0,'não pode haver <script> inline');
+  await p.evaluate(()=>{sessionStorage.removeItem('gm')});await p.reload();await p.waitForTimeout(600);
+  await p.evaluate(()=>{const x=document.querySelector('#steps button[data-go="12"]');x&&x.click()});await p.waitForTimeout(300);
+  const dl=p.waitForEvent('download',{timeout:15000}).catch(()=>null);const pdf=await p.$('#pdf');assert.ok(pdf,'botão do PDF não apareceu');await pdf.click();const d=await dl;assert.ok(d,'PDF não foi baixado');assert.match(d.suggestedFilename(),/\.pdf$/)
   assert.deepEqual(erros,[])},
  async 'criação da ficha percorre os 13 passos sem erro'(b){const {p,erros}=await pagina(b,'fake-sb.js');
   await p.evaluate(()=>{sessionStorage.removeItem('gm')});await p.reload();await p.waitForTimeout(600);

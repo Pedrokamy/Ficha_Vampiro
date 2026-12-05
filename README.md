@@ -23,6 +23,7 @@ Portions of the materials are the copyrights and trademarks of Paradox Interacti
 - Toda escrita sensível passa por funções `SECURITY DEFINER` com `search_path=''`. As regras de acesso ficam no banco (RLS).
 - Os dados são sorteados no servidor (`rolar_dados`, pgcrypto, sem viés). Em campanha, a parada vem da ficha guardada no servidor; ficha destravada rola como avulsa.
 - O banco recusa ficha com tipo errado (`_ficha_problema`) e limpa o estado na criação (`_estado_limpo`). O site também limpa fichas de outras contas antes de mostrar ao mestre.
+- O código do site fica em `app.js`. A CSP do `index.html` não permite script inline (`script-src 'self'`), o que barra HTML injetado mesmo se algum escape falhar.
 - Sem Supabase (ou sem internet), os dados são sorteados no navegador com `crypto.getRandomValues` e aparecem como "não auditada".
 
 ## Banco (Supabase)
@@ -55,3 +56,7 @@ Depois:
 Sem `config.js` preenchido, o site funciona só no aparelho, sem botão de entrar.
 
 Backup: `pg_dump` com a connection string do projeto (Project Settings > Database).
+
+## Testes
+
+Veja `tests/LEIAME.md`. Rodam no GitHub Actions a cada push.
