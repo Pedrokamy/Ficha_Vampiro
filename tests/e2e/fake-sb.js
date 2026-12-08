@@ -1,5 +1,5 @@
 (function(){
-const U={id:'u1',email:'mestre@x'};const U2='u2';
+const U=window.__USER||{id:'u1',email:'mestre@x'};const U2='u2';
 const fichaDados={id:'pj1',nome:'Lia',jogador:'Ana',cla:'tor',nat:'Protetor',com:'Rebelde',conceito:'DJ',attr:{car:3,des:2,per:2},hab:{emp:3,perf:3,esq:2},disc:{pre:2,aus:1},antec:{},virt:{cons:3,auto:2,cor:2},b:{attr:{},hab:{},disc:{},antec:{},virt:{},hum:0,fdv:0},x:{attr:{car:1},hab:{},disc:{},antec:{},virt:{},hum:0,fdv:0},esp:{acar:'Charme'},q:{vida:'DJ'},sangue:5,pa:['soc','fis','men'],ph:['tal','per','con']};
 const now=new Date().toISOString();
 const DB={
@@ -21,6 +21,9 @@ function Q(t){let rows=(DB[t]||[]).slice(),op='select',payload=null,single=0;con
 const RPC={minhas_campanhas:()=>[{campanha_id:'c1',nome:'Noites sem Lua',papel:'mestre',status:'aprovado',codigo:'NOITE-ABCDEFGH'},{campanha_id:'c2',nome:'Outra',papel:'mestre',status:'aprovado',codigo:'NOITE-XYZ'}],
  rolar_mestre:a=>({id:'rm',dados:[6,8,1],extras:[],acertos:2,uns:1,sucessos:1,resultado:'sucesso'}),
  rolar_dados:a=>({id:'rd',dados:[6,8,1,9],extras:[],acertos:3,uns:1,sucessos:2,resultado:'sucesso',parada:4}),
+ equipamento:a=>{const f=DB.fichas.find(x=>x.id===a.p_ficha);let eq=(f.dados.eq||[]).slice();if(a.p_acao==='add')eq.push(Object.assign({},a.p_item,{id:'e'+eq.length+Math.random().toString(36).slice(2,5),origem:U.id===f.dono_id?'jogador':'mestre'}));const i=eq.findIndex(x=>x.id===a.p_id);if(a.p_acao==='del')eq.splice(i,1);if(a.p_acao==='qtd')eq[i]=Object.assign({},eq[i],{qtd:a.p_qtd});if(a.p_acao==='on')eq[i]=Object.assign({},eq[i],{on:a.p_on});f.dados=Object.assign({},f.dados,{eq});f.atualizado_em=new Date(Date.now()+1000).toISOString();return eq},
+ rolar_equip:a=>({id:'re'+Math.random().toString(36).slice(2,5),dados:[6,2,9],extras:[],acertos:2,uns:0,sucessos:2,resultado:'sucesso',parada:3,descricao:a.p_acao==='dano'?'Dano: Faca (letal), +1 do ataque':'Absorção de dano letal, armadura +3',tipo:'l'}),
+ ajustar_estado:a=>{const f=DB.fichas.find(x=>x.id===a.p_ficha);const e=JSON.parse(JSON.stringify(f.estado||{}));e.dano=e.dano||{c:0,l:0,a:0};for(const k of['c','l','a'])if(a.p_mudancas[k])e.dano[k]+=a.p_mudancas[k];if(a.p_mudancas.sangue)e.sangue=(e.sangue||0)+a.p_mudancas.sangue;f.estado=e;return e},
  comprar_xp:a=>({dados:{x:{attr:{car:2},hab:{},disc:{},antec:{},virt:{},hum:0,fdv:0}},saldo:0})};
 window.supabase={createClient(){return{
  auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{user:U,access_token:'t'}}}),signOut(){}},

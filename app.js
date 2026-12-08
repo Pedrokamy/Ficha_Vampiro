@@ -149,7 +149,7 @@ function rec(){const t={};Object.entries(S.qz||{}).forEach(([q,o])=>{const op=QZ
  return{n:Object.keys(S.qz||{}).length,pa:ord(['soc','men','fis']),ph:ord(['tal','per','con']),cl,hb}}
 const GEN={13:[10,1],12:[11,1],11:[12,1],10:[13,1],9:[14,2],8:[15,3]};
 const STEPS=[['ini','Início'],['qz','Questionário'],['his','História'],['per','Conceito'],['cla','Clã'],['atr','Atributos'],['hab','Habilidades'],['dis','Disciplinas'],['ant','Antecedentes'],['vir','Virtudes'],['bon','Pontos de bônus'],['toq','Toques finais'],['fic','Ficha pronta']];
-const blank=()=>({v2:1,v3:1,id:'p'+Date.now().toString(36),step:0,hook:'',nome:'',jogador:'',conceito:'',nat:'',com:'',cla:'',presa:'',pa:['soc','men','fis'],ph:['tal','per','con'],attr:{},hab:{},disc:{},antec:{},virt:{},b:{attr:{},hab:{},disc:{},antec:{},virt:{},hum:0,fdv:0},x:{attr:{},hab:{},disc:{},antec:{},virt:{},hum:0,fdv:0},travada:false,status:null,estado:{},sangue:0,esp:{},q:{}});
+const blank=()=>({v2:1,v3:1,id:'p'+Date.now().toString(36),step:0,hook:'',nome:'',jogador:'',conceito:'',nat:'',com:'',cla:'',presa:'',pa:['soc','men','fis'],ph:['tal','per','con'],attr:{},hab:{},disc:{},antec:{},virt:{},b:{attr:{},hab:{},disc:{},antec:{},virt:{},hum:0,fdv:0},x:{attr:{},hab:{},disc:{},antec:{},virt:{},hum:0,fdv:0},travada:false,status:null,estado:{},sangue:0,esp:{},q:{},eq:[]});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db={cur:'',list:{}};
 try{db=JSON.parse(localStorage.getItem('jejum-fichas-v1'))||db}catch(e){}
@@ -345,12 +345,13 @@ function texto(){const c=clan();const L=[];
  L.push('Virtudes: '+VIR.map(x=>`${x[1]} ${virVal(x[0])}`).join(', '));
  L.push(`Humanidade ${hum()} · Força de Vontade ${fdv()} · Sangue ${S.sangue||'-'} de ${GEN[geracao()][0]} (gasta ${GEN[geracao()][1]} por turno)`);
  if(c)L.push('Fraqueza: '+c[4]);
- const qa=hqList(S);if(qa.length){L.push('','HISTÓRIA');qa.forEach(([q,a])=>L.push(`${q}\n  ${a}`))}
+ L.push(...textoEq());const qa=hqList(S);if(qa.length){L.push('','HISTÓRIA');qa.forEach(([q,a])=>L.push(`${q}\n  ${a}`))}
  return L.join('\n')}
 R.fic=()=>{const is=issues();
 return `${head('Ficha pronta',pill(is.length?(is.length===1?'1 pendência':is.length+' pendências'):'Tudo certo',is.length?1:0))}
 ${is.length?`<details class="isd"${is.length<=4||matchMedia('(min-width:901px)').matches?' open':''}><summary><span class="sa">Ver o que falta</span><span class="sf">Esconder o que falta</span></summary><ul class="issues">${is.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></details>`:'<p class="lead">Todos os pontos foram distribuídos. Esta é a sua ficha, com as paradas de dados já somadas para usar na mesa.</p>'}
 ${oficial()}
+${NPCED?'':equipHTML(false,true)}
 ${NPCED?'':`<div class="tip"><h3 style="margin-top:0">Pronto para jogar?</h3>${is.length?'<p style="margin:0">Resolva as pendências acima para liberar o modo jogo.</p>':S.campanhaId&&V11&&S.status==='pendente'?'<p style="margin:0">O mestre ainda precisa aprovar esta ficha na campanha. Depois disso, você entra no modo jogo.</p>':S.campanhaId&&V11&&S.status==='trava_pendente'?'<p style="margin:0 0 8px">Pedido enviado. A ficha entra em jogo quando o mestre aprovar.</p><button class="chip" id="travcanc">Cancelar o pedido</button><p id="travmsg" class="mut" role="status" style="margin:6px 0 0"></p>':`<p>No modo jogo a ficha fica travada${S.campanhaId?': depois disso, ela só muda com experiência (XP) ou pelo mestre.':'. Como ela não está em campanha, dá para voltar para a criação quando quiser.'} Você ganha botões de rolagem ao lado de cada característica, os contadores de Sangue, Força de Vontade e Vitalidade, e a ajuda de regras.</p><button class="btn pri" id="travar">${S.campanhaId&&V11?'Concluir e pedir ao mestre':'Concluir e ir para o modo jogo'}</button><p id="travmsg" class="mut" role="status" style="margin:6px 0 0"></p>`}</div>`}
 <div class="nav"><button class="btn pri" id="pdf">Salvar ficha em PDF</button><button class="btn" id="copiar">Copiar ficha em texto</button><button class="btn" id="exportar">Exportar (JSON)</button><span id="pdfmsg" class="mut" role="status"></span><span id="cpmsg" class="mut" role="status"></span></div>
 <details><summary><span class="sa">Ver a ficha em texto (para WhatsApp ou e-mail)</span><span class="sf">Esconder a ficha em texto</span></summary><pre class="out" id="txt">${esc(texto())}</pre></details>
@@ -407,8 +408,8 @@ function paradas(){const A=attrVal,Hb=habVal,par=(a,h)=>A(a)+Hb(h);const fort=di
  const r=[['Iniciativa','1d10 + '+(A('des')+A('rac')),'Destreza + Raciocínio, soma ao dado'],
  ['Soco',dd(par('des','bri')),'Destreza + Briga. Dano contusivo: '+dd(A('for'))+(pot?` + ${pot} ${pot===1?'sucesso':'sucessos'} de Potência`:'')],
  ['Mordida',dd(par('des','bri')),'Destreza + Briga, só depois de agarrar. Dano agravado: '+dd(A('for')+1)+(pot?` + ${pot} ${pot===1?'sucesso':'sucessos'} de Potência`:'')],
- ['Faca, taco',dd(par('des','bra')),'Destreza + Armas Brancas. Dano: Força + arma'],
- ['Tiro',dd(par('des','fog')),'Destreza + Armas de Fogo'],
+ ['Faca, taco',dd(par('des','bra')),'Destreza + Armas Brancas. Dano letal ou contusão: Força + arma + sucessos além do 1º'],
+ ['Tiro',dd(par('des','fog')),'Destreza + Armas de Fogo. Dano: o da arma + sucessos além do 1º (sem Força)'],
  ['Desviar',dd(par('des','esq')),'Destreza + Esquiva'],
  ['Absorver dano',dd(A('vig')+fort),'Vigor'+(fort?' + Fortitude (inclusive fogo e sol)':'; fogo e sol não dá para absorver')],
  ['Notar perigo',dd(par('per','pro')),'Percepção + Prontidão'],
@@ -551,11 +552,12 @@ async function rolarServidor(a){if(!remoto())return null;
    const j=await res.json().catch(()=>null);if(!res.ok)return{erro:(j&&j.message)||('erro '+res.status),code:j&&j.code};return j}catch(e){return{erro:'sem conexão'}}finally{clearTimeout(to)}};
  let r=await chama(novo);if(r&&r.code==='PGRST202'&&novo!==base)r=await chama(base);return r}
 let DS={src:'attr:des',sec:'hab:bri',dif:6,mod:0,spec:false,fv:false,last:null,pedido:null,err:''};
-const QUICK=[['Soco ou mordida','attr:des','hab:bri',6],['Faca, taco','attr:des','hab:bra',6],['Tiro','attr:des','hab:fog',6],['Desviar','attr:des','hab:esq',6],['Notar perigo','attr:per','hab:pro',6],['Andar sem ser visto','attr:des','hab:fur',6],['Investigar','attr:per','hab:inv',6],['Enganar','attr:man','hab:lab',6],['Perceber mentira','attr:per','hab:emp',6],['Caçar','attr:per','',6],['Absorver dano','attr:vig','disc:for',6],['Resistir ao frenesi','vir:auto','',6],['Encarar fogo ou sol','vir:cor','',6],['Depois de um pecado','vir:cons','',8]];
-function srcVal(x){if(!x)return 0;const[t,k]=x.split(':');return t==='attr'?attrVal(k):t==='hab'?habVal(k):t==='vir'?Math.min(virVal(k),hum()):t==='disc'?discVal(k):t==='fdv'?fdv():t==='hum'?hum():0}
+const QUICK=[['Soco','attr:des','hab:bri',6,'soco'],['Mordida','attr:des','hab:bri',6,'mordida'],['Faca, taco','attr:des','hab:bra',6],['Tiro','attr:des','hab:fog',6],['Desviar','attr:des','hab:esq',6],['Notar perigo','attr:per','hab:pro',6],['Andar sem ser visto','attr:des','hab:fur',6],['Investigar','attr:per','hab:inv',6],['Enganar','attr:man','hab:lab',6],['Perceber mentira','attr:per','hab:emp',6],['Caçar','attr:per','',6],['Absorver dano','attr:vig','disc:for',6],['Resistir ao frenesi','vir:auto','',6],['Encarar fogo ou sol','vir:cor','',6],['Depois de um pecado','vir:cons','',8]];
+function srcVal(x){return Math.max(0,srcVal0(x)+(x?eqBonus(x):0))}
+function srcVal0(x){if(!x)return 0;const[t,k]=x.split(':');return t==='attr'?attrVal(k):t==='hab'?habVal(k):t==='vir'?Math.min(virVal(k),hum()):t==='disc'?discVal(k):t==='fdv'?fdv():t==='hum'?hum():0}
 function srcName(x){if(!x)return '';const[t,k]=x.split(':');if(t==='attr')return Object.values(ATTR).flatMap(g=>g.t).find(a=>a[0]===k)[1];if(t==='hab')return Object.values(HAB).flatMap(g=>g.t).find(a=>a[0]===k)[1];if(t==='vir')return VIR.find(v=>v[0]===k)[1];if(t==='disc')return DISC[k][0];return t==='fdv'?'Força de Vontade':'Humanidade'}
 const specKey=x=>{if(!x)return null;const[t,k]=x.split(':');return t==='attr'?'a'+k:t==='hab'?'h'+k:null};
-function specOf(){for(const x of [DS.src,DS.sec]){const k=specKey(x);if(k&&srcVal(x)>=4&&S.esp[k])return S.esp[k]}return ''}
+function specOf(){for(const x of [DS.src,DS.sec]){const k=specKey(x);if(k&&srcVal0(x)>=4&&S.esp[k])return S.esp[k]}return ''}
 function poolN(){return Math.max(0,srcVal(DS.src)+srcVal(DS.sec)+(+DS.mod)-(danoN()>=7?0:penal()))}
 let LOGJ={c:null,l:[],t:0};
 async function carregaLogJ(force){const c=S.campanhaId;if(!SB||!USER||!V11||!c)return;if(!force&&LOGJ.c===c&&Date.now()-LOGJ.t<15000)return;LOGJ.t=Date.now();
@@ -579,7 +581,7 @@ ${sp?`<label class="chk"><input type="checkbox" id="d-spec" ${DS.spec?'checked':
 ${e.fdv>0?`<label class="chk"><input type="checkbox" id="d-fv" ${DS.fv?'checked':''}> +1 sucesso: gasta 1 Força de Vontade (${e.fdv})</label>`:''}
 ${dn?`<p class="rmd">${inc?'Incapacitado: não rola.':PEN[dn]?`Ferido: −${PEN[dn]} já descontado.`:''}</p>`:''}
 <div class="rmb">${P?'<button class="btn" id="d-pedx">Agora não</button>':''}<button class="btn pri" id="d-roll" ${(n<1&&!DS.fv)||inc?'disabled':''}>${P?'Rolar o teste':`Rolar ${n} ${n===1?'dado':'dados'}`} <small>dif. ${DS.dif}</small></button></div>
-<div class="rmr" aria-live="polite">${L?`<div class="hd ${L.res==='sucesso'?'ok':L.res==='falha crítica'?'botch':'bad'}">${L.res==='sucesso'?`${L.net} sucesso${L.net>1?'s':''}`:L.res==='falha crítica'?'Falha crítica':'Falha'}</div><div class="dice">${L.dados.map(x=>`<span class="die ${x===1?'one':x>=L.dif?'s':''} ${x===10&&L.spec?'x':''}">${x}</span>`).join('')}${L.extras.map(x=>`<span class="die x ${x>=L.dif?'s':''}">${x}</span>`).join('')}</div><small class="mut">${esc(L.desc)} · ${L.aud?'registrada':'não auditada'}</small>`:'<small class="mut">Toque em 🎲 ao lado de qualquer característica para montar a rolagem aqui.</small>'}</div>
+<div class="rmr" aria-live="polite">${L?`<div class="hd ${L.res==='sucesso'?'ok':L.res==='falha crítica'?'botch':'bad'}">${resTit(L)}</div><div class="dice">${L.dados.map(x=>`<span class="die ${x===1?'one':x>=L.dif?'s':''} ${x===10&&L.spec?'x':''}">${x}</span>`).join('')}${L.extras.map(x=>`<span class="die x ${x>=L.dif?'s':''}">${x}</span>`).join('')}</div><small class="mut">${esc(L.desc)} · ${L.aud?'registrada':'não auditada'}</small>${eqResExtra(L)}`:'<small class="mut">Toque em 🎲 ao lado de qualquer característica para montar a rolagem aqui.</small>'}</div>
 <div class="rmscroll">${USER&&V11&&S.campanhaId?'':`<details class="rmaj" id="rmhist"${JG.histOpen?' open':''}><summary>Suas últimas rolagens</summary><ol class="jlog">${hs.slice().sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,8).map(h=>`<li><b class="${h.res==='sucesso'?'ok':'bad'}">${h.res==='sucesso'?h.net+' suc.':esc(h.res)}</b> ${esc(h.desc)} <small class="mut">${new Date(h.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></li>`).join('')||'<li class="mut">Nenhuma ainda.</li>'}</ol></details>`}${USER&&V11&&S.campanhaId?`<h4 class="bh">Na mesa</h4><ol class="jlog" id="jlog">${logJHTML()}</ol>`:''}<details class="rmaj" id="rmaj"${JG.ajOpen?' open':''}><summary>Ajuda</summary><div class="rmajb">${ajudaBox()}</div></details></div>`;carregaLogJ();return}
  el.innerHTML=`${P?`<div class="tip"><b>Teste pedido pelo mestre:</b> ${esc(descTeste(P))}${P.texto?`<br>${esc(P.texto)}`:''}</div>`:''}${DS.err?`<p class="cerro" role="alert">${esc(DS.err)}</p>`:''}<div class="dgrid"><div>
 ${P?'':'<h3>Monte a rolagem</h3>'}
@@ -591,13 +593,13 @@ ${P?'<span></span>':`<label>Dados extras ou a menos<select class="in" id="d-mod"
 <label class="chk full"><input type="checkbox" id="d-spec" ${DS.spec?'checked':''} ${sp?'':'disabled'}> ${sp?`Usar especialização (${esc(sp)}): cada 10 rola de novo`:'Especialização: só com 4+ bolinhas e especialização escolhida'}</label>
 <label class="chk full"><input type="checkbox" id="d-fv" ${DS.fv?'checked':''} ${e.fdv<1?'disabled':''}> Gastar 1 Força de Vontade temporária: +1 sucesso garantido. Sai dos seus pontos ao rolar (você tem ${e.fdv} de ${fdv()}).</label></div>
 <div class="dsum">Parada: <b>${n}</b> ${n===1?'dado':'dados'} · dificuldade ${DS.dif}<span style="margin-left:auto;display:flex;gap:8px">${P?'<button class="btn" id="d-pedx">Agora não</button>':''}<button class="btn pri" id="d-roll" ${(n<1&&!DS.fv)||inc?'disabled':''}>${P?'Rolar o teste':`Rolar ${n} d10`}</button></span></div>
-${P?'':`<h3 style="margin-top:16px">Paradas prontas</h3><div class="qk">${QUICK.map((q,i)=>`<button class="chip" data-qk="${i}">${q[0]}</button>`).join('')}</div>`}</div><div><div class="dres" aria-live="polite">${L?`<div class="hd ${L.res==='sucesso'?'ok':L.res==='falha crítica'?'botch':'bad'}">${L.res==='sucesso'?`${L.net} sucesso${L.net>1?'s':''}`:L.res==='falha crítica'?'Falha crítica':'Falha'}</div><div class="mut" style="font-size:14px">${esc(L.desc)}</div><div class="dice">${L.dados.map(x=>`<span class="die ${x===1?'one':x>=L.dif?'s':''} ${x===10&&L.spec?'x':''}">${x}</span>`).join('')}</div>${L.extras.length?`<div class="mut" style="font-size:13px">Dados extras da especialização:</div><div class="dice">${L.extras.map(x=>`<span class="die ${x>=L.dif?'s':''}">${x}</span>`).join('')}</div>`:''}${L.aud?'<p class="sync on" style="margin:4px 0 0">Rolada no servidor e registrada para o mestre.</p>':`<p class="sync" style="margin:4px 0 0">Rolada neste navegador, não auditada${L.aviso?` (${esc(L.aviso)})`:''}.</p>`}<p class="mut" style="font-size:13px;margin:6px 0 0">${L.suc} ${L.suc===1?'sucesso':'sucessos'} com ${L.dif} ou mais, ${L.uns} ${L.uns===1?'dado':'dados'} com 1${L.fv?', +1 da Força de Vontade':''}.</p>`:`<p class="mut">Escolha uma parada e role. Cada dado com ${DS.dif} ou mais é um sucesso; cada 1 cancela um sucesso. Sem nenhum sucesso e com algum 1, é falha crítica.</p>`}</div>
+${P?'':`<h3 style="margin-top:16px">Paradas prontas</h3><div class="qk">${QUICK.map((q,i)=>`<button class="chip" data-qk="${i}">${q[0]}</button>`).join('')}</div>`}</div><div><div class="dres" aria-live="polite">${L?`<div class="hd ${L.res==='sucesso'?'ok':L.res==='falha crítica'?'botch':'bad'}">${resTit(L)}</div><div class="mut" style="font-size:14px">${esc(L.desc)}</div><div class="dice">${L.dados.map(x=>`<span class="die ${x===1?'one':x>=L.dif?'s':''} ${x===10&&L.spec?'x':''}">${x}</span>`).join('')}</div>${L.extras.length?`<div class="mut" style="font-size:13px">Dados extras da especialização:</div><div class="dice">${L.extras.map(x=>`<span class="die ${x>=L.dif?'s':''}">${x}</span>`).join('')}</div>`:''}${L.aud?'<p class="sync on" style="margin:4px 0 0">Rolada no servidor e registrada para o mestre.</p>':`<p class="sync" style="margin:4px 0 0">Rolada neste navegador, não auditada${L.aviso?` (${esc(L.aviso)})`:''}.</p>`}<p class="mut" style="font-size:13px;margin:6px 0 0">${L.suc} ${L.suc===1?'sucesso':'sucessos'} com ${L.dif} ou mais, ${L.uns} ${L.uns===1?'dado':'dados'} com 1${L.fv?', +1 da Força de Vontade':''}.</p>${eqResExtra(L)}`:`<p class="mut">Escolha uma parada e role. Cada dado com ${DS.dif} ou mais é um sucesso; cada 1 cancela um sucesso. Sem nenhum sucesso e com algum 1, é falha crítica.</p>`}</div>
 
 <div class="hist"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Últimas rolagens</b><span class="sync ${remoto()?'on':''}">${remoto()?'Rolagens no servidor, auditáveis':'Rolagens neste navegador'}</span></div>
 <ol>${hs.slice().sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,30).map(h=>`<li><b>${h.res==='sucesso'?h.net+' suc.':h.res}</b> · ${esc(h.desc)} <small>· [${h.dados.join(' ')}${h.extras.length?' + '+h.extras.join(' '):''}] · ${new Date(h.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${h.aud?' · auditada':' · não auditada'}</small></li>`).join('')||'<li class="mut">Nenhuma ainda.</li>'}</ol>
 <p class="mut" style="font-size:12px;margin-top:6px">${USER&&V11&&S.cloudId?'As rolagens são apagadas do servidor 6 horas depois de feitas.':'O histórico some ao fechar a aba.'}</p></div></div></div>`}
 async function doRoll(){if(danoN()>=7)return;const n=poolN();const sp=DS.spec&&specOf();const fv=!!DS.fv&&EST().fdv>0;const dif=+DS.dif;const P=DS.pedido;const pen=penal();DS.err='';
- const desc=P?('Teste do mestre: '+descTeste(P)):`${srcName(DS.src)}${DS.sec?' + '+srcName(DS.sec):''}${+DS.mod?` ${DS.mod>0?'+':''}${DS.mod}`:''}${pen?` −${pen} ferimento`:''}, dif. ${dif}${sp?', especialização':''}${fv?', Força de Vontade':''}`;
+ const desc=P?('Teste do mestre: '+descTeste(P)):`${DS.arma?'Ataque: '+DS.arma.nome+' · ':DS.item?DS.item+': ':''}${srcName(DS.src)}${DS.sec?' + '+srcName(DS.sec):''}${+DS.mod?` ${DS.mod>0?'+':''}${DS.mod}`:''}${pen?` −${pen} ferimento`:''}, dif. ${dif}${sp?', especialização':''}${fv?', Força de Vontade':''}`;
  const btn=document.getElementById('d-roll');if(btn){btn.disabled=true;btn.textContent='Rolando…'}
  let rec=null,aviso='';
  const sv=await rolarServidor({n,dif,spec:!!sp,fv,desc,src:DS.src,sec:DS.sec,mod:P?0:(+DS.mod||0),pedido:P&&P.id});
@@ -606,7 +608,7 @@ async function doRoll(){if(danoN()>=7)return;const n=poolN();const sp=DS.spec&&s
  else{if(sv&&sv.erro)aviso=sv.erro;const r=rollPool(n,dif,!!sp);let net=r.suc-r.uns,res;
   if(r.suc===0&&r.uns>0&&!fv)res='falha crítica';else{net=Math.max(0,net)+(fv?1:0);res=net>0?'sucesso':'falha'}
   rec={...r,net:res==='sucesso'?net:0,res,aud:false}}
- Object.assign(rec,{n:sv&&sv.parada!=null?sv.parada:n,dif,spec:!!sp,fv,desc,aviso,t:new Date().toISOString(),f:S.id});
+ Object.assign(rec,{n:sv&&sv.parada!=null?sv.parada:n,dif,spec:!!sp,fv,desc,aviso,t:new Date().toISOString(),f:S.id});if(DS.arma&&!P)rec.arma=DS.arma;
  if(fv){if(sv&&sv.estado&&!sv.erro){S.estado=sv.estado;EST()}else EST().fdv--;save()}
  if(P){PED=PED.filter(x=>x.id!==P.id);DS.pedido=null;pedBar()}
  DS.last=rec;DS.fv=false;HIST.push(rec);if(HIST.length>200)HIST.shift();sessionStorage.setItem('rolagens-hist',JSON.stringify(HIST));
@@ -643,7 +645,7 @@ async function subirFicha(f){f=f||S;if(!USER||(NPCED&&f===S))return;const dados=
  syncMsg='Salvo na conta';contaBtn()}
 async function baixarFichas(){await detectaV11();const {data,error}=await SB.from('fichas').select('id,dados,atualizado_em,campanha_id'+(V11?',travada,status,estado':'')).eq('dono_id',USER.id);if(error)return;
  for(const r of data){const d=r.dados||{};if(!d.id)continue;d.cloudId=r.id;d.campanhaId=r.campanha_id;if(V11){d.travada=!!r.travada;d.status=r.status;d.estado=r.estado||{}}const loc=db.list[d.id];
-  if(!loc||!(loc.upd>Date.parse(r.atualizado_em))||(V11&&r.travada))db.list[d.id]=Object.assign(blank(),migraQ(d));else if(V11){loc.status=r.status;loc.campanhaId=r.campanha_id;loc.travada=!!r.travada}}
+  if(!loc||!(loc.upd>Date.parse(r.atualizado_em))||(V11&&r.travada))db.list[d.id]=Object.assign(blank(),migraQ(d));else if(V11){loc.status=r.status;loc.campanhaId=r.campanha_id;loc.travada=!!r.travada;if(Array.isArray(d.eq))loc.eq=limpaEq(d.eq)}}
  if(V11){const ids=new Set(data.map(r=>r.id));for(const f of Object.values(db.list))if(f.cloudId&&f.campanhaId&&!ids.has(f.cloudId))delete db.list[f.id];if(!db.list[S.id])S=Object.values(db.list)[0]||blank();ligarPedidos()}
  const sobe=Object.values(db.list).filter(x=>!x.cloudId&&(x.nome||x.cla));for(const f of sobe)await subirFicha(f);
  if(db.list[S.id])S=db.list[S.id];try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}carregarCamps();render();syncMsg='Salvo na conta';contaBtn()}
@@ -803,8 +805,9 @@ async function acaoGM(d){if(!d.ok&&d.gnovo){return abrirModal('Gerar código nov
  if(r&&r.error){GM.erro=1;GM.msg=traduz(r.error.message)}render()}
 function textoDe(d){const old=S;try{S=fichaSegura(d);return texto()}catch(e){return 'Não deu para mostrar esta ficha. Recarregue a página. Se continuar, a ficha pode ter sido excluída.'}finally{S=old}}
 document.getElementById('contam').addEventListener('click',e=>{if(e.target.id==='contam')fecharModal()});
-document.getElementById('contam').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='f-ajuste')return enviarAjuste(e.target);if(e.target.id==='f-gfren')return renomearFicha(e.target);enviarForm(e.target)});
-document.getElementById('contam').addEventListener('input',e=>{if(e.target.closest('#f-ajuste'))custoCura()});
+document.getElementById('contam').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='f-ajuste')return enviarAjuste(e.target);if(e.target.id==='f-equip'){const r=enviarItem(e.target);if(!r&&CT.erro){const er=document.querySelector('#f-equip .cerro')||document.createElement('p');er.className='cerro';er.setAttribute('role','alert');er.textContent=CT.erro;e.target.prepend(er)}return}if(e.target.id==='f-gfren')return renomearFicha(e.target);enviarForm(e.target)});
+document.getElementById('contam').addEventListener('input',e=>{if(e.target.closest('#f-ajuste'))custoCura();if(e.target.closest('#f-equip'))eqFormSec()});
+document.getElementById('contam').addEventListener('change',e=>{if(e.target.closest('#f-ajuste'))custoCura();if(e.target.closest('#f-equip'))eqFormSec()});
 document.getElementById('stage').addEventListener('submit',e=>{const f=e.target;e.preventDefault();if(f.id==='f-gcamp')return salvarGM(f);if(f.id==='f-mroll')return rolarMestre(f,e.submitter);if(f.dataset.gform)return gmForm(f,e.submitter);if(f.id==='f-npc')return salvarNpc(f);if(f.id==='f-hcod'||f.id==='f-hcriar')return enviarHome(f);if(/^f-(entrar|criar|esqueci|novasenha)$/.test(f.id))return enviarForm(f)});
 document.getElementById('stage').addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.mr&&e.target.closest('#f-mroll'))mrMuda(e.target)});
 document.getElementById('stage').addEventListener('input',e=>{if(e.target.dataset&&/^(mod|n)$/.test(e.target.dataset.mr||'')&&e.target.closest('#f-mroll'))mrMuda(e.target);if(e.target.closest('#f-gcamp'))contadores();if(GM&&e.target.closest('#fgrid'))GM.sujo=true});
@@ -814,6 +817,17 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
   if(d.rl)return prepRoll(d.rl);
   if(d.aj){JG.aj=d.aj;const a=document.querySelector('.jga');if(a){a.innerHTML=ajudaBox();if(matchMedia('(max-width:1099px)').matches)a.scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(d.aju)return abrirAjuste(d.aju);
+  if(d.eqatk)return eqAtacar(d.eqatk);
+  if(b.id==='d-dano')return rolarDano();
+  if(d.eqcat){CT.erro='';CT.msg='';return abrirCatalogo(d.fid||null)}
+  if(d.eqnovo){CT.erro='';CT.msg='';return abrirItem(d.fid||null)}
+  if(d.eqadd){CT.erro='';return addCat(d.eqadd,d.fid||null)}
+  if(b.id==='eqmaisb'){const h=document.querySelector('#f-equip .eqbon[hidden]');if(h)h.hidden=false;if(!document.querySelector('#f-equip .eqbon[hidden]'))b.hidden=true;return}
+  if(d.equsar)return eqUsar(d.equsar);
+  if(d.eqrol){const e=eqL().find(x=>x.id===d.eqrol);return e&&e.rol&&rolarItem(e)}
+  if(d.eqon){const e=eqL().find(x=>x.id===d.eqon);return e&&eqOp('on',{id:e.id,on:!emUso(e)}).then(()=>render())}
+  if(d.eqdel){const e=eqL().find(x=>x.id===d.eqdel);if(!e)return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Remover?';b.classList.add('ok2');return}return eqOp('del',{id:e.id}).then(()=>render())}
+  if(d.geqdel){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Remover?';b.classList.add('ok2');return}return eqOp('del',{id:d.geqdel},d.fid).then(()=>telaMesa())}
   if(d.xpc)return confirmaXP(d.xpc,d.xpk);
   if(d.xpok)return comprarXP(d.xpok,d.xpk);
   if(d.ped){const c=document.querySelector(`[data-pedfv="${CSS.escape(d.ped)}"]`);return abrirPedido(d.ped,!!(c&&c.checked))}
@@ -874,7 +888,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
  if(d.gapr||d.grec||d.gnovo||d.grem)return acaoGM(d);
  if(b.id==='d-roll')return doRoll();
  if(b.id==='rolx'){document.body.classList.remove('rol-open');return}
- if(d.qk!==undefined){const q=QUICK[+d.qk];DS.src=q[1];DS.sec=q[2];DS.dif=q[3];DS.mod=0;DS.pedido=null;DS.spec=!!(specOf());JG.aj=ajTopic();const a=document.querySelector('.jga:not(.jrol)');if(a)a.innerHTML=ajudaBox();return diceUI()}
+ if(d.qk!==undefined){const q=QUICK[+d.qk];DS.src=q[1];DS.sec=q[2];DS.dif=q[3];DS.mod=0;DS.pedido=null;DS.item=null;DS.arma=q[4]?{id:q[4],nome:q[0]}:null;DS.spec=!!(specOf());JG.aj=ajTopic();const a=document.querySelector('.jga:not(.jrol)');if(a)a.innerHTML=ajudaBox();return diceUI()}
  if(d.arq)return openArq(d.arq);
  if(d.arqt){arqT=d.arqt;return drawArq()}
  if(d.arqp)return pickArq(d.arqp);
@@ -900,7 +914,7 @@ document.body.addEventListener('change',e=>{const t=e.target;
   if(t.name==='fid'&&t.closest('#f-gpanel'))GM.pf=t.value;
   if(t.id==='npcfile'&&t.files&&t.files[0])return importarNpc(t.files[0]);
   if(t.dataset.impf!==undefined&&t.files&&t.files[0])return importarFicha(t.files[0],t.dataset.impf||null);
-  {const m={'d-src':'src','d-sec':'sec','d-dif':'dif','d-mod':'mod'};if(m[t.id]){DS[m[t.id]]=t.value;JG.aj=ajTopic();const a=document.querySelector('.jga:not(.jrol)');if(a)a.innerHTML=ajudaBox();return diceUI()}
+  {const m={'d-src':'src','d-sec':'sec','d-dif':'dif','d-mod':'mod'};if(m[t.id]){DS[m[t.id]]=t.value;if(t.id==='d-src'||t.id==='d-sec'){DS.arma=null;DS.item=null}JG.aj=ajTopic();const a=document.querySelector('.jga:not(.jrol)');if(a)a.innerHTML=ajudaBox();return diceUI()}
    if(t.id==='d-spec'){DS.spec=t.checked;return diceUI()}if(t.id==='d-fv'){DS.fv=t.checked;return diceUI()}}
  if(t.dataset.s)return change(()=>S[t.dataset.s]=t.value);
  if(t.id==='roster'&&db.list[t.value]){S=db.list[t.value];save();render()}});
@@ -951,12 +965,12 @@ function abrirAjuste(a){const e=EST(),g=geracao();JG.aj=a.startsWith('sangue')?'
  if(a==='sangue+')h=e.sangue>=GEN[g][0]?'<p>Sua reserva já está cheia.</p>':qt(GEN[g][0]-e.sangue)+mot(MOTA[a]);
  if(a==='fdv-')h=e.fdv<1?'<p>Você não tem Força de Vontade temporária para gastar.</p>':qt(e.fdv)+mot(MOTA[a])+'<p class="mut">Para usar na rolagem, marque a opção no rolador: o ponto sai sozinho.</p>';
  if(a==='fdv+')h=e.fdv>=fdv()?'<p>A Força de Vontade temporária já está no máximo (igual à permanente).</p>':qt(fdv()-e.fdv)+mot(MOTA[a]);
- if(a==='dano')h=`${danoN()>=7?'<p class="cerro">O personagem já está Incapacitado. Mais dano de contusão ou letal leva ao torpor; dano agravado leva à Morte Final.</p>':''}<label>Tipo<select class="in" name="tipo"><option value="c">Contusão (soco, queda)</option><option value="l">Letal (faca, tiro)</option><option value="a">Agravado (fogo, sol, garras, presas)</option></select></label><label>Dano do ataque (níveis, antes da absorção)<input type="number" name="n" min="1" max="30" value="1" required></label><label class="chk"><input type="checkbox" name="abs" checked> <span id="cabs"></span></label><p class="mut" id="cdano"></p><label>O que aconteceu (opcional)<input type="text" name="det" maxlength="80"></label>`;
+ if(a==='dano')h=`${danoN()>=7?'<p class="cerro">O personagem já está Incapacitado. Mais dano de contusão ou letal leva ao torpor; dano agravado leva à Morte Final.</p>':''}<label>Tipo<select class="in" name="tipo"><option value="c">Contusão (soco, queda)</option><option value="l">Letal (faca, tiro)</option><option value="a">Agravado (fogo, sol, garras, presas)</option></select></label><label>Dano do ataque (níveis, antes da absorção)<input type="number" name="n" min="1" max="30" value="1" required></label><label class="chk"><input type="checkbox" name="abs" checked> <span id="cabs"></span></label>${armHTML()}<p class="mut" id="cdano"></p><label>O que aconteceu (opcional)<input type="text" name="det" maxlength="80"></label>`;
  if(a==='cura'){const d=e.dano;h=!danoN()?'<p>Não há dano para curar.</p>':`<label>Tipo<select class="in" name="tipo">${d.c?'<option value="c">Contusão</option>':''}${d.l?'<option value="l">Letal</option>':''}${d.a?'<option value="a">Agravado</option>':''}</select></label>${qt(7)}<label class="chk"><input type="checkbox" name="sangue" checked> Pagar com sangue</label><p id="ccura" class="mut"></p>`}
  abrirModal(tit,`${aviso()}<form id="f-ajuste" class="cform" data-a="${a}">${h}<div class="nav" style="justify-content:flex-start;margin-top:4px">${/<label/.test(h)?'<button class="btn pri">Confirmar</button>':''}<button class="btn" type="button" id="contax2">${/<label/.test(h)?'Cancelar':'Fechar'}</button></div></form>`);custoCura()}
-const absN=t=>t==='a'?discVal('for'):attrVal('vig')+discVal('for');
-function dicaDano(f){const t=f.tipo.value,k=absN(t),el=document.getElementById('cabs'),d=document.getElementById('cdano');if(!el)return;
- el.textContent=t==='a'?(k?`Rolar absorção: Fortitude, ${k} dado${k>1?'s':''}, dif. 6`:'Sem Fortitude: dano agravado não pode ser absorvido'):`Rolar absorção: Vigor + Fortitude, ${k} dado${k>1?'s':''}, dif. 6`;
+const absN=t=>t==='a'?srcVal('disc:for'):srcVal('attr:vig')+srcVal('disc:for');
+function dicaDano(f){const t=f.tipo.value,k=absN(t)+armSoma(f),el=document.getElementById('cabs'),d=document.getElementById('cdano');if(!el)return;
+ const ar=armSoma(f)?' + armadura':'';el.textContent=t==='a'?(k?`Rolar absorção: Fortitude${ar}, ${k} dado${k>1?'s':''}, dif. 6`:'Sem Fortitude nem armadura: dano agravado não pode ser absorvido'):`Rolar absorção: Vigor + Fortitude${ar}, ${k} dado${k>1?'s':''}, dif. 6`;
  f.abs.disabled=!k;if(!k)f.abs.checked=false;d.textContent=t==='c'?'Contusão contra vampiro: depois da absorção, o dano cai pela metade (arredonda para baixo).':t==='a'?'Agravado: só Fortitude absorve.':'Letal: Vigor + Fortitude absorvem.'}
 function custoCura(){const f=document.getElementById('f-ajuste');if(f&&f.dataset.a==='dano')return dicaDano(f);if(!f||f.dataset.a!=='cura')return;const el=document.getElementById('ccura');const t=f.tipo&&f.tipo.value,n=Math.max(1,Math.min(+f.n.value||1,EST().dano[t]||0)),c=t==='a'?5*n:n;
  el.textContent=f.sangue.checked?`Custa ${c} ponto${c>1?'s':''} de sangue${t==='a'?' e um dia inteiro de descanso por nível':''}. Você tem ${EST().sangue}.`:'Sem gastar sangue (descanso ou decisão do mestre).'}
@@ -965,8 +979,11 @@ async function enviarAjuste(f){const a=f.dataset.a,v=new FormData(f),n=Math.max(
  if(a==='sangue+'){mud.sangue=n;mot=v.get('motivo')}
  if(a==='fdv-'){mud.fdv=-Math.min(n,e.fdv);mot=v.get('motivo')}
  if(a==='fdv+'){mud.fdv=n;mot=v.get('motivo')}
- if(a==='dano'){const t=v.get('tipo'),k=absN(t);let suc=0,dd='';
-  if(v.get('abs')&&k>0){const sv=await rolarServidor({n:k,dif:6,spec:false,fv:false,desc:'Absorção de dano '+{c:'de contusão',l:'letal',a:'agravado'}[t],src:t==='a'?'disc:for':'attr:vig',sec:t==='a'?'':'disc:for',mod:0});
+ if(a==='dano'){const t=v.get('tipo');let k=absN(t),suc=0,dd='';
+  const arms=v.getAll('arm').map(String),ka=arms.reduce((a,id)=>{const e=eqL().find(y=>y.id===id);return a+(e?e.abs:0)},0);k=k+ka;
+  if(v.get('abs')&&k>0){let sv=null;
+   if(USER&&V11&&S.cloudId){let r;try{r=await SB.rpc('rolar_equip',{p_sessao:SID,p_ficha:S.cloudId,p_acao:'absorver',p_tipo:t,p_armaduras:arms})}catch(e){r={error:{}}}if(!r.error&&r.data)sv=r.data}
+   if(!sv&&!ka)sv=await rolarServidor({n:k,dif:6,spec:false,fv:false,desc:'Absorção de dano '+{c:'de contusão',l:'letal',a:'agravado'}[t],src:t==='a'?'disc:for':'attr:vig',sec:t==='a'?'':'disc:for',mod:0});
    if(sv&&!sv.erro){suc=Math.max(0,sv.acertos||0);dd=(sv.dados||[]).join(' ')}else{const r=rollPool(k,6,false);suc=r.suc;dd=r.dados.join(' ')}}
   let dano=Math.max(0,n-suc);const antes=dano;if(t==='c')dano=Math.floor(dano/2);
   const cabe=7-danoN(),marca=Math.min(dano,cabe),sobra=dano-marca;mud[t]=marca;
@@ -1008,6 +1025,7 @@ ${ro?cntl:`<div class="cnts"><div class="cnt3"><b>Sangue</b> <small class="mut">
 <div class="g3 jg3"><div><h3>Disciplinas</h3>${ds.map(k=>`<div class="jr"><span>${DISC[k][0]}</span>${dots(discVal(k),discVal(k))}${ro?'':`<button class="rb" data-aj="disc:${k}" aria-label="O que faz ${DISC[k][0]}" title="O que faz">?</button>`}</div>`).join('')||'<p class="mut">Nenhuma.</p>'}</div>
 <div><h3>Antecedentes</h3>${ANT.filter(a=>antVal(a[0])).map(a=>`<div class="jr"><span>${a[1]}</span>${dots(antVal(a[0]),antVal(a[0]))}</div>`).join('')||'<p class="mut">Nenhum.</p>'}</div>
 <div><h3>Virtudes</h3>${VIR.map(x=>row('vir:'+x[0],x[1],virVal(x[0]))).join('')}${row('hum:x','Humanidade',hum(),10)}${row('fdv:x','Força de Vontade',fdv(),10)}</div></div>
+${equipHTML(ro)}
 ${c?`<p class="mut" style="margin-top:12px"><b>Fraqueza:</b> ${c[4]}${S.presa?' Presa: '+esc(S.presa)+'.':''}</p>`:''}`}
 function telaJogoFicha(){const st=S.campanhaId&&S.status&&S.status!=='ativa'?`<p class="cerro">${STF[S.status]||''}</p>`:'';
  return `${head('Ficha',S.campanhaId&&CAMPS[S.campanhaId]?pill(esc(CAMPS[S.campanhaId].nome),0):'')}${st}${fichaJogo(false)}
@@ -1044,7 +1062,7 @@ function telaAjuda(){return `${head('Ajuda')}<p>Regras rápidas, resumidas com p
 function renderJogo(){const h=document.getElementById('htitle');h.dataset.gm=1;const cp=S.campanhaId&&CAMPS[S.campanhaId];
  h.innerHTML=`<span class="k">${esc(clan()?clan()[1]:'Vampiro')}${cp?' · '+esc(cp.nome):''}</span><em>${esc(S.nome||'Sem nome')}</em>`;document.body.classList.add('named');
  document.getElementById('hsub').textContent='Modo jogo: sua ficha, seus dados e as regras à mão.';document.title=(S.nome||'Ficha')+' · Modo jogo';
- const tabs=[['ficha','Ficha'],['dados','Dados'+(PED.filter(p=>p.ficha_id===S.cloudId).length?' •':'')],...(podeXP()?[['apr','Aprimorar'+(XPD.ficha===S.cloudId&&XPD.saldo>0?' ('+XPD.saldo+')':'')]]:[]),['ajuda','Ajuda']];
+ const tabs=[['ficha','Ficha'],['dados','Dados'+(PED.filter(p=>p.ficha_id===S.cloudId).length?' •':'')],...(podeXP()?[['apr','Aprimorar'+(XPD.ficha===S.cloudId&&XPD.saldo>0?' ('+XPD.saldo+')':'')]]:[]),['equip','Equipamentos'],['ajuda','Ajuda']];
  if(!tabs.some(t=>t[0]===JG.tab))JG.tab='ficha';
  document.getElementById('steps').innerHTML=tabs.map(t=>`<button class="${JG.tab===t[0]?'on':''}" data-jtab="${t[0]}"${JG.tab===t[0]?' aria-current="page"':''}>${t[1]}</button>`).join('');
  document.getElementById('prog').textContent='';document.getElementById('pbar').style.width='0';document.getElementById('mbar').innerHTML='';document.getElementById('sheet').innerHTML='';
@@ -1052,16 +1070,17 @@ function renderJogo(){const h=document.getElementById('htitle');h.dataset.gm=1;c
  const st=document.getElementById('stage');const aside=`<aside class="jga" aria-label="Ajuda">${ajudaBox()}</aside>`;
  if(JG.tab==='ficha')st.innerHTML=`<div class="jg"><div>${telaJogoFicha()}</div><aside class="jga jrol" aria-label="Rolar dados"><div id="dmini"></div></aside></div>`;
  else if(JG.tab==='dados')st.innerHTML=`<div class="jg"><div>${head('Dados')}<div id="dbody"></div></div>${aside}</div>`;
+ else if(JG.tab==='equip')st.innerHTML=`<div class="jg"><div>${head('Equipamentos')}<p class="mut">Todos os equipamentos do sistema. Toque em Adicionar para pôr na sua ficha, ou crie um item com nome, efeito e bônus.</p>${EQMSG?`<p class="cerro" role="alert">${esc(EQMSG)}</p>`:''}<div class="pm pmb"><button class="btn" data-eqnovo="1">Criar item</button></div>${catHTML(null)}</div>${aside}</div>`;
  else if(JG.tab==='apr')st.innerHTML=`<div class="jg"><div>${telaApr()}</div><aside class="jga">${(()=>{const o=JG.aj;JG.aj='xp';const r=ajudaBox();JG.aj=o;return r})()}</aside></div>`;
  else st.innerHTML=telaAjuda();
  if(JG.tab==='dados'){diceUI();carregarHist()}else if(JG.tab==='ficha')diceUI();
  document.getElementById('roster').innerHTML=Object.values(db.list).map(p=>`<option value="${esc(p.id)}" ${p.id===S.id?'selected':''}>${esc(p.nome||'Sem nome')}</option>`).join('');
  if(USER&&V11&&S.cloudId&&(!S.syncJ||Date.now()-S.syncJ>30000)){S.syncJ=Date.now();atualizarFicha()}}
 async function atualizarFicha(){const id=S.cloudId;if(!id||!V11)return;const {data}=await SB.from('fichas').select('dados,estado,status,travada,campanha_id').eq('id',id).maybeSingle();if(!data||S.cloudId!==id)return;
- const mud=JSON.stringify(data.dados&&data.dados.x||{})!==JSON.stringify(S.x||{})||data.status!==S.status||data.travada!==!!S.travada||data.campanha_id!==(S.campanhaId||null);
- if(data.dados&&data.dados.x)S.x=data.dados.x;S.status=data.status;S.travada=data.travada;S.campanhaId=data.campanha_id;if(data.estado&&Object.keys(data.estado).length)S.estado=data.estado;
+ let mud=JSON.stringify(data.dados&&data.dados.x||{})!==JSON.stringify(S.x||{})||data.status!==S.status||data.travada!==!!S.travada||data.campanha_id!==(S.campanhaId||null);
+ if(data.dados&&Array.isArray(data.dados.eq)&&JSON.stringify(data.dados.eq)!==JSON.stringify(S.eq||[])){S.eq=limpaEq(data.dados.eq);mud=true}if(data.dados&&data.dados.x)S.x=data.dados.x;S.status=data.status;S.travada=data.travada;S.campanhaId=data.campanha_id;if(data.estado&&Object.keys(data.estado).length)S.estado=data.estado;
  db.list[S.id]=S;try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}if(mud)render()}
-function prepRoll(x,pedido){const[t,k]=x.split(':');DS.mod=0;DS.fv=false;DS.pedido=pedido||null;
+function prepRoll(x,pedido){const[t,k]=x.split(':');DS.mod=0;DS.fv=false;DS.pedido=pedido||null;DS.arma=null;DS.item=null;
  if(t==='hab'){DS.src='attr:'+(HABA[k]||'des');DS.sec=x}else{DS.src=x;DS.sec=''}
  DS.dif=t==='vir'&&k==='cons'?8:6;DS.spec=!!specOf();DS.err='';if(JG.tab==='ficha'&&document.getElementById('dmini')){diceUI();document.body.classList.add('rol-open');const r=document.getElementById('d-roll');if(r)r.focus({preventScroll:true});return}JG.tab='dados';JG.aj=ajTopic();render();window.scrollTo({top:0})}
 /* --- travar e destravar --- */
@@ -1106,6 +1125,7 @@ async function avisoFicha(id,op){if(op==='DELETE'){await baixarFichas();return r
  const {data,error}=await SB.from('fichas').select('id,status,travada,campanha_id,estado,dados').eq('id',id).maybeSingle();if(error)return;if(!data){await baixarFichas();return render()}
  const f=Object.values(db.list).find(x=>x.cloudId===id);if(!f)return;
  const x=data.dados&&data.dados.x;if(x&&JSON.stringify(x)!==JSON.stringify(f.x||{})){f.x=x;if(f.id===S.id){S=f;if(S.travada&&!GM&&!HOME)render()}}
+ const eq=data.dados&&data.dados.eq;if(Array.isArray(eq)&&JSON.stringify(eq)!==JSON.stringify(f.eq||[])){f.eq=limpaEq(eq);if(f.id===S.id){S=f;if(!GM&&!HOME)render()}}
  if(f.travada&&data.travada&&data.estado&&JSON.stringify(data.estado)!==JSON.stringify(f.estado||{})){f.estado=data.estado;if(f.id===S.id&&S.travada&&!GM&&!HOME)render()}
  try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}aplicaServ([data])}
 /* jogador no modo jogo: mesa da campanha ao vivo */
@@ -1159,12 +1179,12 @@ function limpaFicha(o){if(!o||typeof o!=='object'||Array.isArray(o))throw new Er
  const perm=(a,ok)=>Array.isArray(a)&&a.length===3&&ok.every(x=>a.includes(x))?a.slice():ok.slice();f.pa=perm(o.pa,['soc','men','fis']);f.ph=perm(o.ph,['tal','per','con']);
  const esp=own(o,'esp');if(esp&&typeof esp==='object')[...KS.attr.map(k=>'a'+k),...KS.hab.map(k=>'h'+k)].forEach(k=>{const t=T(own(esp,k),60);if(t)f.esp[k]=t});
  const q=own(o,'q');if(q&&typeof q==='object'){const m={};Object.keys(q).slice(0,40).forEach(k=>{if(typeof q[k]==='string')m[k]=q[k]});migraQ({q:m});HQ.forEach(([id])=>{const t=T(m[id],1000);if(t)f.q[id]=t})}
- f.step=STEPS.length-1;return f}
+ f.eq=limpaEq(o.eq).map(e=>{delete e.origem;return e});f.step=STEPS.length-1;return f}
 /* ficha vinda de outra conta (mestre vendo jogador): só números, textos e escolhas válidas chegam ao HTML */
 function limpaEstado(e){e=e&&typeof e==='object'&&!Array.isArray(e)?e:{};const N=(x,max)=>{x=Math.floor(+x);return x>=0?Math.min(max,x):0},d=e.dano&&typeof e.dano==='object'?e.dano:{},r={dano:{c:N(d.c,7),l:N(d.l,7),a:N(d.a,7)},torpor:e.torpor===true,morte:e.morte===true};if(e.sangue!=null)r.sangue=N(e.sangue,50);if(e.fdv!=null)r.fdv=N(e.fdv,10);return r}
 function fichaSegura(d){d=d&&typeof d==='object'&&!Array.isArray(d)?d:{};const L=limpaFicha(d),T=x=>typeof x==='string'?x:'',txt=o=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const[k,x]of Object.entries(o))if(typeof x==='string')r[k]=x;return r};
  const f=Object.assign(blank(),migraQ(d));for(const k of['nat','com','cla','attr','hab','disc','antec','virt','b','x','sangue','pa','ph'])f[k]=L[k];
- for(const k of['nome','jogador','conceito','presa'])f[k]=T(d[k]);f.esp=txt(d.esp);f.q=txt(d.q);f.estado=limpaEstado(d.estado);return f}
+ for(const k of['nome','jogador','conceito','presa'])f[k]=T(d[k]);f.esp=txt(d.esp);f.q=txt(d.q);f.estado=limpaEstado(d.estado);f.eq=limpaEq(d.eq);return f}
 window.vtmLerFicha=f=>lerArquivoFicha(f);
 async function lerArquivoFicha(file){if(!file)throw new Error('nenhum arquivo');if(file.size>3e6)throw new Error('arquivo grande demais');
  const buf=await file.arrayBuffer();const txt=new TextDecoder('latin1').decode(buf);
@@ -1189,14 +1209,15 @@ function cardFicha(f){const d=Object.assign({},f.dados||{},{estado:f.estado||{}}
  const mini=comFicha(d,()=>{const e=EST();return `<span><u>Clã</u> ${clan()?clan()[1]:'Sem clã'}</span><span><u>Sangue</u> ${+e.sangue||0} de ${GEN[geracao()][0]}</span><span><u>Força de Vontade</u> ${+e.fdv||0} de ${fdv()}</span><span><u>Vitalidade</u> ${danoN()?VITN[danoN()-1]:'Sem dano'}</span>`});
  const xs=V11?saldoF(f.id):0;
  return `<div class="fcard${dest?' dest':''}" id="fc-${f.id}"><button class="fh" data-gdest="${f.id}" aria-expanded="${dest}"><span><b>${esc(nomeU(f.dono_id))}</b> · ${fichaNome(f)}</span><span class="mut">${f.status==='exclusao_pendente'?'<span class="pill bad">Exclusão pendente</span> ':''}${V11?xs+' XP':''} ${dest?'▲':'▼'}</span></button>
-<div class="fmini">${mini}</div>${dest?`<div class="fbody">${f.travada===false?'<p class="mut">Esta ficha ainda está em criação.</p>':''}${comFicha(d,()=>{ENX=true;try{return fichaJogo(true)}finally{ENX=false}})}${V11?`<h4 class="bh" style="margin-top:14px">Experiência</h4>${xpHist(MESA.xp.filter(x=>x.ficha_id===f.id),anulaveis(f.id))}`:''}</div>`:''}</div>`}
-const GPA=[['xp','XP'],['bonus','Bônus'],['estado','Contadores'],['teste','Pedir teste']];
+<div class="fmini">${mini}</div>${dest?`<div class="fbody">${f.travada===false?'<p class="mut">Esta ficha ainda está em criação.</p>':''}${comFicha(d,()=>{ENX=true;EQFID=f.id;try{return fichaJogo(true)}finally{ENX=false;EQFID=null}})}${V11?`<h4 class="bh" style="margin-top:14px">Experiência</h4>${xpHist(MESA.xp.filter(x=>x.ficha_id===f.id),anulaveis(f.id))}`:''}</div>`:''}</div>`}
+const GPA=[['xp','XP'],['bonus','Bônus'],['estado','Contadores'],['teste','Pedir teste'],['equip','Equipamento']];
 function gmPainel(fs){if(!V11||!fs.length)return '';const a=GM.pa||'xp';if(!fs.some(f=>f.id===GM.pf))GM.pf=a==='xp'?'*':fs[0].id;if(a!=='xp'&&GM.pf==='*')GM.pf=fs[0].id;
  const para=`<label class="gpp">Para<select class="in" name="fid">${a==='xp'?`<option value="*"${GM.pf==='*'?' selected':''}>Mesa toda</option>`:''}${fs.map(f=>`<option value="${f.id}"${GM.pf===f.id?' selected':''}>${fichaNome(f)} · ${esc(nomeU(f.dono_id))}</option>`).join('')}</select></label>`;
  const mot=(ph,mx)=>`<label class="gpm">Motivo<input type="text" name="motivo" maxlength="${mx||200}" placeholder="${ph}"></label>`;
  const corpo={xp:`${para}<label class="gpn">XP<input type="number" name="valor" min="1" max="50" value="1" required></label>${mot('Ex.: Sessão 3')}<button class="btn pri">Enviar XP</button>`,
   bonus:`${para}<label>Característica<select class="in" name="alvo">${OPTB()}</select></label>${mot('Ex.: treino com o mentor')}<span class="gpb"><button class="btn pri" name="d" value="1">+1</button><button class="btn" name="d" value="-1">−1</button></span>`,
   estado:`${para}<label>O quê<select class="in" name="campo"><option value="sangue">Sangue</option><option value="fdv">FV temporária</option><option value="c">Dano de contusão</option><option value="l">Dano letal</option><option value="a">Dano agravado</option><option value="torpor:1">Pôr em torpor</option><option value="torpor:0">Tirar do torpor</option><option value="morte:1">Marcar Morte Final</option><option value="morte:0">Desfazer Morte Final</option></select></label><label class="gpn">Quanto<input type="number" name="delta" min="-20" max="20" value="-1" required></label>${mot('Ex.: Despertar',120)}<button class="btn pri">Aplicar</button>`,
+  equip:`${para}<label class="gpm">Equipamento<select class="in" name="cod">${Object.keys(EQC).filter(c=>c!=='outro').map(c=>`<optgroup label="${EQC[c]}">${CATEQ.filter(x=>x.cat===c).map(x=>`<option value="${x.cod}">${esc(x.nome)}</option>`).join('')}</optgroup>`).join('')}<option value="*">Item personalizado…</option></select></label><button class="btn pri">Enviar</button>`,
   teste:`${para}<label>Atributo ou Virtude<select class="in" name="a">${OPTA('attr:per','src')}</select></label><label>Somar com<select class="in" name="h">${OPTH('')}</select></label><label class="gpn">Dif.<select class="in" name="dif">${[3,4,5,6,7,8,9,10].map(x=>`<option${x===6?' selected':''}>${x}</option>`).join('')}</select></label><label class="gpm">O que está acontecendo<input type="text" name="texto" maxlength="200" placeholder="Ex.: Você ouve passos atrás de você."></label><button class="btn pri">Enviar pedido</button>`}[a];
  return `<div class="gpanel"><div class="gpt" role="group" aria-label="Ação do mestre">${GPA.map(([k,t])=>`<button class="chip${a===k?' on':''}" data-gpa="${k}" aria-pressed="${a===k}">${t}</button>`).join('')}</div><form class="gpf" data-gform="${a}" id="f-gpanel">${corpo}</form></div>`}
 function gmAcoes(f){const an=anulaveis(f.id);return `<div class="gact">
@@ -1291,6 +1312,7 @@ async function gmForm(f,sub){const v=new FormData(f);let k=f.dataset.gform,fid=f
   else if(k==='xpmesa')r=await SB.rpc('enviar_xp',{p_campanha:GM.id,p_fichas:MESA.f.map(x=>x.id),p_valor:+v.get('valor'),p_motivo:v.get('motivo')||''});
   else if(k==='bonus'){const[c,ch]=v.get('alvo').split(':');r=await SB.rpc('conceder_bonus',{p_ficha:fid,p_cat:c,p_chave:ch,p_delta:+(sub&&sub.value||1),p_motivo:v.get('motivo')||''})}
   else if(k==='estado'){const cp=String(v.get('campo')),[ck,cv]=cp.split(':');const ok=await aplicarAjuste(cv!=null?{[ck]:+cv}:{[cp]:+v.get('delta')||0},String(v.get('motivo')||'Ajuste do mestre').slice(0,120),fid);r=ok?{}:{error:{message:GM.msg||'Não deu para ajustar.'}}}
+  else if(k==='equip'){if(btn)btn.disabled=false;const cod=String(v.get('cod'));if(cod==='*'){CT.erro='';return abrirItem(fid)}CT.erro='';const x=CATEQ.find(c=>c.cod===cod);const it=JSON.parse(JSON.stringify(x));if(it.abs)it.on=true;await eqOp('add',{item:it},fid);return telaMesa()}
   else if(k==='teste')r=await SB.rpc('pedir_teste',{p_ficha:fid,p_atributo:v.get('a'),p_habilidade:v.get('h')||null,p_dificuldade:+v.get('dif'),p_texto:v.get('texto')||''})}catch(e){r={error:{message:'Sem conexão. Tente de novo.'}}}
  if(btn)btn.disabled=false;if(r&&r.error){GM.erro=1;GM.msg=traduz(r.error.message)}else {const f=MESA.f.find(x=>x.id===fid);GM.msg={xp:`${v.get('valor')} XP enviados para ${f?f.nome||'a ficha':'a ficha'}.`,xpmesa:`${v.get('valor')} XP enviados para a mesa toda.`,bonus:'Bônus aplicado. Fica registrado como concedido pelo mestre.',estado:'Contadores ajustados. Ficou registrado no log.',teste:`Pedido enviado para ${f?esc(nomeU(f.dono_id)):'o jogador'}. O resultado aparece aqui assim que ${f?esc(nomeU(f.dono_id)):'ele'} rolar.`}[k]}
  GM.sujo=false;telaMesa()}
@@ -1379,6 +1401,140 @@ async function salvarNpcCriador(sair){if(!NPCED)return;const b=document.getEleme
  const m=document.getElementById('npcmsg');if(r.error){m&&(m.textContent=traduz(r.error.message));b&&(b.disabled=false);return}
  if(!sair){m&&(m.textContent='Salvo.');b&&(b.disabled=false);return}const c=NPCED.camp;S=NPCED.voltar;NPCED=null;await abrirGM(c);GM.tab='npc';render()}
 function npcBanner(){return `<div class="npced"><b>Editando NPC: ${esc(S.nome||NPCED.nome)}</b><span class="mut">As mudanças só valem depois de salvar.</span><button class="btn pri" id="npcsalvar">Salvar e voltar</button><button class="btn" id="npcsalvar2">Salvar</button><button class="btn ghost" id="npcsair">Sair sem salvar</button><span id="npcmsg" class="mut" role="status"></span></div>`}
+
+/* ===== Equipamentos: catálogo, área na ficha, item customizável, dano e absorção ===== */
+const EQC={branca:'Arma branca',fogo:'Arma de fogo',armadura:'Armadura ou defesa',consumivel:'Consumível',outro:'Outro (só bônus ou anotação)'};
+const TPD={c:'contusão',l:'letal',a:'agravado'};
+const EQH={bri:'Briga',bra:'Armas Brancas',fog:'Armas de Fogo',esp:'Esportes (arremesso)'};
+// Catálogo do sistema (V:tM 3ª ed. Revisada). Números de regra; textos próprios.
+const CATEQ=[
+ {cod:'cassetete',nome:'Cassetete ou soco-inglês',cat:'branca',dano:1,forca:true,tipo:'c',hab:'bra'},
+ {cod:'taco',nome:'Taco ou porrete',cat:'branca',dano:2,forca:true,tipo:'c',hab:'bra'},
+ {cod:'faca',nome:'Faca',cat:'branca',dano:1,forca:true,tipo:'l',hab:'bra'},
+ {cod:'espada',nome:'Espada',cat:'branca',dano:2,forca:true,tipo:'l',hab:'bra'},
+ {cod:'machado',nome:'Machado',cat:'branca',dano:3,forca:true,tipo:'l',hab:'bra'},
+ {cod:'estaca',nome:'Estaca de madeira',cat:'branca',dano:1,forca:true,tipo:'l',hab:'bra',nota:'Cravada no coração de um vampiro (o mestre sobe a dificuldade e pede 3 sucessos de dano), deixa a vítima paralisada.'},
+ {cod:'rev-leve',nome:'Revólver leve (.38)',cat:'fogo',dano:4,tipo:'l',hab:'fog',info:'Alcance 12 m · cadência 3 · 6 tiros'},
+ {cod:'rev-pesado',nome:'Revólver pesado (.44 Magnum)',cat:'fogo',dano:6,tipo:'l',hab:'fog',info:'Alcance 35 m · cadência 2 · 6 tiros'},
+ {cod:'pist-leve',nome:'Pistola leve (9 mm)',cat:'fogo',dano:4,tipo:'l',hab:'fog',info:'Alcance 20 m · cadência 4 · 17+1 tiros'},
+ {cod:'pist-pesada',nome:'Pistola pesada (.45)',cat:'fogo',dano:5,tipo:'l',hab:'fog',info:'Alcance 30 m · cadência 3 · 7+1 tiros'},
+ {cod:'rifle',nome:'Rifle (.30-06)',cat:'fogo',dano:8,tipo:'l',hab:'fog',info:'Alcance 200 m · cadência 1 · 5+1 tiros'},
+ {cod:'smg-peq',nome:'Submetralhadora pequena',cat:'fogo',dano:4,tipo:'l',hab:'fog',info:'Alcance 25 m · cadência 3 · 30+1 tiros · rajada'},
+ {cod:'smg-gr',nome:'Submetralhadora grande',cat:'fogo',dano:4,tipo:'l',hab:'fog',info:'Alcance 50 m · cadência 3 · 30+1 tiros · rajada'},
+ {cod:'fuzil',nome:'Fuzil de assalto',cat:'fogo',dano:7,tipo:'l',hab:'fog',info:'Alcance 150 m · cadência 3 · 42+1 tiros · rajada'},
+ {cod:'escopeta',nome:'Escopeta',cat:'fogo',dano:8,tipo:'l',hab:'fog',info:'Alcance 20 m · cadência 1 · 5+1 tiros'},
+ {cod:'besta',nome:'Besta',cat:'fogo',dano:5,tipo:'l',hab:'fog',info:'Alcance 20 m · cadência 1 · 1 virote'},
+ {cod:'arm1',nome:'Roupa reforçada (classe 1)',cat:'armadura',abs:1,pen:0},
+ {cod:'arm2',nome:'Jaqueta blindada (classe 2)',cat:'armadura',abs:2,pen:1},
+ {cod:'arm3',nome:'Colete à prova de balas (classe 3)',cat:'armadura',abs:3,pen:1},
+ {cod:'arm4',nome:'Colete pesado (classe 4)',cat:'armadura',abs:4,pen:2},
+ {cod:'arm5',nome:'Armadura tática completa (classe 5)',cat:'armadura',abs:5,pen:3},
+ {cod:'bolsa',nome:'Bolsa de sangue',cat:'consumivel',qtd:1,ef:{sangue:1},nota:'Sangue de hospital, frio e sem vida, mas mata a fome.'},
+ {cod:'animal',nome:'Sangue animal (frasco)',cat:'consumivel',qtd:1,ef:{sangue:1},nota:'Sangue de rato ou cachorro. Alimenta pouco e tem gosto ruim.'},
+ {cod:'kit',nome:'Kit de primeiros socorros',cat:'consumivel',qtd:3,rol:{a:'attr:int',h:'hab:med',dif:6},nota:'Para tratar mortais. Vampiros se curam com sangue.'},
+ {cod:'municao',nome:'Munição extra (pente)',cat:'consumivel',qtd:2,nota:'Recarregar gasta um turno.'}];
+const eqL=()=>Array.isArray(S.eq)?S.eq:[];
+const temDano=e=>!!(e&&((+e.dano||0)>0||e.forca));
+const N0=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+function refOk(r){const[t,k]=String(r||'').split(':');if(t==='hum'||t==='fdv')return k==='x';if(t==='attr')return ATTRL.some(a=>a[0]===k);if(t==='hab')return HABL.some(a=>a[0]===k);if(t==='vir')return VIR.some(v=>v[0]===k);if(t==='disc')return !!DISC[k];return false}
+// mesmas regras do banco (_equip_problema): o que não passa, some
+function limpaEq(a){if(!Array.isArray(a))return [];const ids=new Set(),r=[];
+ for(const e of a.slice(0,40)){if(!e||typeof e!=='object'||Array.isArray(e))continue;const id=typeof e.id==='string'?e.id.slice(0,24):'',nome=typeof e.nome==='string'?e.nome.trim().slice(0,60):'';if(!id||!nome||ids.has(id)||!EQC[e.cat])continue;ids.add(id);
+  const o={id,nome,cat:e.cat};const T=(k,n)=>{if(typeof e[k]==='string'&&e[k])o[k]=e[k].slice(0,n)};T('cod',24);T('info',80);T('nota',300);
+  if(N0(e.dano,0,15))o.dano=e.dano;if(N0(e.abs,0,5))o.abs=e.abs;if(N0(e.pen,0,5))o.pen=e.pen;if(N0(e.qtd,0,99))o.qtd=e.qtd;
+  if(typeof e.forca==='boolean')o.forca=e.forca;if(typeof e.on==='boolean')o.on=e.on;if(['c','l','a'].includes(e.tipo))o.tipo=e.tipo;if(EQH[e.hab])o.hab=e.hab;if(e.origem==='mestre'||e.origem==='jogador')o.origem=e.origem;
+  if(e.ef&&typeof e.ef==='object'){const f={};for(const k of['sangue','fdv'])if(N0(e.ef[k],-10,10)&&e.ef[k])f[k]=e.ef[k];if(Object.keys(f).length)o.ef=f}
+  if(e.rol&&typeof e.rol==='object'&&refOk(e.rol.a)&&['attr','vir','hum','fdv'].includes(String(e.rol.a).split(':')[0])&&(!e.rol.h||refOk(e.rol.h))&&N0(e.rol.dif,3,10))o.rol={a:e.rol.a,h:e.rol.h||'',dif:e.rol.dif};
+  if(Array.isArray(e.bon)){const b=e.bon.slice(0,6).filter(x=>x&&refOk(x.ref)&&N0(x.n,-5,5)&&x.n).map(x=>({ref:x.ref,n:x.n}));if(b.length)o.bon=b}
+  r.push(o)}return r}
+const emUso=e=>e.on!==false;
+function eqBonus(ref){let n=0;for(const e of eqL())if(emUso(e)&&e.bon)for(const b of e.bon)if(b.ref===ref)n+=b.n;return n}
+function eqArma(id){if(id==='soco')return {id,nome:'Soco',dano:0,forca:true,tipo:'c',hab:'bri'};if(id==='mordida')return {id,nome:'Mordida',dano:1,forca:true,tipo:'a',hab:'bri',nota:'Só depois de agarrar.'};const e=eqL().find(x=>x.id===id);return temDano(e)?e:null}
+const refNome=r=>{const[t,k]=String(r).split(':');if(t==='disc')return DISC[k]?DISC[k][0]:k;try{return srcName(r)}catch(x){return r}};
+const sn=n=>n>0?'+'+n:'−'+(-n);
+function eqResumo(e){const p=[];
+ if(temDano(e))p.push(`Dano ${e.forca?'Força'+(e.dano?' + '+e.dano:''):e.dano} ${TPD[e.tipo||'l']}${e.hab?` · ataque com ${EQH[e.hab].replace(' (arremesso)','')}`:''}`);
+ if(e.abs)p.push(`Absorção +${e.abs}${e.pen?` · −${e.pen} em Destreza`:''}`);
+ if(e.qtd!=null)p.push(`Quantidade ${e.qtd}`);
+ if(e.ef)p.push('Ao usar: '+Object.entries(e.ef).map(([k,n])=>`${k==='sangue'?'Sangue':'FV'} ${sn(n)}`).join(', '));
+ if(e.rol)p.push(`Rolagem: ${refNome(e.rol.a)}${e.rol.h?' + '+refNome(e.rol.h):''}, dif. ${e.rol.dif}`);
+ if(e.bon)p.push('Bônus: '+e.bon.map(b=>`${refNome(b.ref)} ${sn(b.n)}`).join(', ')+(emUso(e)?'':' (guardado)'));
+ if(e.info)p.push(e.info);return p}
+let EQMSG='',EQFID=null;
+function equipHTML(ro,cria){const l=eqL(),gm=ro&&EQFID;
+ const lin=e=>`<div class="eqr${emUso(e)?'':' off'}"><div class="eqn"><span><b>${esc(e.nome)}</b>${e.origem==='mestre'?' <span class="pill eqo">do mestre</span>':''}</span><small class="mut">${esc(EQC[e.cat])}${eqResumo(e).length?' · '+eqResumo(e).map(esc).join(' · '):''}</small>${e.nota?`<small class="mut">${esc(e.nota)}</small>`:''}</div>
+<div class="eqb">${ro?'':`${cria?'':temDano(e)?`<button class="chip" data-eqatk="${esc(e.id)}">Atacar</button>`:''}${cria?'':e.qtd!=null?`<button class="chip" data-equsar="${esc(e.id)}" ${e.qtd<1?'disabled':''}>Usar</button>`:e.rol?`<button class="chip" data-eqrol="${esc(e.id)}">Rolar</button>`:''}${e.bon||e.abs?`<button class="chip" data-eqon="${esc(e.id)}" aria-pressed="${emUso(e)}">${emUso(e)?'Em uso':'Guardado'}</button>`:''}<button class="rb" data-eqdel="${esc(e.id)}" aria-label="Remover ${esc(e.nome)}" title="Remover">×</button>`}${gm?`<button class="rb" data-geqdel="${esc(e.id)}" data-fid="${esc(gm)}" aria-label="Remover ${esc(e.nome)}" title="Remover">×</button>`:''}</div></div>`;
+ return `<div class="eqsec"><h3>Equipamentos</h3>${EQMSG&&!ro?`<p class="cerro" role="alert">${esc(EQMSG)}</p>`:''}
+${ro||cria?'':`<div class="eqr"><div class="eqn"><b>Soco</b><small class="mut">Destreza + Briga · dano Força, contusão</small></div><div class="eqb"><button class="chip" data-eqatk="soco">Atacar</button></div></div><div class="eqr"><div class="eqn"><b>Mordida</b><small class="mut">Destreza + Briga, só depois de agarrar · dano Força + 1, agravado</small></div><div class="eqb"><button class="chip" data-eqatk="mordida">Atacar</button></div></div>`}
+${l.map(lin).join('')||(ro?'<p class="mut">Nenhum equipamento.</p>':'<p class="mut">Nenhum equipamento ainda.</p>')}
+${ro?'':`<div class="pm pmb"><button class="btn" data-eqcat="1">Adicionar do catálogo</button><button class="btn" data-eqnovo="1">Criar item</button></div>`}</div>`}
+/* janelas: catálogo e item customizável (jogador ou mestre, com fid) */
+function catHTML(fid){const g=Object.keys(EQC).filter(c=>c!=='outro');
+ return g.map(c=>`<h4 class="bh">${EQC[c]}</h4>${CATEQ.filter(x=>x.cat===c).map(x=>`<div class="eqr"><div class="eqn"><b>${esc(x.nome)}</b><small class="mut">${eqResumo(x).map(esc).join(' · ')}</small>${x.nota?`<small class="mut">${esc(x.nota)}</small>`:''}</div><div class="eqb"><button class="chip" data-eqadd="${x.cod}"${fid?` data-fid="${esc(fid)}"`:''}>${fid?'Enviar':'Adicionar'}</button></div></div>`).join('')}`).join('')}
+function abrirCatalogo(fid){abrirModal(fid?'Dar equipamento':'Catálogo de equipamentos',`${aviso()}<p class="mut">Armas e armaduras do sistema. ${fid?'O item chega na ficha marcado como "do mestre".':'Para algo diferente, use "Criar item".'}</p>${catHTML(fid)}<div class="nav" style="justify-content:flex-start"><button class="btn" data-eqnovo="1"${fid?` data-fid="${esc(fid)}"`:''}>Criar item</button><button class="btn" id="contax2">Fechar</button></div>`)}
+const OPTREF=sel=>`<option value="">Escolha…</option><optgroup label="Atributos">${ATTRL.map(a=>`<option value="attr:${a[0]}"${sel==='attr:'+a[0]?' selected':''}>${a[1]}</option>`).join('')}</optgroup><optgroup label="Habilidades">${HABL.map(a=>`<option value="hab:${a[0]}"${sel==='hab:'+a[0]?' selected':''}>${a[1]}</option>`).join('')}</optgroup><optgroup label="Virtudes e outros">${VIR.map(v=>`<option value="vir:${v[0]}">${v[1]}</option>`).join('')}<option value="hum:x">Humanidade</option><option value="fdv:x">Força de Vontade</option></optgroup><optgroup label="Disciplinas (somam dados)">${['for','pot','rap'].map(d=>`<option value="disc:${d}">${DISC[d][0]}</option>`).join('')}</optgroup>`;
+function abrirItem(fid){const nb=6;
+ abrirModal('Criar item',`${aviso()}<form id="f-equip" class="cform"${fid?` data-fid="${esc(fid)}"`:''}>
+<label>Nome<input type="text" name="nome" maxlength="60" required placeholder="Ex.: Anel do Príncipe"></label>
+<label>Tipo do item<select class="in" name="cat">${Object.entries(EQC).map(([k,t])=>`<option value="${k}"${k==='outro'?' selected':''}>${t}</option>`).join('')}</select></label>
+<fieldset data-eqs="arma" hidden><legend>Dano</legend><label>Dano da arma (dados)<input type="number" name="dano" min="0" max="15" value="1"></label><label class="chk"><input type="checkbox" name="forca" checked> Soma Força no dano (armas brancas e de arremesso)</label><label>Tipo de dano<select class="in" name="tipo"><option value="c">Contusão</option><option value="l" selected>Letal</option><option value="a">Agravado</option></select></label><label>Ataque com<select class="in" name="hab">${Object.entries(EQH).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label><label>Alcance, cadência, tiros (opcional)<input type="text" name="info" maxlength="80"></label></fieldset>
+<fieldset data-eqs="def" hidden><legend>Absorção</legend><label>Soma na absorção<input type="number" name="abs" min="0" max="5" value="1"></label><label>Penalidade em Destreza<input type="number" name="pen" min="0" max="5" value="0"></label></fieldset>
+<fieldset data-eqs="cons" hidden><legend>Consumível</legend><label>Quantidade<input type="number" name="qtd" min="1" max="99" value="1"></label><label>Ao usar: Sangue<input type="number" name="efs" min="-10" max="10" value="0"></label><label>Ao usar: Força de Vontade<input type="number" name="eff" min="-10" max="10" value="0"></label><label>Rolagem ao usar (opcional)<select class="in" name="ra"><option value="">Nenhuma</option>${OPTA('','src')}</select></label><label>Somar com<select class="in" name="rh">${OPTH('')}</select></label><label>Dificuldade<select class="in" name="rd">${[3,4,5,6,7,8,9,10].map(x=>`<option${x===6?' selected':''}>${x}</option>`).join('')}</select></label></fieldset>
+<fieldset><legend>Bônus na ficha</legend><p class="mut" style="margin:0">Somam dados em toda rolagem que usar a característica, enquanto o item estiver em uso.</p>${Array.from({length:nb},(_,i)=>`<div class="eqbon"${i?' hidden':''} data-bi="${i}"><label>Onde vale<select class="in" name="br${i}">${OPTREF('')}</select></label><label>Quanto<input type="number" name="bn${i}" min="-5" max="5" value="1"></label></div>`).join('')}<button class="linkb" type="button" id="eqmaisb">+ Mais um bônus</button></fieldset>
+<label>Descrição (opcional)<textarea name="nota" maxlength="300" rows="2"></textarea></label>
+<div class="nav" style="justify-content:flex-start;margin-top:4px"><button class="btn pri">${fid?'Enviar ao jogador':'Adicionar à ficha'}</button><button class="btn" type="button" id="contax2">Cancelar</button></div></form>`);eqFormSec()}
+function eqFormSec(){const f=document.getElementById('f-equip');if(!f)return;const c=f.cat.value;const vis={arma:c==='branca'||c==='fogo',def:c==='armadura',cons:c==='consumivel'};
+ f.querySelectorAll('[data-eqs]').forEach(x=>x.hidden=!vis[x.dataset.eqs]);if(f.dataset.cat!==c){f.dataset.cat=c;if(c==='fogo'){f.forca.checked=false;f.hab.value='fog';f.dano.value=4}if(c==='branca'){f.forca.checked=true;f.hab.value='bra'}}}
+function itemDoForm(f){const v=new FormData(f),c=String(v.get('cat')),I=k=>Math.trunc(+v.get(k)||0);const it={nome:String(v.get('nome')||'').trim().slice(0,60),cat:c};
+ if(c==='branca'||c==='fogo'){it.dano=Math.max(0,Math.min(15,I('dano')));it.forca=!!v.get('forca');it.tipo=String(v.get('tipo'));it.hab=String(v.get('hab'));const inf=String(v.get('info')||'').trim();if(inf)it.info=inf.slice(0,80)}
+ if(c==='armadura'){it.abs=Math.max(0,Math.min(5,I('abs')));it.pen=Math.max(0,Math.min(5,I('pen')))}
+ if(c==='consumivel'){it.qtd=Math.max(1,Math.min(99,I('qtd')));const ef={};if(I('efs'))ef.sangue=Math.max(-10,Math.min(10,I('efs')));if(I('eff'))ef.fdv=Math.max(-10,Math.min(10,I('eff')));if(Object.keys(ef).length)it.ef=ef;if(v.get('ra'))it.rol={a:String(v.get('ra')),h:String(v.get('rh')||''),dif:I('rd')||6}}
+ const b=[];for(let i=0;i<6;i++){const r=String(v.get('br'+i)||''),n=Math.max(-5,Math.min(5,I('bn'+i)));if(r&&n)b.push({ref:r,n})}if(b.length){it.bon=b;it.on=true}
+ if(it.abs)it.on=true;const nt=String(v.get('nota')||'').trim();if(nt)it.nota=nt.slice(0,300);return it}
+/* operações: no servidor quando a ficha está na conta; senão, só neste aparelho */
+async function eqOp(acao,o,fid){EQMSG='';CT.erro='';const alvo=fid||S.cloudId;
+ if(USER&&V11&&alvo){let r;try{r=await SB.rpc('equipamento',{p_ficha:alvo,p_acao:acao,p_item:o.item||null,p_id:o.id||null,p_qtd:o.qtd!=null?o.qtd:null,p_on:o.on!=null?o.on:null})}catch(e){r={error:{message:'Sem conexão. Nada foi alterado.'}}}
+  if(!r.error){if(fid){GM.msg=acao==='add'?`${o.item.nome} enviado.`:'Equipamento removido.';GM.erro=0;return true}S.eq=limpaEq(r.data);db.list[S.id]=S;try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}return true}
+  const m=r.error.code==='PGRST202'||/equipamento\(/.test(r.error.message||'')?'O servidor ainda não tem a atualização de equipamentos.':traduz(r.error.message);
+  if(fid||r.error.code!=='PGRST202'||S.travada){if(fid){GM.erro=1;GM.msg=m}else EQMSG=m;return false}}
+ if(fid)return false;
+ const l=eqL().slice();
+ if(acao==='add')l.push(Object.assign({},o.item,{id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),origem:'jogador'}));
+ const i=l.findIndex(x=>x.id===o.id);
+ if(acao==='del'&&i>=0)l.splice(i,1);if(acao==='qtd'&&i>=0)l[i]=Object.assign({},l[i],{qtd:o.qtd});if(acao==='on'&&i>=0)l[i]=Object.assign({},l[i],{on:o.on});
+ S.eq=limpaEq(l);save();return true}
+const reEq=()=>{if(GM)return atualizaMesa();render()};
+async function eqAdd(it,fid){const ok=await eqOp('add',{item:it},fid);fecharModal();if(fid)return telaMesa();render();return ok}
+function enviarItem(f){const it=itemDoForm(f);if(!it.nome){CT.erro='Dê um nome ao item.';return}const p=limpaEq([Object.assign({id:'x'},it)]);if(!p.length){CT.erro='Confira os campos do item.';return}const c=p[0];delete c.id;return eqAdd(c,f.dataset.fid||null)}
+function addCat(cod,fid){const x=CATEQ.find(c=>c.cod===cod);if(!x)return;const it=JSON.parse(JSON.stringify(x));if(it.abs)it.on=true;return eqAdd(it,fid)}
+async function eqUsar(id){const e=eqL().find(x=>x.id===id);if(!e||!(e.qtd>0))return;
+ if(e.ef){const ok=await aplicarAjuste(Object.assign({},e.ef),('Usou '+e.nome).slice(0,120));if(!ok){EQMSG=CT.erro;return render()}}
+ await eqOp('qtd',{id,qtd:e.qtd-1});
+ if(e.rol)return rolarItem(e);render()}
+function rolarItem(e){DS.mod=0;DS.fv=false;DS.pedido=null;DS.err='';DS.arma=null;DS.src=e.rol.a;DS.sec=e.rol.h||'';DS.dif=e.rol.dif;DS.spec=!!specOf();DS.item=e.nome;abreRolador()}
+function abreRolador(){if(JG.tab==='ficha'&&document.getElementById('dmini')){diceUI();document.body.classList.add('rol-open');const r=document.getElementById('d-roll');if(r)r.focus({preventScroll:true});return}JG.tab='dados';JG.aj=ajTopic();render();window.scrollTo({top:0})}
+function eqAtacar(id){const w=eqArma(id);if(!w)return;DS.mod=0;DS.fv=false;DS.pedido=null;DS.err='';DS.item=null;DS.src='attr:des';DS.sec='hab:'+(w.hab||'bra');DS.dif=6;DS.spec=!!specOf();DS.arma={id,nome:w.nome};abreRolador()}
+/* dano: arma + Força (se somar) + sucessos além do 1º; dif. 6, 1 não cancela, sem falha crítica */
+function danoBase(w,ext){const base=(w.dano||0)+(w.forca?srcVal('attr:for'):0);return {n:Math.min(30,base+ext),auto:w.forca?discVal('pot'):0}}
+async function rolarDano(){const L=DS.last;if(!L||!L.arma||L.danoFeito||L.res!=='sucesso')return;const w=eqArma(L.arma.id);if(!w){DS.err='A arma não está mais na ficha.';return diceUI()}
+ const ext=Math.max(0,L.net-1),{n,auto}=danoBase(w,ext);L.danoFeito=true;const t=w.tipo||'l';let rec=null,aviso='';
+ if(USER&&V11&&S.cloudId&&L.aud&&L.id){let r;try{r=await SB.rpc('rolar_equip',{p_sessao:SID,p_ficha:S.cloudId,p_acao:'dano',p_item:L.arma.id,p_ataque:L.id})}catch(e){r={error:{message:'sem conexão'}}}
+  if(!r.error&&r.data){const s=r.data;rec={dados:s.dados||[],extras:[],suc:s.acertos,uns:s.uns,net:s.sucessos,res:s.resultado,id:s.id,aud:true,n:s.parada,desc:s.descricao}}else aviso=traduz(r.error.message)}
+ if(!rec){const r=rollPool(n,6,false);const net=r.suc+auto;rec={...r,net,res:net>0?'sucesso':'falha',aud:false,n,desc:`Dano: ${w.nome} (${TPD[t]})${ext?`, +${ext} do ataque`:''}${auto?`, Potência +${auto}`:''}`}}
+ Object.assign(rec,{dif:6,spec:false,fv:false,aviso,t:new Date().toISOString(),f:S.id,dano:{t,fogo:w.cat==='fogo'}});
+ DS.last=rec;HIST.push(rec);if(HIST.length>200)HIST.shift();sessionStorage.setItem('rolagens-hist',JSON.stringify(HIST));LOGJ.t=0;diceUI();if(rec.aud)carregarHist()}
+function resTit(L){if(L.dano)return L.net>0?`${L.net} ${L.net>1?'níveis':'nível'} de dano ${TPD[L.dano.t]}`:'Sem dano';return L.res==='sucesso'?`${L.net} sucesso${L.net>1?'s':''}`:L.res==='falha crítica'?'Falha crítica':'Falha'}
+function eqResExtra(L){if(!L)return '';
+ if(L.dano)return `<p class="mut" style="font-size:13px;margin:6px 0 0">Dificuldade 6. No dano, o 1 não cancela sucesso e não há falha crítica.${L.dano.fogo&&L.dano.t==='l'?' Contra vampiro, tiro vira contusão, a não ser na cabeça.':''} O alvo ainda rola a absorção.</p>`;
+ if(!L.arma)return '';const w=eqArma(L.arma.id);
+ if(L.res!=='sucesso')return `<p class="mut" style="font-size:13px;margin:6px 0 0">${esc(L.arma.nome)}: o ataque errou, sem dano.</p>`;
+ if(L.danoFeito)return '';if(!w)return '';const ext=Math.max(0,L.net-1),{n,auto}=danoBase(w,ext);
+ return `<div class="dsum eqd" style="margin-top:8px"><span>Acertou com <b>${esc(L.arma.nome)}</b>. Dano: ${w.forca?'Força + ':''}${w.dano||0}${ext?` + ${ext} ${ext>1?'sucessos extras':'sucesso extra'}`:''} = <b>${n}</b> ${n===1?'dado':'dados'}${auto?` e ${auto} ${auto>1?'sucessos':'sucesso'} de Potência`:''}, ${TPD[w.tipo||'l']}.</span><button class="btn pri" id="d-dano" style="margin-left:auto">Rolar dano</button></div>`}
+/* absorção: armaduras marcadas somam dados */
+const armL=()=>eqL().filter(e=>e.abs>0);
+function armHTML(){const l=armL();return l.length?`<fieldset class="eqarm"><legend>Armaduras</legend>${l.map(e=>`<label class="chk"><input type="checkbox" name="arm" value="${esc(e.id)}"${emUso(e)?' checked':''}> Somar ${esc(e.nome)} (+${e.abs})</label>`).join('')}<small class="mut">Armadura não protege de fogo nem de sol.</small></fieldset>`:''}
+const armSoma=f=>[...f.querySelectorAll('input[name=arm]:checked')].reduce((a,x)=>{const e=eqL().find(y=>y.id===x.value);return a+(e?e.abs:0)},0);
+function textoEq(){const l=eqL();return l.length?['','EQUIPAMENTOS',...l.map(e=>`${e.nome}${eqResumo(e).length?' ('+eqResumo(e).join('; ')+')':''}`)]:[]}
 
 Object.values(db.list).forEach(x=>{migraQ(x);if(!x.v2){if(x.step>=2)x.step++;x.v2=1}if(!x.v3){if(x.step>=2)x.step++;x.v3=1}});
 S=db.list[db.cur]||blank();if(S.step>=STEPS.length)S.step=STEPS.length-1;if(remoto()&&sessionStorage.getItem('inicio')!=='ok'&&localStorage.getItem('semconta')!=='1'&&!sessionStorage.getItem('gm'))HOME={};save();render();iniciarConta();

@@ -18,6 +18,20 @@ async function pagina(b,fake){const p=await b.newPage({viewport:{width:1366,heig
  await p.goto('http://site.test/index.html');await p.waitForTimeout(400);
  await p.evaluate(()=>{sessionStorage.setItem('gm','c1');sessionStorage.setItem('inicio','ok')});await p.reload();await p.waitForTimeout(800);
  return {p,erros}}
+const SBR='https://rziemhkpjzsedtntskvf.supabase.co',CFGJ=`window.ROLAGENS_CONFIG={supabaseUrl:'${SBR}',supabaseAnonKey:'k'}`;
+async function jogador(b){const p=await b.newPage({viewport:{width:1366,height:900}});const erros=[];
+ p.on('pageerror',e=>erros.push(e.message));await p.addInitScript(()=>{window.__USER={id:'u2',email:'ana@x'}});
+ await p.route(/^https?:\/\/(?!site\.test)/,r=>r.abort());
+ await p.route(SBR+'/rest/v1/rpc/rolar_dados',r=>{const CO={'access-control-allow-origin':'*','access-control-allow-headers':'apikey, authorization, content-type','access-control-allow-methods':'POST, OPTIONS'};if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:CO});const a=JSON.parse(r.request().postData()||'{}');return p.evaluate(a=>window.__CALLS.push(['rpc','rolar_dados',a]),a).then(()=>r.fulfill({headers:CO,contentType:'application/json',body:JSON.stringify({id:'rd',dados:[6,8,1,9],extras:[],acertos:3,uns:1,sucessos:2,resultado:'sucesso',parada:4})}))});
+ await p.route('http://site.test/**',r=>{const u=new URL(r.request().url());
+  if(u.pathname.includes('vendor/supabase'))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(path.join(__dirname,'fake-sb.js'))});
+  if(u.pathname.endsWith('config.js'))return r.fulfill({contentType:'application/javascript',body:CFGJ});
+  const f=path.join(RAIZ,decodeURIComponent(u.pathname));if(!f.startsWith(RAIZ)||!fs.existsSync(f))return r.fulfill({status:404,body:''});
+  r.fulfill({contentType:f.endsWith('.html')?'text/html':f.endsWith('.js')?'application/javascript':'application/octet-stream',body:fs.readFileSync(f)})});
+ await p.goto('http://site.test/index.html');await p.waitForTimeout(300);
+ await p.evaluate(()=>{sessionStorage.setItem('inicio','ok');localStorage.setItem('jejum-fichas-v1',JSON.stringify({cur:'pj1',list:{}}))});await p.reload();await p.waitForTimeout(900);
+ await p.selectOption('#roster','pj1');await p.waitForTimeout(400);
+ return {p,erros}}
 const xss=p=>p.evaluate(()=>(window.__XSS||0)+(window.__XSS2||0));
 const roller=p=>p.evaluate(()=>{const f=document.getElementById('f-mroll');return{desc:f.desc.value,src:f.src?f.src.value:'',sec:f.sec?f.sec.value:'',npc:f.npc.value}});
 
@@ -82,6 +96,47 @@ const CASOS={
   await p.evaluate(()=>{sessionStorage.removeItem('gm')});await p.reload();await p.waitForTimeout(600);
   for(let i=0;i<13;i++){await p.evaluate(i=>{const x=document.querySelector(`#steps button[data-go="${i}"]`);x&&x.click()},i);await p.waitForTimeout(60)}
   assert.ok(await p.$('#steps button[data-go="12"]'),'passo 13 existe');
+  assert.deepEqual(erros,[])},
+ async 'jogador cadastra equipamento, ataca, rola dano e usa armadura'(b){const {p,erros}=await jogador(b);
+  assert.match(await p.innerText('#stage'),/Equipamentos/);
+  await p.click('[data-eqcat]');await p.waitForTimeout(300);await p.click('[data-eqadd="faca"]');await p.waitForTimeout(400);
+  let c=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='equipamento').pop()[2]);assert.equal(c.p_acao,'add');assert.equal(c.p_item.nome,'Faca');assert.equal(c.p_item.dano,1);
+  await p.click('[data-eqcat]');await p.waitForTimeout(300);await p.click('[data-eqadd="arm3"]');await p.waitForTimeout(400);
+  // item customizável com bônus em Destreza
+  await p.click('[data-eqnovo]');await p.waitForTimeout(300);await p.fill('#f-equip [name=nome]','Anel');await p.selectOption('#f-equip [name=br0]','attr:des');await p.fill('#f-equip [name=bn0]','2');
+  await p.click('#f-equip button.pri');await p.waitForTimeout(400);
+  c=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='equipamento').pop()[2]);assert.deepEqual(c.p_item.bon,[{ref:'attr:des',n:2}]);
+  const t=await p.innerText('.eqsec');assert.match(t,/Faca/);assert.match(t,/Colete/);assert.match(t,/Destreza \+2/);
+  // ataque com a faca: Destreza 3 (2+1... + bônus 2) + Armas Brancas
+  const fid=await p.locator('.eqr',{hasText:'Faca'}).locator('[data-eqatk]').getAttribute('data-eqatk');
+  await p.click(`[data-eqatk="${fid}"]`);await p.waitForTimeout(300);await p.click('#d-roll');await p.waitForTimeout(400);
+  const at=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='rolar_dados').pop()[2]);assert.equal(at.p_atributo,'attr:des');assert.equal(at.p_habilidade,'hab:bra');assert.match(at.p_descricao,/^Ataque: Faca/);
+  assert.match(await p.innerText('#dmini'),/Rolar dano/);await p.click('#d-dano');await p.waitForTimeout(400);
+  const dn=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='rolar_equip').pop()[2]);assert.equal(dn.p_acao,'dano');assert.equal(dn.p_ataque,'rd');assert.equal(dn.p_item,fid);
+  assert.match(await p.innerText('#dmini'),/2 níveis de dano letal/);
+  // absorção com armadura marcada
+  await p.click('[data-aju="dano"]');await p.waitForTimeout(300);assert.match(await p.innerText('#contam'),/Somar Colete/);
+  await p.selectOption('#f-ajuste [name=tipo]','l');await p.fill('#f-ajuste [name=n]','3');await p.click('#f-ajuste button.pri');await p.waitForTimeout(500);
+  const ab=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='rolar_equip').pop()[2]);assert.equal(ab.p_acao,'absorver');assert.equal(ab.p_tipo,'l');assert.equal(ab.p_armaduras.length,1);
+  const aj=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='ajustar_estado').pop()[2]);assert.deepEqual(aj.p_mudancas,{l:1},'3 de dano − 2 absorvidos');
+  assert.deepEqual(erros,[])},
+ async 'jogador usa consumível e o bônus entra na parada'(b){const {p,erros}=await jogador(b);
+  await p.click('[data-eqcat]');await p.waitForTimeout(300);await p.click('[data-eqadd="bolsa"]');await p.waitForTimeout(400);
+  await p.locator('.eqr',{hasText:'Bolsa de sangue'}).locator('[data-equsar]').click();await p.waitForTimeout(500);
+  const aj=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='ajustar_estado').pop()[2]);assert.deepEqual(aj.p_mudancas,{sangue:1});
+  const q=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='equipamento').pop()[2]);assert.equal(q.p_acao,'qtd');assert.equal(q.p_qtd,0);
+  const pool=async()=>{await p.click('[data-rl="attr:car"]');await p.waitForTimeout(200);return +(await p.innerText('#d-roll')).match(/\d+/)[0]};
+  const antes=await pool();
+  await p.click('[data-eqnovo]');await p.waitForTimeout(300);await p.fill('#f-equip [name=nome]','Broche');await p.selectOption('#f-equip [name=br0]','attr:car');await p.fill('#f-equip [name=bn0]','1');await p.click('#f-equip button.pri');await p.waitForTimeout(400);
+  assert.equal(await pool(),antes+1,'bônus em uso soma');
+  await p.locator('.eqr',{hasText:'Broche'}).locator('[data-eqon]').click();await p.waitForTimeout(300);
+  assert.equal(await pool(),antes,'item guardado não soma');
+  assert.deepEqual(erros,[])},
+ async 'mestre envia equipamento pelo painel da Mesa'(b){const {p,erros}=await pagina(b,'fake-sb.js');
+  await p.click('[data-gmtab="mesa"]');await p.waitForTimeout(600);await p.click('[data-gpa="equip"]');await p.waitForTimeout(200);
+  await p.selectOption('[data-gform="equip"] select[name="fid"]','f1');await p.selectOption('[data-gform="equip"] select[name="cod"]','espada');await p.click('[data-gform="equip"] button.pri');await p.waitForTimeout(500);
+  const c=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='equipamento').pop()[2]);assert.equal(c.p_ficha,'f1');assert.equal(c.p_item.nome,'Espada');
+  await p.click('[data-gdest="f1"]');await p.waitForTimeout(400);assert.match(await p.innerText('#fc-f1'),/Espada/);
   assert.deepEqual(erros,[])},
 };
 

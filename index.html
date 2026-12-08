@@ -446,6 +446,25 @@ summary .sf,details[open]>summary .sa{display:none}details[open]>summary .sf{dis
 @media(min-width:1100px){.jga{top:calc(var(--barh,60px) + var(--shh,0px) + 12px);max-height:calc(100vh - var(--barh,60px) - var(--shh,0px) - 24px)}.jga.jrol{height:calc(100vh - var(--barh,60px) - var(--shh,0px) - 24px)}}
 @media(min-width:1000px){.mesa>aside{top:calc(var(--barh,60px) + var(--shh,0px) + 12px)}}
 .gprev .sh{position:static;margin:0 0 10px}
+/* equipamentos */
+.eqsec{margin-top:18px}
+.eqr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--row);flex-wrap:wrap}
+.eqr.off .eqn b{opacity:.7}
+.eqn{flex:1 1 220px;min-width:0;display:grid;gap:2px}
+.eqn b{overflow-wrap:anywhere}.eqo{font-size:12px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+.eqn small{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.eqb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.eqb .rb.ok2{width:auto;padding:0 10px;font-size:13px}
+.eqsec .pmb,.jg .pmb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#f-equip{max-width:520px}
+#f-equip fieldset,.eqarm{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;display:grid;gap:8px;margin:0;min-width:0}
+#f-equip legend,.eqarm legend{font-weight:700;font-size:14px;padding:0 4px}
+.eqbon{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:end}
+.eqbon[hidden],#f-equip [hidden]{display:none}
+#f-equip textarea{width:100%;min-height:56px;font:inherit;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+#f-equip input[type=text],#f-equip input[type=number]{width:100%;box-sizing:border-box}
+.eqd{flex-wrap:wrap;gap:8px;align-items:center}.eqd b{font:inherit;font-weight:700;color:var(--ink)}
+@media (max-width:520px){.eqbon{grid-template-columns:1fr 72px}.eqn{flex-basis:100%}.eqb{justify-content:flex-start}}
 </style>
 </head>
 <body>
