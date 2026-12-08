@@ -20,9 +20,9 @@ set role authenticated; select t_como('00000000-0000-0000-0000-00000000000b');
 update fichas set nome = 'Lúcia', dados = jsonb_set(dados,'{eq}','[]') where id = '00000000-0000-0000-0000-0000000000f1';
 reset role; update fichas set travada = true where id = '00000000-0000-0000-0000-0000000000f1';
 do $$ begin assert (select jsonb_array_length(dados->'eq') from fichas where id = '00000000-0000-0000-0000-0000000000f1') = 3, 'eq mudou por update direto'; end $$;
--- bônus entra na parada do servidor (Destreza 2 + 2 do anel)
+-- bônus entra na parada do servidor (Destreza 2 + 2 do anel − 1 do colete em uso)
 do $$ declare d jsonb; begin select dados into d from fichas where id = '00000000-0000-0000-0000-0000000000f1';
-  assert _valor_ref(d,'attr:des') = 4, 'Destreza com bônus deveria ser 4, veio ' || _valor_ref(d,'attr:des'); end $$;
+  assert _valor_ref(d,'attr:des') = 3, 'Destreza com bônus e penalidade deveria ser 3, veio ' || _valor_ref(d,'attr:des'); end $$;
 set role authenticated;
 select t_como('00000000-0000-0000-0000-00000000000b');
 do $$ declare eq jsonb; xid text; d jsonb; begin
@@ -32,7 +32,7 @@ do $$ declare eq jsonb; xid text; d jsonb; begin
 end $$;
 reset role;
 do $$ declare d jsonb; begin select dados into d from fichas where id = '00000000-0000-0000-0000-0000000000f1';
-  assert _valor_ref(d,'attr:des') = 2, 'item guardado não dá bônus'; end $$;
+  assert _valor_ref(d,'attr:des') = 1, 'item guardado não dá bônus'; end $$;
 set role authenticated;
 -- mestre envia; outro jogador não mexe
 select t_como('00000000-0000-0000-0000-00000000000a');
@@ -71,3 +71,16 @@ insert into fichas (id,dono_id,nome,dados) values ('00000000-0000-0000-0000-0000
  '{"eq":[{"id":"a1","nome":"Espada","cat":"branca","dano":2,"forca":true,"origem":"mestre"}]}');
 do $$ begin assert (select dados->'eq'->0 ? 'origem' from fichas where id = '00000000-0000-0000-0000-0000000000f9') = false, 'origem deveria sair'; end $$;
 select t_erro($$insert into fichas (dono_id,nome,dados) values ('00000000-0000-0000-0000-00000000000c','X','{"eq":[{"id":"a","nome":"Y","cat":"nave"}]}')$$, 'tipo inválido');
+-- editar item e penalidade da armadura na Destreza
+set role authenticated;
+select t_como('00000000-0000-0000-0000-00000000000b');
+do $$ declare eq jsonb; begin
+  select dados->'eq' into eq from fichas where id = '00000000-0000-0000-0000-0000000000f1';
+  eq := equipamento('00000000-0000-0000-0000-0000000000f1','edit','{"nome":"Faca de caça","cat":"branca","dano":2,"forca":true,"tipo":"l","hab":"bra"}',eq->0->>'id');
+  assert eq->0->>'nome' = 'Faca de caça' and (eq->0->>'dano')::int = 2 and eq->0->>'origem' = 'jogador', 'edit: ' || (eq->0)::text;
+  eq := equipamento('00000000-0000-0000-0000-0000000000f1','add','{"nome":"Colete pesado","cat":"armadura","abs":4,"pen":2,"on":true}');
+end $$;
+reset role;
+do $$ declare d jsonb; begin select dados into d from fichas where id = '00000000-0000-0000-0000-0000000000f1';
+  -- Destreza 2 − colete 1 − colete pesado 2 -> 0 (nunca negativo)
+  assert _valor_ref(d,'attr:des') = 0, 'penalidade da armadura: ' || _valor_ref(d,'attr:des'); end $$;

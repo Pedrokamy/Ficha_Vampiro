@@ -146,6 +146,7 @@ const CASOS={
   await p.click('[data-golabs="g1"]');await p.waitForTimeout(500);
   const c=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='absorver_golpe').pop()[2]);assert.equal(c.p_golpe,'g1');assert.equal(c.p_armaduras.length,1);
   assert.match(await p.innerText('#contam'),/Dano recebido/);await p.click('#contax2');assert.equal(await p.$('.golp'),null,'aviso some');
+  await p.locator('.eqr',{hasText:'Jaqueta'}).locator('[data-eqon]').click();await p.waitForTimeout(300);// guarda a jaqueta: a penalidade zerava a parada ferida
   await p.locator('.eqr',{hasText:'Soco'}).locator('[data-eqatk]').click();await p.waitForTimeout(300);await p.click('#d-roll');await p.waitForTimeout(400);await p.click('#d-dano');await p.waitForTimeout(600);
   const op=await p.$$eval('#d-alvo option',x=>x.map(o=>o.value));assert.deepEqual(op,['f:f9','n:n1'],'alvos sem a própria ficha');
   await p.selectOption('#d-alvo','n:n1');await p.click('#d-golpe');await p.waitForTimeout(400);
@@ -159,6 +160,21 @@ const CASOS={
   assert.match(await p.innerText('#stage'),/Esperando o jogador rolar a absorção/);
   await p.fill('[data-ggp="g2"]','2');await p.click('[data-ggabs="g2"]');await p.waitForTimeout(500);
   const a=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='absorver_golpe').pop()[2]);assert.equal(a.p_parada,2);assert.equal(a.p_vampiro,true);
+  assert.deepEqual(erros,[])},
+
+ async 'editar item, penalidade da armadura, aviso na aba e PDF com equipamentos'(b){const {p,erros}=await jogador(b);
+  assert.match(await p.innerText('#steps'),/Ficha •/,'aba marca golpe pendente');
+  const pool=async()=>{await p.click('[data-rl="attr:des"]');await p.waitForTimeout(200);return +(await p.innerText('#d-roll')).match(/\d+/)[0]};
+  const antes=await pool();
+  await p.click('[data-eqcat]');await p.waitForTimeout(300);await p.click('[data-eqadd="arm4"]');await p.waitForTimeout(400);
+  assert.equal(await pool(),Math.max(0,antes-2),'colete pesado tira 2 da Destreza');
+  await p.locator('.eqr',{hasText:'Colete pesado'}).locator('[data-eqon]').click();await p.waitForTimeout(300);
+  assert.equal(await pool(),antes,'guardado não pesa');
+  await p.locator('.eqr',{hasText:'Colete pesado'}).locator('[data-eqedit]').click();await p.waitForTimeout(300);
+  assert.equal(await p.inputValue('#f-equip [name=abs]'),'4');await p.fill('#f-equip [name=nome]','Colete do Tio');await p.fill('#f-equip [name=pen]','1');await p.click('#f-equip button.pri');await p.waitForTimeout(400);
+  const c=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='equipamento').pop()[2]);assert.equal(c.p_acao,'edit');assert.equal(c.p_item.nome,'Colete do Tio');assert.equal(c.p_item.pen,1);assert.equal(c.p_item.on,false,'mantém guardado');
+  assert.match(await p.innerText('.eqsec'),/Colete do Tio/);
+  const dl=p.waitForEvent('download',{timeout:15000}).catch(()=>null);await p.click('#pdf');const d=await dl;assert.ok(d,'PDF não foi baixado');
   assert.deepEqual(erros,[])},
 };
 
