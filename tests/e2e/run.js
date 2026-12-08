@@ -176,6 +176,25 @@ const CASOS={
   assert.match(await p.innerText('.eqsec'),/Colete do Tio/);
   const dl=p.waitForEvent('download',{timeout:15000}).catch(()=>null);await p.click('#pdf');const d=await dl;assert.ok(d,'PDF não foi baixado');
   assert.deepEqual(erros,[])},
+ async 'cadastro mostra requisitos da senha e traduz erros'(b){const {p,erros}=await pagina(b,'fake-auth.js');
+  await p.evaluate(()=>sessionStorage.clear());await p.reload();await p.waitForTimeout(800);
+  await p.click('[data-ctela="criar"]');await p.waitForTimeout(200);
+  const btn='#f-criar button.pri';assert.equal(await p.$eval(btn,x=>x.disabled),true,'botão começa bloqueado');
+  assert.match(await p.innerText('#sreq'),/maiúscula[\s\S]*número[\s\S]*símbolo/);
+  await p.fill('#f-criar [name=nome]','Ana');await p.fill('#f-criar [name=email]','ana@x.com');
+  await p.fill('#f-criar [name=senha]','Abcdefg1');assert.equal(await p.$eval(btn,x=>x.disabled),true,'sem símbolo continua bloqueado');
+  assert.equal(await p.$$eval('#sreq li.ok',x=>x.length),4);assert.equal(await p.innerText('#sok'),'');
+  await p.fill('#f-criar [name=senha]','Abcdefg1!');assert.equal(await p.$eval(btn,x=>x.disabled),false,'senha válida libera');
+  assert.match(await p.innerText('#sok'),/Senha válida/);
+  await p.evaluate(()=>{window.__SIGNUP={data:{user:null},error:{message:'email rate limit exceeded',code:'over_email_send_rate_limit'}}});
+  await p.click(btn);await p.waitForTimeout(300);assert.match(await p.innerText('.cerro'),/limite de emails/);
+  assert.equal(await p.inputValue('#f-criar [name=email]'),'ana@x.com','email preservado após erro');
+  await p.evaluate(()=>{window.__SIGNUP={data:{user:{id:'n1',identities:[]}},error:null}});
+  await p.fill('#f-criar [name=senha]','Abcdefg1!');await p.click(btn);await p.waitForTimeout(300);assert.match(await p.innerText('.cerro'),/Já existe uma conta/);
+  await p.evaluate(()=>{window.__SIGNUP=null});
+  await p.fill('#f-criar [name=senha]','Abcdefg1!');await p.click(btn);await p.waitForTimeout(300);assert.match(await p.innerText('.cok'),/Conta criada/);
+  assert.equal(await p.evaluate(()=>__CALLS.filter(x=>x[0]==='signUp').length),3);
+  assert.deepEqual(erros,[])},
 };
 
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{});let falhas=0;
