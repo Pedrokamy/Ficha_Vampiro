@@ -819,6 +819,9 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('button');if
   if(d.aju)return abrirAjuste(d.aju);
   if(d.eqatk)return eqAtacar(d.eqatk);
   if(b.id==='d-dano')return rolarDano();
+  if(b.id==='d-golpe')return enviarGolpe();
+  if(d.golabs)return absorverGolpe(d.golabs,b);
+  if(d.ggabs||d.ggx||d.gnzera)return acaoGolpe(d);
   if(d.eqcat){CT.erro='';CT.msg='';return abrirCatalogo(d.fid||null)}
   if(d.eqnovo){CT.erro='';CT.msg='';return abrirItem(d.fid||null)}
   if(d.eqadd){CT.erro='';return addCat(d.eqadd,d.fid||null)}
@@ -1028,7 +1031,7 @@ ${ro?cntl:`<div class="cnts"><div class="cnt3"><b>Sangue</b> <small class="mut">
 ${equipHTML(ro)}
 ${c?`<p class="mut" style="margin-top:12px"><b>Fraqueza:</b> ${c[4]}${S.presa?' Presa: '+esc(S.presa)+'.':''}</p>`:''}`}
 function telaJogoFicha(){const st=S.campanhaId&&S.status&&S.status!=='ativa'?`<p class="cerro">${STF[S.status]||''}</p>`:'';
- return `${head('Ficha',S.campanhaId&&CAMPS[S.campanhaId]?pill(esc(CAMPS[S.campanhaId].nome),0):'')}${st}${fichaJogo(false)}
+ return `${head('Ficha',S.campanhaId&&CAMPS[S.campanhaId]?pill(esc(CAMPS[S.campanhaId].nome),0):'')}${st}${golpesJog()}${fichaJogo(false)}
 <div class="nav" style="justify-content:flex-start"><button class="btn" id="pdf">Ficha para imprimir (PDF)</button><button class="btn" id="exportar">Exportar ficha (JSON)</button><button class="btn" id="copiar">Copiar em texto</button>${!S.campanhaId?'<button class="btn ghost" id="destravar">Voltar para a criação</button>':''}<span id="pdfmsg" class="mut" role="status"></span><span id="cpmsg" class="mut" role="status"></span></div><pre class="out" id="txt" hidden>${esc(texto())}</pre>`}
 /* --- aprimorar (XP) --- */
 let XPD={ficha:null,saldo:0,l:[],erro:''};
@@ -1075,7 +1078,8 @@ function renderJogo(){const h=document.getElementById('htitle');h.dataset.gm=1;c
  else st.innerHTML=telaAjuda();
  if(JG.tab==='dados'){diceUI();carregarHist()}else if(JG.tab==='ficha')diceUI();
  document.getElementById('roster').innerHTML=Object.values(db.list).map(p=>`<option value="${esc(p.id)}" ${p.id===S.id?'selected':''}>${esc(p.nome||'Sem nome')}</option>`).join('');
- if(USER&&V11&&S.cloudId&&(!S.syncJ||Date.now()-S.syncJ>30000)){S.syncJ=Date.now();atualizarFicha()}}
+ if(USER&&V11&&S.cloudId&&(!S.syncJ||Date.now()-S.syncJ>30000)){S.syncJ=Date.now();atualizarFicha()}
+ if(USER&&V11&&S.campanhaId&&Date.now()-GOLT>20000){GOLT=Date.now();carregarGolpes().then(()=>{if(GOLP.some(g=>g.alvo_ficha===S.cloudId)&&S.travada&&!GM&&!HOME&&JG.tab==='ficha')render()})}}
 async function atualizarFicha(){const id=S.cloudId;if(!id||!V11)return;const {data}=await SB.from('fichas').select('dados,estado,status,travada,campanha_id').eq('id',id).maybeSingle();if(!data||S.cloudId!==id)return;
  let mud=JSON.stringify(data.dados&&data.dados.x||{})!==JSON.stringify(S.x||{})||data.status!==S.status||data.travada!==!!S.travada||data.campanha_id!==(S.campanhaId||null);
  if(data.dados&&Array.isArray(data.dados.eq)&&JSON.stringify(data.dados.eq)!==JSON.stringify(S.eq||[])){S.eq=limpaEq(data.dados.eq);mud=true}if(data.dados&&data.dados.x)S.x=data.dados.x;S.status=data.status;S.travada=data.travada;S.campanhaId=data.campanha_id;if(data.estado&&Object.keys(data.estado).length)S.estado=data.estado;
@@ -1119,6 +1123,7 @@ const canal=t=>SB.channel(t,{config:{private:true}});
 function ligarAvisos(){if(!SB||!USER||!V11||RTU)return;try{RTU=canal('u:'+USER.id)
  .on('broadcast',{event:'ficha'},m=>{const p=m&&m.payload||{};if(p.ficha_id)deb('f'+p.ficha_id,()=>avisoFicha(p.ficha_id,p.op))})
  .on('broadcast',{event:'xp'},m=>{const p=m&&m.payload||{};if(p.ficha_id&&p.ficha_id===S.cloudId)deb('xp',async()=>{if(typeof carregarXP==='function')await carregarXP();if(S.travada&&!GM&&!HOME)render()})})
+ .on('broadcast',{event:'golpe'},()=>deb('gol',async()=>{await carregarGolpes();if(S.travada&&!GM&&!HOME)render()}))
  .on('broadcast',{event:'participacao'},()=>deb('part',async()=>{try{await carregarCamps()}catch(e){}if(HOME&&!GM)render()}))
  .subscribe()}catch(e){}}
 async function avisoFicha(id,op){if(op==='DELETE'){await baixarFichas();return render()}
@@ -1135,7 +1140,7 @@ function ligarMesaJ(){const c=USER&&V11&&SB&&S.travada&&!GM&&!HOME&&!NPCED?S.cam
 /* mestre: avisos da campanha em qualquer aba */
 function ligarMestre(){const id=GM&&V11&&SB?GM.id:null;if(RTM&&RTM.camp===id)return;try{if(RTM)SB.removeChannel(RTM)}catch(e){}RTM=null;if(!id)return;
  try{const k=()=>deb('gm',()=>{if(!GM||GM.id!==id)return;contaPend();if(GM.tab==='mesa')atualizaMesa();else if(GM.tab==='jog'&&!GM.sujo&&!document.querySelector('#stage form :focus'))render()});
-  RTM=canal('m:'+id).on('broadcast',{event:'ficha'},k).on('broadcast',{event:'participantes'},k).subscribe();RTM.camp=id}catch(e){}}
+  RTM=canal('m:'+id).on('broadcast',{event:'ficha'},k).on('broadcast',{event:'participantes'},k).on('broadcast',{event:'golpe'},k).subscribe();RTM.camp=id}catch(e){}}
 /* --- acompanha pedidos de ficha (aprovação, trava, exclusão) --- */
 let vigT=null;const ESPERA=['pendente','trava_pendente','exclusao_pendente'];
 const pendentes=()=>Object.values(db.list).filter(f=>f.cloudId&&f.campanhaId&&ESPERA.includes(f.status));
@@ -1210,13 +1215,14 @@ function cardFicha(f){const d=Object.assign({},f.dados||{},{estado:f.estado||{}}
  const xs=V11?saldoF(f.id):0;
  return `<div class="fcard${dest?' dest':''}" id="fc-${f.id}"><button class="fh" data-gdest="${f.id}" aria-expanded="${dest}"><span><b>${esc(nomeU(f.dono_id))}</b> · ${fichaNome(f)}</span><span class="mut">${f.status==='exclusao_pendente'?'<span class="pill bad">Exclusão pendente</span> ':''}${V11?xs+' XP':''} ${dest?'▲':'▼'}</span></button>
 <div class="fmini">${mini}</div>${dest?`<div class="fbody">${f.travada===false?'<p class="mut">Esta ficha ainda está em criação.</p>':''}${comFicha(d,()=>{ENX=true;EQFID=f.id;try{return fichaJogo(true)}finally{ENX=false;EQFID=null}})}${V11?`<h4 class="bh" style="margin-top:14px">Experiência</h4>${xpHist(MESA.xp.filter(x=>x.ficha_id===f.id),anulaveis(f.id))}`:''}</div>`:''}</div>`}
-const GPA=[['xp','XP'],['bonus','Bônus'],['estado','Contadores'],['teste','Pedir teste'],['equip','Equipamento']];
+const GPA=[['xp','XP'],['bonus','Bônus'],['estado','Contadores'],['teste','Pedir teste'],['equip','Equipamento'],['golpe','Ataque']];
 function gmPainel(fs){if(!V11||!fs.length)return '';const a=GM.pa||'xp';if(!fs.some(f=>f.id===GM.pf))GM.pf=a==='xp'?'*':fs[0].id;if(a!=='xp'&&GM.pf==='*')GM.pf=fs[0].id;
  const para=`<label class="gpp">Para<select class="in" name="fid">${a==='xp'?`<option value="*"${GM.pf==='*'?' selected':''}>Mesa toda</option>`:''}${fs.map(f=>`<option value="${f.id}"${GM.pf===f.id?' selected':''}>${fichaNome(f)} · ${esc(nomeU(f.dono_id))}</option>`).join('')}</select></label>`;
  const mot=(ph,mx)=>`<label class="gpm">Motivo<input type="text" name="motivo" maxlength="${mx||200}" placeholder="${ph}"></label>`;
  const corpo={xp:`${para}<label class="gpn">XP<input type="number" name="valor" min="1" max="50" value="1" required></label>${mot('Ex.: Sessão 3')}<button class="btn pri">Enviar XP</button>`,
   bonus:`${para}<label>Característica<select class="in" name="alvo">${OPTB()}</select></label>${mot('Ex.: treino com o mentor')}<span class="gpb"><button class="btn pri" name="d" value="1">+1</button><button class="btn" name="d" value="-1">−1</button></span>`,
   estado:`${para}<label>O quê<select class="in" name="campo"><option value="sangue">Sangue</option><option value="fdv">FV temporária</option><option value="c">Dano de contusão</option><option value="l">Dano letal</option><option value="a">Dano agravado</option><option value="torpor:1">Pôr em torpor</option><option value="torpor:0">Tirar do torpor</option><option value="morte:1">Marcar Morte Final</option><option value="morte:0">Desfazer Morte Final</option></select></label><label class="gpn">Quanto<input type="number" name="delta" min="-20" max="20" value="-1" required></label>${mot('Ex.: Despertar',120)}<button class="btn pri">Aplicar</button>`,
+  golpe:`<label class="gpp">Alvo<select class="in" name="alvo">${fs.filter(f=>f.travada!==false).map(f=>`<option value="f:${f.id}">${fichaNome(f)} · ${esc(nomeU(f.dono_id))}</option>`).join('')}${(MESA.npcA||[]).map(n=>`<option value="n:${n.id}">${esc(n.nome)} (NPC)</option>`).join('')}</select></label><label>Atacante<input type="text" name="at" maxlength="80" placeholder="Ex.: Guarda"></label><label class="gpn">Dados de dano<input type="number" name="n" min="1" max="30" value="4" required></label><label>Tipo<select class="in" name="tipo"><option value="c">Contusão</option><option value="l" selected>Letal</option><option value="a">Agravado</option></select></label><button class="btn pri">Rolar dano</button>`,
   equip:`${para}<label class="gpm">Equipamento<select class="in" name="cod">${Object.keys(EQC).filter(c=>c!=='outro').map(c=>`<optgroup label="${EQC[c]}">${CATEQ.filter(x=>x.cat===c).map(x=>`<option value="${x.cod}">${esc(x.nome)}</option>`).join('')}</optgroup>`).join('')}<option value="*">Item personalizado…</option></select></label><button class="btn pri">Enviar</button>`,
   teste:`${para}<label>Atributo ou Virtude<select class="in" name="a">${OPTA('attr:per','src')}</select></label><label>Somar com<select class="in" name="h">${OPTH('')}</select></label><label class="gpn">Dif.<select class="in" name="dif">${[3,4,5,6,7,8,9,10].map(x=>`<option${x===6?' selected':''}>${x}</option>`).join('')}</select></label><label class="gpm">O que está acontecendo<input type="text" name="texto" maxlength="200" placeholder="Ex.: Você ouve passos atrás de você."></label><button class="btn pri">Enviar pedido</button>`}[a];
  return `<div class="gpanel"><div class="gpt" role="group" aria-label="Ação do mestre">${GPA.map(([k,t])=>`<button class="chip${a===k?' on':''}" data-gpa="${k}" aria-pressed="${a===k}">${t}</button>`).join('')}</div><form class="gpf" data-gform="${a}" id="f-gpanel">${corpo}</form></div>`}
@@ -1240,7 +1246,9 @@ async function carregaMesa(){const id=GM.id;const sel='id,personagem,descricao,d
  if(FCACHE.camp!==id)FCACHE={camp:id,f:{}};const fl=rs[0].data||[],falta=fl.filter(f=>!FCACHE.f[f.id]||FCACHE.f[f.id].t!==f.atualizado_em).map(f=>f.id);
  if(falta.length){const r=await SB.from('fichas').select('id,dados,atualizado_em').in('id',falta);if(r.error)return null;(r.data||[]).forEach(x=>FCACHE.f[x.id]={t:x.atualizado_em,d:x.dados});if(!GM||GM.id!==id)return false}
  fl.forEach(f=>f.dados=(FCACHE.f[f.id]||{}).d||{});
- MESA={f:fl.filter(f=>!V11||f.status==='ativa'||f.status==='exclusao_pendente'||f.status==='trava_pendente'),r:rs[1].data||[],ps:rs[2].data||[],log:V11?rs[3].data||[]:[],xp:V11?rs[4].data||[]:[],ped:V11?rs[5].data||[]:[],npcs:V11?rs[6].data||[]:[],npcA:V11&&rs[7]&&!rs[7].error?rs[7].data||[]:[]};return true}
+ MESA={f:fl.filter(f=>!V11||f.status==='ativa'||f.status==='exclusao_pendente'||f.status==='trava_pendente'),r:rs[1].data||[],ps:rs[2].data||[],log:V11?rs[3].data||[]:[],xp:V11?rs[4].data||[]:[],ped:V11?rs[5].data||[]:[],npcs:V11?rs[6].data||[]:[],npcA:V11&&rs[7]&&!rs[7].error?rs[7].data||[]:[],gol:[]};
+ if(V11){try{const [g,ne]=await Promise.all([SB.from('golpes').select('id,atacante,alvo_ficha,alvo_npc,alvo_nome,dano,tipo,status,criado_em').eq('campanha_id',id).eq('status','aberto').order('criado_em'),SB.from('npcs').select('id,estado').eq('campanha_id',id).eq('ativo',true)]);MESA.gol=g&&!g.error?g.data||[]:[];NPCEST={};if(ne&&!ne.error)(ne.data||[]).forEach(x=>{if(x.estado&&typeof x.estado==='object')NPCEST[x.id]=x.estado})}catch(e){}}
+ return true}
 const MR0={npc:'',src:'',sec:'',mod:0,n:5,dif:6,spec:false,fv:false,desc:''};
 function M(){return GM.mr=GM.mr||Object.assign({},MR0)}
 function achaNpc(id){return id?(MESA.npcs||[]).concat(MESA.npcA||[],GM&&GM.npcs||[]).find(x=>x.id===id)||null:null}
@@ -1282,8 +1290,8 @@ async function mrRolar(m,n,vis){const p=mrParada(m,n),q=Math.max(0,Math.min(30,p
 function mrRes(r,dif,vis){if(r.error)return `<p class="cerro">${esc(traduz(r.error.message))}</p>`;const x=r.data;return `<div class="hd ${x.resultado==='sucesso'?'ok':x.resultado==='falha crítica'?'botch':'bad'}">${x.resultado==='sucesso'?x.sucessos+' sucesso'+(x.sucessos>1?'s':''):x.resultado==='falha crítica'?'Falha crítica':'Falha'}</div><div class="dice">${(x.dados||[]).map(d=>`<span class="die ${d===1?'one':d>=+dif?'s':''}">${d}</span>`).join('')}${(x.extras||[]).map(d=>`<span class="die x ${d>=+dif?'s':''}">${d}</span>`).join('')}</div><small class="mut">${vis.length?(vis.length===apro().length?'Vista pela mesa toda.':'Visível para '+vis.map(u=>esc(nomeU(u))).join(', ')):'🔒 Secreta: só você vê.'}</small>`}
 function mesaFichas(fs){const mv=V11&&GM.mv==='npc'?'npc':'jog',na=MESA.npcA||[];
  const tog=V11?`<div class="chips" role="group" aria-label="Fichas na Mesa" style="margin:0"><button class="chip${mv==='jog'?' on':''}" data-gmv="jog" aria-pressed="${mv==='jog'}">Jogadores (${fs.length})</button><button class="chip${mv==='npc'?' on':''}" data-gmv="npc" aria-pressed="${mv==='npc'}">NPCs ativos (${na.length})</button></div>`:`<h3 style="margin:0">Fichas dos jogadores (${fs.length})</h3>`;
- if(mv==='npc')return `<div class="grp">${tog}${atalhoChips()}</div><div class="fgrid" id="ngrid">${na.map(npcMesaCard).join('')||'<p class="mut">Nenhum NPC ativo. Na aba NPCs, toque em "Inativo" para pôr o NPC na aventura.</p>'}</div>`;
- return `<div class="grp">${tog}</div>${gmPainel(fs)}<div class="fgrid" id="fgrid">${fs.map(cardFicha).join('')||'<p class="mut">Nenhuma ficha aprovada ainda. Quando um jogador ligar uma ficha e você aprovar, ela aparece aqui.</p>'}</div>`}
+ if(mv==='npc')return `<div class="grp">${tog}${atalhoChips()}</div>${golpesMesa()}<div class="fgrid" id="ngrid">${na.map(npcMesaCard).join('')||'<p class="mut">Nenhum NPC ativo. Na aba NPCs, toque em "Inativo" para pôr o NPC na aventura.</p>'}</div>`;
+ return `<div class="grp">${tog}</div>${golpesMesa()}${gmPainel(fs)}<div class="fgrid" id="fgrid">${fs.map(cardFicha).join('')||'<p class="mut">Nenhuma ficha aprovada ainda. Quando um jogador ligar uma ficha e você aprovar, ela aparece aqui.</p>'}</div>`}
 async function telaMesa(){const ok=await carregaMesa();if(!GM||GM.tab!=='mesa')return;if(ok===null){document.getElementById('stage').innerHTML=erroCarga('Mesa','Não deu para carregar a mesa.');return}if(!ok)return;
  const st=document.getElementById('stage');const fs=MESA.f;
  st.innerHTML=`${head('Mesa')}${gmAviso()}${V11?'':'<p class="cerro">O servidor ainda não tem a atualização v1.1: XP, NPCs, log e pedidos de teste ficam desligados.</p>'}
@@ -1312,6 +1320,7 @@ async function gmForm(f,sub){const v=new FormData(f);let k=f.dataset.gform,fid=f
   else if(k==='xpmesa')r=await SB.rpc('enviar_xp',{p_campanha:GM.id,p_fichas:MESA.f.map(x=>x.id),p_valor:+v.get('valor'),p_motivo:v.get('motivo')||''});
   else if(k==='bonus'){const[c,ch]=v.get('alvo').split(':');r=await SB.rpc('conceder_bonus',{p_ficha:fid,p_cat:c,p_chave:ch,p_delta:+(sub&&sub.value||1),p_motivo:v.get('motivo')||''})}
   else if(k==='estado'){const cp=String(v.get('campo')),[ck,cv]=cp.split(':');const ok=await aplicarAjuste(cv!=null?{[ck]:+cv}:{[cp]:+v.get('delta')||0},String(v.get('motivo')||'Ajuste do mestre').slice(0,120),fid);r=ok?{}:{error:{message:GM.msg||'Não deu para ajustar.'}}}
+  else if(k==='golpe'){const[a,ai]=String(v.get('alvo')||'').split(':');r=await SB.rpc('golpe_mestre',{p_campanha:GM.id,p_alvo_ficha:a==='f'?ai:null,p_alvo_npc:a==='n'?ai:null,p_parada:+v.get('n')||1,p_tipo:String(v.get('tipo')),p_atacante:String(v.get('at')||'')||null});if(btn)btn.disabled=false;if(r.error){GM.erro=1;GM.msg=/golpe_mestre|PGRST202/.test(r.error.message+r.error.code)?'O servidor ainda não tem a atualização de ataque com alvo.':traduz(r.error.message)}else{const x=r.data||{};GM.msg=`Dano rolado contra ${x.alvo_nome}: ${x.dano} ${x.dano===1?'sucesso':'sucessos'} [${(x.dados||[]).join(' ')}]. ${x.status==='aberto'?(x.alvo_npc?'Role a absorção do NPC abaixo.':'Esperando o jogador rolar a absorção.'):'Sem dano.'}`}GM.sujo=false;return telaMesa()}
   else if(k==='equip'){if(btn)btn.disabled=false;const cod=String(v.get('cod'));if(cod==='*'){CT.erro='';return abrirItem(fid)}CT.erro='';const x=CATEQ.find(c=>c.cod===cod);const it=JSON.parse(JSON.stringify(x));if(it.abs)it.on=true;await eqOp('add',{item:it},fid);return telaMesa()}
   else if(k==='teste')r=await SB.rpc('pedir_teste',{p_ficha:fid,p_atributo:v.get('a'),p_habilidade:v.get('h')||null,p_dificuldade:+v.get('dif'),p_texto:v.get('texto')||''})}catch(e){r={error:{message:'Sem conexão. Tente de novo.'}}}
  if(btn)btn.disabled=false;if(r&&r.error){GM.erro=1;GM.msg=traduz(r.error.message)}else {const f=MESA.f.find(x=>x.id===fid);GM.msg={xp:`${v.get('valor')} XP enviados para ${f?f.nome||'a ficha':'a ficha'}.`,xpmesa:`${v.get('valor')} XP enviados para a mesa toda.`,bonus:'Bônus aplicado. Fica registrado como concedido pelo mestre.',estado:'Contadores ajustados. Ficou registrado no log.',teste:`Pedido enviado para ${f?esc(nomeU(f.dono_id)):'o jogador'}. O resultado aparece aqui assim que ${f?esc(nomeU(f.dono_id)):'ele'} rolar.`}[k]}
@@ -1357,7 +1366,7 @@ function npcSimplesForm(n){const d=n&&n.dados||{};return `<form id="f-npc" class
 function npcCorpo(n){const d=n.dados||{};if(n.tipo==='simples')return `${d.quem?`<p class="mut" style="margin:0 0 6px">${esc(d.quem)}</p>`:''}<p style="font-size:14px;margin:0 0 6px">Sangue ${+d.sangue||0} · FV ${+d.fdv||0}</p>${(d.paradas||[]).map((p,i)=>`<div class="jr"><span>${esc(p[0])}</span><b>${+p[1]||0}</b><button class="rb" data-gnroll="${n.id}" data-i="${i}" aria-label="Rolar ${esc(p[0])}">🎲</button></div>`).join('')||'<p class="mut">Sem rolagens definidas. Edite o NPC na aba NPCs.</p>'}${d.notas?`<p class="mut" style="font-size:14px;white-space:pre-wrap">${esc(d.notas)}</p>`:''}`;
  const vis=(GM.nvis||{})[n.id]||'txt';
  return `<div class="chips" role="group" aria-label="Como ver ${esc(n.nome)}" style="margin:0 0 8px"><button class="chip${vis==='txt'?' on':''}" data-gnvis="${n.id}" data-v="txt" aria-pressed="${vis==='txt'}">Texto</button><button class="chip${vis==='ficha'?' on':''}" data-gnvis="${n.id}" data-v="ficha" aria-pressed="${vis==='ficha'}">Ficha aberta</button></div>${vis==='txt'?`<pre class="out">${esc(textoDe(d))}</pre>`:`<div class="vfic">${comFicha(d,()=>{NPCRB=n.id;ENX=true;try{return fichaJogo(true)}finally{NPCRB=null;ENX=false}})}</div>`}`}
-function npcMesaCard(n){return `<div class="ccard" id="nc-${n.id}"><div class="ch"><b>${esc(n.nome)}</b><span class="pill">${n.tipo==='simples'?'Simplificada':'Completa'}</span></div>${npcCorpo(n)}</div>`}
+function npcMesaCard(n){return `<div class="ccard" id="nc-${n.id}"><div class="ch"><b>${esc(n.nome)}</b><span class="pill">${n.tipo==='simples'?'Simplificada':'Completa'}</span></div>${vitNpc(n)}${npcCorpo(n)}</div>`}
 function npcCard(n){const d=n.dados||{};const simp=n.tipo==='simples';
  const sel=GM.nsel&&GM.nsel.has(n.id);
  return `<div class="ccard${sel?' sel':''}"><div class="ch">${GM.nsel?`<button class="chip ${sel?'on':''}" data-gnsel="${n.id}" aria-pressed="${!!sel}" aria-label="Selecionar ${esc(n.nome)}">${sel?'☑':'☐'}</button>`:''}<b>${esc(n.nome)}</b><span class="pill">${simp?'Simplificada':'Completa'}</span><button class="chip${n.ativo?' on':''}" data-gnativo="${n.id}" aria-pressed="${!!n.ativo}" title="Ativos aparecem na Mesa">${n.ativo?'✓ Ativo na aventura':'Inativo'}</button></div>${simp?npcCorpo(n):`<details data-gnab="${n.id}"${(GM.nab||{})[n.id]?' open':''}><summary><span class="sa">Ver ficha</span><span class="sf">Fechar ficha</span></summary>${npcCorpo(n)}</details>`}
@@ -1525,7 +1534,7 @@ async function rolarDano(){const L=DS.last;if(!L||!L.arma||L.danoFeito||L.res!==
  DS.last=rec;HIST.push(rec);if(HIST.length>200)HIST.shift();sessionStorage.setItem('rolagens-hist',JSON.stringify(HIST));LOGJ.t=0;diceUI();if(rec.aud)carregarHist()}
 function resTit(L){if(L.dano)return L.net>0?`${L.net} ${L.net>1?'níveis':'nível'} de dano ${TPD[L.dano.t]}`:'Sem dano';return L.res==='sucesso'?`${L.net} sucesso${L.net>1?'s':''}`:L.res==='falha crítica'?'Falha crítica':'Falha'}
 function eqResExtra(L){if(!L)return '';
- if(L.dano)return `<p class="mut" style="font-size:13px;margin:6px 0 0">Dificuldade 6. No dano, o 1 não cancela sucesso e não há falha crítica.${L.dano.fogo&&L.dano.t==='l'?' Contra vampiro, tiro vira contusão, a não ser na cabeça.':''} O alvo ainda rola a absorção.</p>`;
+ if(L.dano)return alvoHTML(L)+`<p class="mut" style="font-size:13px;margin:6px 0 0">Dificuldade 6. No dano, o 1 não cancela sucesso e não há falha crítica.${L.dano.fogo&&L.dano.t==='l'?' Contra vampiro, tiro vira contusão, a não ser na cabeça.':''} ${podeAlvo(L)?'':' O alvo ainda rola a absorção.'}</p>`;
  if(!L.arma)return '';const w=eqArma(L.arma.id);
  if(L.res!=='sucesso')return `<p class="mut" style="font-size:13px;margin:6px 0 0">${esc(L.arma.nome)}: o ataque errou, sem dano.</p>`;
  if(L.danoFeito)return '';if(!w)return '';const ext=Math.max(0,L.net-1),{n,auto}=danoBase(w,ext);
@@ -1535,6 +1544,37 @@ const armL=()=>eqL().filter(e=>e.abs>0);
 function armHTML(){const l=armL();return l.length?`<fieldset class="eqarm"><legend>Armaduras</legend>${l.map(e=>`<label class="chk"><input type="checkbox" name="arm" value="${esc(e.id)}"${emUso(e)?' checked':''}> Somar ${esc(e.nome)} (+${e.abs})</label>`).join('')}<small class="mut">Armadura não protege de fogo nem de sol.</small></fieldset>`:''}
 const armSoma=f=>[...f.querySelectorAll('input[name=arm]:checked')].reduce((a,x)=>{const e=eqL().find(y=>y.id===x.value);return a+(e?e.abs:0)},0);
 function textoEq(){const l=eqL();return l.length?['','EQUIPAMENTOS',...l.map(e=>`${e.nome}${eqResumo(e).length?' ('+eqResumo(e).join('; ')+')':''}`)]:[]}
+
+/* ===== Ataque com alvo (golpes) ===== */
+let ALV={camp:null,l:[]},GOLP=[],GOLT=0,NPCEST={};
+async function carregaAlvos(){const c=S.campanhaId;if(!SB||!USER||!V11||!c)return;let r;try{r=await SB.rpc('alvos_campanha',{p_campanha:c})}catch(e){return}if(r.error||S.campanhaId!==c)return;ALV={camp:c,l:Array.isArray(r.data)?r.data:[]};diceUI()}
+const podeAlvo=L=>!!(L&&L.dano&&L.aud&&L.id&&USER&&V11&&S.cloudId&&S.campanhaId&&S.travada);
+function alvoHTML(L){if(!podeAlvo(L))return '';if(L.golpe)return `<p class="cok" style="margin:6px 0 0">Dano enviado para ${esc(L.golpe)}. O sistema aplica quando o alvo rolar a absorção.</p>`;if(L.net<1)return '';
+ if(ALV.camp!==S.campanhaId){carregaAlvos();return '<p class="mut" style="font-size:13px">Carregando alvos…</p>'}const l=ALV.l.filter(x=>x.id!==S.cloudId);if(!l.length)return '';
+ return `<div class="dsum eqd" style="margin-top:8px"><label style="flex:1 1 160px;display:grid;gap:2px;font-size:13px">Alvo<select class="in" id="d-alvo">${l.map(o=>`<option value="${o.tipo==='npc'?'n':'f'}:${esc(o.id)}">${esc(o.nome)}${o.tipo==='npc'?' (NPC)':''}</option>`).join('')}</select></label><button class="btn pri" id="d-golpe">Aplicar no alvo</button></div>`}
+async function enviarGolpe(){const L=DS.last,s=document.getElementById('d-alvo');if(!podeAlvo(L)||!s)return;const[t,id]=s.value.split(':');const nm=s.options[s.selectedIndex].text;
+ let r;try{r=await SB.rpc('golpear',{p_rolagem:L.id,p_alvo_ficha:t==='f'?id:null,p_alvo_npc:t==='n'?id:null})}catch(e){r={error:{message:'Sem conexão.'}}}
+ if(r.error){DS.err=/golpear|PGRST202/.test(r.error.message+r.error.code)?'O servidor ainda não tem a atualização de ataque com alvo.':traduz(r.error.message);return diceUI()}L.golpe=nm;DS.err='';LOGJ.t=0;diceUI()}
+async function carregarGolpes(){if(!SB||!USER||!V11){GOLP=[];return}const ids=Object.values(db.list).map(f=>f.cloudId).filter(Boolean);if(!ids.length){GOLP=[];return}GOLT=Date.now();
+ let r;try{r=await SB.from('golpes').select('id,atacante,alvo_ficha,alvo_nome,dano,tipo,status,criado_em').in('alvo_ficha',ids).eq('status','aberto').order('criado_em')}catch(e){return}GOLP=r.error?[]:(r.data||[])}
+function golpesJog(){const l=GOLP.filter(g=>g.alvo_ficha===S.cloudId&&g.status==='aberto');if(!l.length)return '';const ar=armL();
+ return l.map(g=>`<div class="tip golp" role="alert"><b>${esc(g.atacante)} acertou você: ${g.dano} de dano ${TPD[g.tipo]}.</b> Role a absorção: ${g.tipo==='a'?'Fortitude':'Vigor + Fortitude'}${ar.length?' e as armaduras marcadas':''}. O sistema compara e marca na Vitalidade.${ar.map(e=>`<label class="chk"><input type="checkbox" data-golarm="${esc(g.id)}" value="${esc(e.id)}"${emUso(e)?' checked':''}> Somar ${esc(e.nome)} (+${e.abs})</label>`).join('')}<div class="pm pmb"><button class="btn pri" data-golabs="${esc(g.id)}">Rolar absorção</button></div></div>`).join('')}
+async function absorverGolpe(id,b){const g=GOLP.find(x=>x.id===id);if(!g)return;b&&(b.disabled=true);const arms=[...document.querySelectorAll(`[data-golarm="${CSS.escape(id)}"]:checked`)].map(x=>x.value);
+ let r;try{r=await SB.rpc('absorver_golpe',{p_golpe:id,p_armaduras:arms})}catch(e){r={error:{message:'Sem conexão. Nada foi alterado.'}}}
+ if(r.error){EQMSG=traduz(r.error.message);await carregarGolpes();return render()}const d=r.data||{};GOLP=GOLP.filter(x=>x.id!==id);
+ if(d.estado){S.estado=d.estado;EST();db.list[S.id]=S;try{localStorage.setItem('jejum-fichas-v1',JSON.stringify(db))}catch(e){}}
+ DANO={n:d.dano,suc:d.absorvido||0,dd:(d.dados||[]).join(' '),antes:Math.max(0,(d.dano||0)-(d.absorvido||0)),dano:d.final||0,t:d.tipo,sobra:d.sobra||0,k:d.parada||0};render();mostraDano()}
+/* mestre */
+function golpesMesa(){const l=MESA.gol||[];if(!l.length)return '';
+ return `<div class="golm"><b>Golpes esperando absorção</b>${l.map(g=>{const n=g.alvo_npc&&(MESA.npcA||[]).find(x=>x.id===g.alvo_npc);let pd=0;if(n&&n.tipo!=='simples')pd=comFicha(n.dados||{},()=>g.tipo==='a'?srcVal('disc:for'):srcVal('attr:vig')+srcVal('disc:for'));
+  return `<div class="eqr"><div class="eqn"><span><b>${esc(g.atacante)} → ${esc(g.alvo_nome)}</b></span><small class="mut">${g.dano} de dano ${TPD[g.tipo]}${g.alvo_ficha?' · esperando o jogador rolar a absorção':''}</small></div><div class="eqb">${g.alvo_npc?`<label class="gpn" style="display:flex;gap:6px;align-items:center;font-size:13px">Absorção<input type="number" min="0" max="30" value="${pd}" data-ggp="${esc(g.id)}" style="width:64px"></label><label class="chk" style="font-size:13px"><input type="checkbox" data-ggv="${esc(g.id)}" checked> vampiro</label><button class="chip" data-ggabs="${esc(g.id)}">Rolar absorção</button>`:''}<button class="rb" data-ggx="${esc(g.id)}" aria-label="Cancelar golpe" title="Cancelar">×</button></div></div>`}).join('')}</div>`}
+async function acaoGolpe(d){GM.msg='';GM.erro=0;let r;
+ if(d.ggabs){const p=document.querySelector(`[data-ggp="${CSS.escape(d.ggabs)}"]`),v=document.querySelector(`[data-ggv="${CSS.escape(d.ggabs)}"]`);r=await SB.rpc('absorver_golpe',{p_golpe:d.ggabs,p_armaduras:[],p_parada:Math.max(0,Math.min(30,+(p&&p.value)||0)),p_vampiro:!!(v&&v.checked)});
+  if(!r.error){const x=r.data||{};GM.msg=`${x.alvo_nome}: ${x.dano} de dano, absorveu ${x.absorvido}, sofreu ${x.final}${x.sobra?(x.tipo==='a'?' (Morte Final)':' (torpor)'):''}.`}}
+ if(d.ggx)r=await SB.rpc('cancelar_golpe',{p_golpe:d.ggx});
+ if(d.gnzera)r=await SB.rpc('zerar_dano_npc',{p_npc:d.gnzera});
+ if(r&&r.error){GM.erro=1;GM.msg=traduz(r.error.message)}else if(d.ggx)GM.msg='Golpe cancelado.';else if(d.gnzera)GM.msg='Dano do NPC zerado.';telaMesa()}
+function vitNpc(n){const e=NPCEST[n.id];if(!e)return '';const d=e.dano||{},t=Math.min(7,(+d.c||0)+(+d.l||0)+(+d.a||0));return `<p class="mut" style="margin:4px 0 0;font-size:14px"><b>Vitalidade:</b> ${t?VITN[t-1]+` (${+d.c||0} contusão, ${+d.l||0} letal, ${+d.a||0} agravado)`:'sem dano'}${e.torpor?' · torpor':''}${e.morte?' · Morte Final':''} ${t||e.torpor||e.morte?`<button class="linkb" data-gnzera="${esc(n.id)}">Zerar dano</button>`:''}</p>`}
 
 Object.values(db.list).forEach(x=>{migraQ(x);if(!x.v2){if(x.step>=2)x.step++;x.v2=1}if(!x.v3){if(x.step>=2)x.step++;x.v3=1}});
 S=db.list[db.cur]||blank();if(S.step>=STEPS.length)S.step=STEPS.length-1;if(remoto()&&sessionStorage.getItem('inicio')!=='ok'&&localStorage.getItem('semconta')!=='1'&&!sessionStorage.getItem('gm'))HOME={};save();render();iniciarConta();

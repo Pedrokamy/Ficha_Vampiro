@@ -138,6 +138,28 @@ const CASOS={
   const c=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='equipamento').pop()[2]);assert.equal(c.p_ficha,'f1');assert.equal(c.p_item.nome,'Espada');
   await p.click('[data-gdest="f1"]');await p.waitForTimeout(400);assert.match(await p.innerText('#fc-f1'),/Espada/);
   assert.deepEqual(erros,[])},
+
+ async 'jogador atingido rola absorção com armadura e manda dano para um alvo'(b){const {p,erros}=await jogador(b);
+  await p.click('[data-eqcat]');await p.waitForTimeout(300);await p.click('[data-eqadd="arm2"]');await p.waitForTimeout(400);
+  await p.click('[data-jtab="dados"]');await p.waitForTimeout(200);await p.click('[data-jtab="ficha"]');await p.waitForTimeout(500);
+  assert.match(await p.innerText('.golp'),/Guarda acertou você: 4 de dano letal/);
+  await p.click('[data-golabs="g1"]');await p.waitForTimeout(500);
+  const c=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='absorver_golpe').pop()[2]);assert.equal(c.p_golpe,'g1');assert.equal(c.p_armaduras.length,1);
+  assert.match(await p.innerText('#contam'),/Dano recebido/);await p.click('#contax2');assert.equal(await p.$('.golp'),null,'aviso some');
+  await p.locator('.eqr',{hasText:'Soco'}).locator('[data-eqatk]').click();await p.waitForTimeout(300);await p.click('#d-roll');await p.waitForTimeout(400);await p.click('#d-dano');await p.waitForTimeout(600);
+  const op=await p.$$eval('#d-alvo option',x=>x.map(o=>o.value));assert.deepEqual(op,['f:f9','n:n1'],'alvos sem a própria ficha');
+  await p.selectOption('#d-alvo','n:n1');await p.click('#d-golpe');await p.waitForTimeout(400);
+  const g=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='golpear').pop()[2]);assert.equal(g.p_alvo_npc,'n1');assert.ok(g.p_rolagem);
+  assert.match(await p.innerText('#dmini'),/Dano enviado para Guarda/);
+  assert.deepEqual(erros,[])},
+ async 'mestre ataca com alvo e resolve absorção do NPC'(b){const {p,erros}=await pagina(b,'fake-sb.js');
+  await p.click('[data-gmtab="mesa"]');await p.waitForTimeout(700);assert.match(await p.innerText('.golm'),/Lia → Guarda/);
+  await p.click('[data-gpa="golpe"]');await p.waitForTimeout(200);await p.selectOption('[data-gform="golpe"] select[name="alvo"]','f:f1');await p.fill('[data-gform="golpe"] [name=at]','Guarda');await p.click('[data-gform="golpe"] button.pri');await p.waitForTimeout(500);
+  const c=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='golpe_mestre').pop()[2]);assert.equal(c.p_alvo_ficha,'f1');assert.equal(c.p_atacante,'Guarda');assert.equal(c.p_tipo,'l');
+  assert.match(await p.innerText('#stage'),/Esperando o jogador rolar a absorção/);
+  await p.fill('[data-ggp="g2"]','2');await p.click('[data-ggabs="g2"]');await p.waitForTimeout(500);
+  const a=await p.evaluate(()=>(window.__CALLS||[]).filter(x=>x[1]==='absorver_golpe').pop()[2]);assert.equal(a.p_parada,2);assert.equal(a.p_vampiro,true);
+  assert.deepEqual(erros,[])},
 };
 
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{});let falhas=0;
